@@ -6,12 +6,11 @@ const RIGGING_MAT := preload("res://assets/tackle/rigging_mat.png")
 const Art := preload("res://scripts/tackle_art.gd")
 const COIN := preload("res://assets/ui/map/icon_gold.png")
 const BAG := preload("res://assets/ui/map/nav_tackle.png")
-const LOCK := preload("res://assets/ui/map/icon_lock.png")
 const FLOAT_GEAR := ["rod","float","reel","line"]
-const BOTTOM_GEAR := ["rod","reel","line","leader","terminal","accessory","feed","bait","landing"]
-const EXTRAS := ["hook","bait","feed","landing","keepnet","scale","chart"]
+const BOTTOM_GEAR := ["rod","reel","line","terminal"]
+const EXTRAS := ["hook","leader","bait","feed","accessory","landing","keepnet","scale","chart"]
 const SLOT_LABELS := {
-	"leader":["Повідці","Hooklengths"], "terminal":["Монтаж","Feeders & leads"], "accessory":["Аксесуари","Accessories"],
+	"leader":["Повідці з гачком","Hooklengths"], "terminal":["Монтаж","Feeders & leads"], "accessory":["Аксесуари","Accessories"],
 	"feed": ["Прикормка", "Groundbait"],
 	"chart": ["Карти глибин", "Depth charts"],
 	"rod": ["Вудилище", "Rod"], "reel": ["Котушка", "Reel"],
@@ -22,6 +21,7 @@ const SLOT_LABELS := {
 enum Mode { SHOP, INVENTORY, SHORE }
 var mode := Mode.SHOP
 var _method := 0
+var _warehouse := false
 var _slot := "rod"
 var _choosing := false
 var _rig_list := false
@@ -34,7 +34,7 @@ var _scroll: ScrollContainer
 
 
 func _ready() -> void:
-	if mode == Mode.SHORE and Loc.tackle.is_feeder(): _method = 2
+	if _building() and Loc.tackle.is_feeder(): _method = 2
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	if mode == Mode.INVENTORY:
@@ -89,6 +89,8 @@ func go_back() -> void:
 
 func _slot_name(slot: String) -> String:
 	if _method == 2 and slot == "line": return _t("Шнури","Braid")
+	if slot=="hook" and not _building(): return _t("Гачки","Hooks")
+	if slot=="leader" and _building(): return _t("Повідець","Hooklength")
 	return _t(SLOT_LABELS[slot][0], SLOT_LABELS[slot][1])
 
 
@@ -115,7 +117,7 @@ func _title(id: String) -> String:
 		"keepnet": return _t("Садок  ","Keepnet  ") + str(item.kg) + _t(" кг"," kg")
 		"landing": return _t("Малий підсак","Small landing net") if id=="landing_small" else _t("Великий підсак","Large landing net")
 		"scale": return _t("Електронні ваги","Digital scales")
-		"bait", "feed": return _t(item.label[0], item.label[1])
+		"bait", "feed", "accessory": return _t(item.label[0], item.label[1])
 		"reel": return _slot_name("reel") + " " + str(item.size)
 		"hook":
 			if id == "hook6": return _t("Короповий №6", "Carp hook #6")
@@ -148,13 +150,13 @@ func _detail(id: String) -> String:
 	if id == Tackle.LIVE:
 		return _t("Сом • №2, 2/0, 4/0, 5/0\n5 × 25 г • Запас %d","Wels • #2, 2/0, 4/0, 5/0\n5 × 25 g • Stock %d") % Loc.tackle.quantity(id)
 	match item.slot:
+		"accessory": return _t("Для замішування прикормки","For mixing groundbait")
 		"feed":
-			if id == "bucket": return _t("Для замішування прикормки","For mixing groundbait")
 			var effect := _t("для мирної риби","coarse fish")
 			if id == "feed_carp": effect = _t("важка донна суміш","heavy bottom mix")
 			if id == "feed_bream": effect = _t("для білої риби","also attracts roach")
 			var mix_name := _t(item.label[0],item.label[1])
-			if _method == 2:
+			if Loc.tackle.is_feeder():
 				var dose := Loc.tackle.dose()
 				if not dose: dose = 20
 				return mix_name + _t(" • 1 кг • %d × %d г\nЗапас %d"," • 1 kg • %d × %d g\nStock %d") % [floori(float(Tackle.BAG_G)/dose),dose,Loc.tackle.quantity(id)]
@@ -169,7 +171,7 @@ func _detail(id: String) -> String:
 			if id in ["hook2", "hook_half"]:
 				return _t("Лише для донки", "Bottom tackle only") + "  ×" + str(Loc.tackle.quantity(id))
 			var stock := _t("У запасі %d", "Stock %d") % Loc.tackle.quantity(id)
-			if mode != Mode.SHORE:
+			if not _building():
 				return (_t("%d шт. у пачці", "Pack of %d") % Tackle.pack_size(id)) + "  •  " + stock
 			return stock
 		"rod":
@@ -183,16 +185,30 @@ func _detail(id: String) -> String:
 	return ""
 
 
+func _building() -> bool:
+	return mode == Mode.SHORE or (mode == Mode.INVENTORY and not _warehouse)
+
+
+func _inventory_view(warehouse: bool) -> void:
+	if _warehouse == warehouse: return
+	_warehouse = warehouse
+	_method = 2 if Loc.tackle.is_feeder() else 0
+	_slot = "rod"
+	_render()
+
+
 func _select_slot(slot: String) -> void:
 	_slot = slot
-	_choosing = mode == Mode.SHORE
+	_choosing = _building()
 	_render()
 
 
 func _select_method(index: int) -> void:
+	if index not in [0,2,3] or (index == 3 and _building()): return
 	_method = index
-	if mode == Mode.SHOP: _slot = "hook" if index == 3 else "rod"
-	if mode == Mode.SHORE and index != 1:
+	if not _building():
+		_slot = "hook" if index == 3 else "rod"
+	elif Loc.tackle.is_feeder() != (index == 2):
 		Loc.tackle.switch_method(index == 2)
 		Loc.save_settings()
 	_render()
@@ -204,13 +220,13 @@ func _method_name(index: int) -> String:
 
 func _method_tabs(parent: Node) -> void:
 	var types := _box(_panel(parent, NAVY, EDGE, 10, 10), true, 10)
-	for index in range(4 if mode == Mode.SHOP else 3):
-		var tab := _button(types, _method_name(index), _select_method.bind(index), false, LOCK if index == 1 else null, 29)
+	for index in ([0,2] if _building() else [0,2,3]):
+		var tab := _button(types, _method_name(index), _select_method.bind(index), false, null, 33)
 		tab.name = "method_" + str(index)
 		tab.custom_minimum_size.y = 80
 		tab.size_flags_horizontal = SIZE_EXPAND_FILL
 		tab.add_theme_constant_override("icon_max_width", 36)
-		var selected := _method == index
+		var selected: bool = _method == index
 		var style := UITheme.make_panel_style(Color("394043") if selected else Color.TRANSPARENT, GOLD, 20, 2 if selected else 0, 10, 8)
 		style.shadow_size = 0
 		tab.add_theme_stylebox_override("normal", style)
@@ -223,27 +239,28 @@ func _header() -> void:
 	var back := _t("Карта", "Map")
 	if shore:
 		back = Loc.tr_key("my_tackle") if _choosing or _rig_list or _catch_list else _t("До водойми", "Back to water")
-	if _catch_list and not shore: back = Loc.tr_key("nav_tackle")
+	if not shore and (_catch_list or _choosing or _rig_list): back = Loc.tr_key("nav_tackle")
 	_button(hud, "‹  " + back, go_back).name = "back"
 	_box(hud, false)
 	if mode == Mode.SHOP:
 		var purse := _box(_panel(hud, NAVY, EDGE, 24, 10), true)
 		_image(purse, COIN, 62, 62)
 		_label(purse, Loc.format_number(Loc.gold), 40, CREAM, true)
-	elif not _choosing and not _rig_list and not _catch_list and _method != 1:
+	elif not _choosing and not _rig_list and not _catch_list:
 		var mass := _weight(Loc.kept_grams())
 		var limit := str(Tackle.ITEMS[Loc.tackle.active_net].kg) + _t(" кг"," kg")
 		var net := _button(hud,_t("Садок","Keepnet")+"  ·  "+mass+" / "+limit,_show_catch,false,null,28)
 		net.name = "my_catch"
-		if shore and _bold.get_string_size(net.text,HORIZONTAL_ALIGNMENT_LEFT,-1,28).x > 337:
+		if _bold.get_string_size(net.text,HORIZONTAL_ALIGNMENT_LEFT,-1,28).x > 337:
 			net.text = _t("Садок","Keepnet")+"\n"+mass+" / "+limit
-		if shore:
+		if _building():
 			_button(hud, _t("Комплекти", "Saved rigs"), _show_rigs).name = "rigs"
 	var banner := _box(_page, true)
-	banner.custom_minimum_size.y = 126 if shore else (504 if mode == Mode.INVENTORY else 174)
+	banner.custom_minimum_size.y = 126 if shore else (230 if mode == Mode.INVENTORY else 174)
 	var heading := Loc.tr_key("nav_shop" if mode == Mode.SHOP else "nav_tackle")
 	if shore:
-		heading = _slot_name(_slot) if _choosing else Loc.tr_key("my_tackle")
+		heading = Loc.tr_key("my_tackle")
+	if _choosing: heading = _slot_name(_slot)
 	if _catch_list: heading = _t("Мій улов","My catch")
 	if _rig_list:
 		heading = _t("Комплекти", "Saved rigs")
@@ -252,28 +269,25 @@ func _header() -> void:
 	title.add_theme_constant_override("outline_size", 12)
 	title.add_theme_color_override("font_outline_color", Color("160f0ad0"))
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	if _catch_list or _choosing or _rig_list: return
 	if mode == Mode.INVENTORY:
-		var note := _t("Обирайте снасть\nна водоймі в меню\n«Мої снасті».", "Equip your gear\nat the water in\nMy tackle.")
-		var hint := _label(captions, "" if _catch_list else note, 32, GOLD)
-		hint.add_theme_constant_override("outline_size", 6)
-		hint.add_theme_color_override("font_outline_color", Color("061723"))
-		var spacer := Control.new()
-		spacer.custom_minimum_size.y = 126
-		captions.add_child(spacer)
-	if _catch_list: return
-	if not _choosing and not _rig_list and mode != Mode.INVENTORY:
-		_method_tabs(_page)
-	if not shore and _method != 1:
+		var views := _box(_page,true,14)
+		for warehouse in [false,true]:
+			var text := _t("Усі речі","All gear") if warehouse else _t("Зібрати снасть","Build rig")
+			var item := _button(views,text,_inventory_view.bind(warehouse),_warehouse==warehouse)
+			item.name = "all_gear" if warehouse else "build_rig"
+			item.size_flags_horizontal = SIZE_EXPAND_FILL
+	_method_tabs(_page)
+	if not _building():
 		var tabs := GridContainer.new()
-		tabs.columns = 4 if mode == Mode.SHOP and _method == 0 else 3
+		tabs.columns = 3 if _method == 3 else 4
 		tabs.add_theme_constant_override("h_separation",10)
 		tabs.add_theme_constant_override("v_separation",10)
 		_page.add_child(tabs)
 		var slots := FLOAT_GEAR if _method == 0 else EXTRAS
 		if _method == 2: slots = BOTTOM_GEAR
-		if mode == Mode.INVENTORY: slots = Tackle.ALL_SLOTS + ["bait","keepnet","scale","landing","feed","accessory","chart"]
 		for slot in slots:
-			var tab := _button(tabs, _slot_name(slot), _select_slot.bind(slot), _slot == slot, null, 30)
+			var tab := _button(tabs, _slot_name(slot), _select_slot.bind(slot), _slot == slot, null, 27 if slot == "terminal" else 30)
 			tab.custom_minimum_size.y = 77
 			for state in ["normal", "hover", "pressed"]:
 				var style := tab.get_theme_stylebox(state)
@@ -310,7 +324,7 @@ func _catalog(list: Node) -> void:
 	for id in Tackle.ITEMS:
 		if Tackle.ITEMS[id].slot != _slot:
 			continue
-		if mode == Mode.SHOP and _slot in ["rod","reel","line"] and Tackle.ITEMS[id].get("bottom",false) != (_method == 2): continue
+		if not _choosing and _slot in ["rod","reel","line"] and Tackle.ITEMS[id].get("bottom",false) != (_method == 2): continue
 		if mode == Mode.SHOP and _slot == "hook" and not _can_restock(id): continue
 		if mode != Mode.SHOP and not Loc.tackle.has_item(id):
 			continue
@@ -323,7 +337,11 @@ func _catalog(list: Node) -> void:
 		_image(empty, BAG, 124, 124)
 		var message := _t("У цій категорії ще немає покупок.", "No purchases in this category yet.")
 		if _choosing:
-			message = _t("Немає відповідних снастей. Придбайте їх у магазині на карті.", "No compatible gear yet. Visit the shop on the map.")
+			var category := _method_name(3 if _slot in EXTRAS else _method)
+			var label := _t(SLOT_LABELS[_slot][0], SLOT_LABELS[_slot][1])
+			if _slot=="hook": label = _t("Гачки","Hooks")
+			if _slot=="line": label = _slot_name(_slot)
+			message = _t("Немає сумісних речей. Відкрийте магазин на карті й виберіть «%s» → «%s».", "No compatible gear yet. Open the shop on the map and go to %s → %s.") % [category,label]
 		var hint := _label(empty, message, 34, CREAM, true)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -348,16 +366,11 @@ func _render(keep_scroll := false) -> void:
 	_page.add_child(_scroll)
 	var list := _box(_scroll, false, 22)
 	list.alignment = BoxContainer.ALIGNMENT_BEGIN
-	if _method == 1:
-		var upcoming := _box(_panel(list, NAVY, EDGE, 30, 48), false, 18)
-		_image(upcoming, LOCK, 96, 96)
-		_label(upcoming, _method_name(_method), 42, GOLD, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_label(upcoming, Loc.tr_key("tab_coming_soon"), 34, CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	elif _catch_list:
+	if _catch_list:
 		_catches(list)
 	elif _rig_list:
 		_rigs(list)
-	elif mode == Mode.SHORE and not _choosing:
+	elif _building() and not _choosing:
 		_gear(list)
 	else:
 		_catalog(list)
@@ -428,7 +441,7 @@ func _item_image(parent: Node, id: String, w: int, h: int) -> void:
 			parent.add_child(pack)
 	elif item.get("bottom",false) or id == Tackle.LIVE:
 		_image(parent,Art.bottom_art(id),w,h)
-	elif item.slot == "feed":
+	elif item.slot == "feed" or id == "bucket":
 		_image(parent,Art.feed(id),w,h)
 	elif item.slot == "chart":
 		var path: String = "loc_tisza_bg" if item.water == "tisza" else item.water + "_dawn"
@@ -457,7 +470,7 @@ func _product(parent: Node, id: String) -> void:
 	var info := _box(row, false, 4)
 	_label(info, _title(id), 42 if item.slot == "rod" else 36, CREAM, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(info, _detail(id), 30, GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if mode != Mode.SHORE and _can_restock(id):
+	if not _building() and _can_restock(id):
 		var buy := _button(row, str(item.price), _buy_pack.bind(id), true, COIN, 38)
 		buy.custom_minimum_size.x = 204
 		buy.name = id
@@ -526,7 +539,6 @@ func _gear(parent: Node) -> void:
 			if Loc.tackle.is_heavy():
 				instructions = _t("Потрібні котушка 10000, шнур 0,40 мм, силовий повідець №4/0 або №5/0 і ковзне грузило 150 г.","Fit a 10000 reel, 0.40 mm braid, a heavy #4/0 or #5/0 hooklength and a 150 g running lead.")
 			_label(summary,instructions,30,MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			if _can_assemble(): _button(summary,_t("Зібрати з наявного","Assemble from my gear"),_assemble,true).name = "assemble"
 		else:
 			var grams := Loc.tackle.cast_weight()
 			if Loc.tackle.overloaded(Loc.tackle.bait_id):
@@ -534,6 +546,8 @@ func _gear(parent: Node) -> void:
 			_stat(summary,_t("Вага закиду / тест","Cast weight / test"),"%d / %d" % [grams,Tackle.ITEMS[Loc.tackle.equipped.rod].test] + _t(" г"," g"))
 	elif not Loc.tackle.equipped.has("rod"):
 		_label(summary, _t("Почніть із вудки. Для болонської потрібна ще й котушка.", "Start with a rod. The Bolognese rod also needs a reel."), 30, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if not ready and _can_assemble():
+		_button(summary,_t("Зібрати з наявного","Assemble from my gear"),_assemble,true).name = "assemble"
 	for slot in slots:
 		var id: String = Loc.tackle.equipped.get(slot, "")
 		var card := _box(_panel(parent), false, 16)
@@ -570,10 +584,10 @@ func _can_assemble() -> bool:
 
 
 func _assemble() -> void:
-	if _method != 2: return
+	if not _building(): return
 	var parts := Loc.tackle.assembly_plan()
 	if parts.is_empty(): return
-	for slot in Tackle.BOTTOM_SLOTS:
+	for slot in parts:
 		Loc.tackle.equip(parts[slot])
 	Loc.save_settings()
 	_render()
@@ -672,7 +686,7 @@ func _remove(slot: String) -> void:
 
 
 func _equip(id: String) -> void:
-	if mode == Mode.SHORE and _choosing and Tackle.ITEMS[id].slot == _slot and Loc.tackle.equip(id):
+	if _building() and _choosing and Tackle.ITEMS[id].slot == _slot and Loc.tackle.equip(id):
 		Loc.save_settings()
 		_choosing = false
 		_render()
@@ -683,12 +697,12 @@ func _can_restock(id: String) -> bool:
 
 
 func _buy_pack(id: String) -> void:
-	if mode == Mode.SHORE or is_instance_valid(_dialog) or not _can_restock(id): return
+	if _building() or is_instance_valid(_dialog) or not _can_restock(id): return
 	if Loc.buy_tackle(id): _render(true)
 
 
 func _can_buy_here(id: String) -> bool:
-	return mode == Mode.SHOP or (mode == Mode.SHORE and id == "fork" and Loc.tackle.needs_bankstick())
+	return mode == Mode.SHOP or (_building() and id == "fork" and Loc.tackle.needs_bankstick())
 
 
 func _confirm(id: String) -> void:

@@ -5,6 +5,8 @@ const Catalog := preload("res://scripts/fish_catalog.gd")
 const Gear := preload("res://scripts/tackle.gd")
 const Bed := preload("res://scripts/fishing_depth.gd")
 const INTERVAL := 8.
+const MISSED_BAIT_CHANCE := .30
+const RELEASE_TAIL := .16
 const MAX_CHANCE := 85.
 # Relative game chances per interval, not survey statistics. Species without
 # a float presentation use their own method tables.
@@ -33,6 +35,7 @@ var remaining := 0.
 var window := 0.
 var drop_back := false
 var bottom_bite := false
+var bait_taken := false
 const FEED_SECONDS := 90.
 const WHITE_FISH := ["carp","bream","crucian","tench","roach","bleak","barbel","chub","nase"]
 const FEED_RADIUS := 5
@@ -256,14 +259,23 @@ static func _apply_feed(result: Dictionary, feeds: Array[FeedSpot], distance: in
 
 
 func reset() -> void:
+	bait_taken = false
 	species = ""
 	remaining = rng.randf_range(4., INTERVAL)
 	elapsed = 0.
 
 
 func update(delta: float, water: String, distance: int) -> void:
+	if bait_taken: return
 	if not species.is_empty():
+		var end := window - RELEASE_TAIL
+		var before := elapsed
 		elapsed += delta
+		# Roll once when the strike opportunity closes, including on a slow frame.
+		if before < end and elapsed >= end and rng.randf() < MISSED_BAIT_CHANCE:
+			species = ""
+			bait_taken = true
+			return
 		if elapsed >= window: species = ""
 	remaining -= delta
 	if remaining > 0.: return
@@ -282,7 +294,7 @@ func update(delta: float, water: String, distance: int) -> void:
 
 
 func hooked() -> bool:
-	return not species.is_empty() and elapsed >= (.48 if bottom_bite else .22) and elapsed < window - .16
+	return not species.is_empty() and elapsed >= (.48 if bottom_bite else .22) and elapsed < window - RELEASE_TAIL
 
 
 func dip() -> float:

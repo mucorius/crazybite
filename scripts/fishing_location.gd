@@ -22,6 +22,10 @@ var _ui_font: Font
 var _bold_font: Font
 
 var _lit_materials: Array[ShaderMaterial] = []
+# Cap the cost of water and weather on high-density screens. Tackle, the
+# magnifier, fish and controls stay in the native window at full refresh.
+const LANDSCAPE_PIXELS := 1458000.0
+var _scenery: SubViewport
 var _backdrop: TextureRect
 var _water_mat: ShaderMaterial
 var _rain_layer := preload("res://scripts/rain_layer.gd").new()
@@ -50,8 +54,28 @@ func _ready() -> void:
 	_ui_font = UITheme.create_ui_font()
 	_bold_font = UITheme.create_bold_font()
 
+	var landscape: Node = self
+	if get_window().size.x * get_window().size.y > LANDSCAPE_PIXELS * 1.15:
+		_scenery = SubViewport.new()
+		_scenery.disable_3d = true
+		_scenery.gui_disable_input = true
+		_scenery.size_2d_override_stretch = true
+		add_child(_scenery)
+		_resize_scenery()
+		var view := TextureRect.new()
+		view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		view.mouse_filter = MOUSE_FILTER_IGNORE
+		view.texture_filter = TEXTURE_FILTER_LINEAR
+		view.texture = _scenery.get_texture()
+		add_child(view)
+		view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		_fishing.rig.scenery = view.texture
+		landscape = _scenery
+
 	_setup_location()
-	add_child(_rain_layer)
+	landscape.add_child(_backdrop)
+	landscape.add_child(_bank)
+	landscape.add_child(_rain_layer)
 	_fishing.water = _title_key.trim_prefix("spot_").trim_suffix("_name")
 	Soundscape.enter(_fishing.water)
 	add_child(_fishing)
@@ -104,7 +128,11 @@ func _open_my_tackle() -> void:
 	_top_margin.hide()
 	_fishing.hide()
 	_tackle_btn.hide()
+	# Keep the current scenery behind the translucent gear menu without
+	# redrawing water and rain under a full-screen list every frame.
+	if _scenery: _scenery.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_tackle_menu.closed.connect(func():
+		if _scenery: _scenery.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 		_tackle_menu.queue_free()
 		_tackle_menu = null
 		_top_margin.show()
@@ -154,8 +182,6 @@ func _set_landscape(tex: Texture2D, night_tex: Texture2D, shader: Shader, title_
 	_water_mat.set_shader_parameter("night_landscape", night_tex)
 	_water_mat.set_shader_parameter("water_normal", TEX_WATER_NORMAL)
 	_backdrop.material = _water_mat
-	add_child(_backdrop)
-	add_child(_bank)
 
 
 func _update_clock(minutes: int) -> void:
@@ -272,7 +298,17 @@ func _setup_hud() -> void:
 	th.add_child(_time_lbl)
 
 
+func _resize_scenery() -> void:
+	if not _scenery or size.x <= 0. or size.y <= 0.: return
+	var pixels := Vector2(get_window().size)
+	if pixels.x <= 0. or pixels.y <= 0.: return
+	var scale_factor := minf(1., sqrt(LANDSCAPE_PIXELS / (pixels.x * pixels.y)))
+	_scenery.size_2d_override = Vector2i(size.round())
+	_scenery.size = Vector2i((pixels * scale_factor).round())
+
+
 func _on_viewport_resized() -> void:
+	_resize_scenery()
 	var bg_r := _get_covered_bg_rect()
 	_backdrop.offset_left = bg_r.position.x
 	_backdrop.offset_top = bg_r.position.y

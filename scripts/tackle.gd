@@ -47,7 +47,7 @@ const ITEMS := {
 	"fork":{"slot":"accessory","bottom":true,"price":32,"label":["Рогачик","Bankstick"]},
 	"bell":{"slot":"accessory","bottom":true,"price":14,"label":["Дзвінок на кліпсі","Clip-on bells"]},
 	"livebait":{"slot":"bait","pack":5,"price":22,"label":["Живець","Live bait"]},
-	"bucket": {"slot":"feed", "price":18, "label":["Відро","Bucket"]},
+	"bucket": {"slot":"accessory", "price":18, "label":["Відро","Bucket"]},
 	"feed_bream": {"slot":"feed","price":12,"pack":1,"label":["Лящ","Bream"],"color":Color("ca9275")},
 	"feed_all": {"slot":"feed","price":9,"pack":1,"label":["Універсал","Universal"],"color":Color("eee1ac")},
 	"feed_carp": {"slot":"feed","price":16,"pack":1,"label":["Короп","Carp"],"color":Color("ffb564")},
@@ -293,7 +293,7 @@ func begin_cast() -> bool:
 		packed = false
 		if mix_grams == 0: empty_bucket()
 	bait_mounted = true
-	# Soft baits wash off. Durable ones stay on until a fish is hooked.
+	# Soft baits wash off. Others last until hooked, stolen or removed.
 	if bait_id in ["bread", "dough"]:
 		discard_mounted_bait()
 	return true
@@ -351,9 +351,13 @@ func reach_m() -> int:
 
 
 func required_slots() -> Array:
+	return _slots_for(equipped.get("rod",""))
+
+
+func _slots_for(rod_id: String) -> Array:
 	if bottom_mode: return BOTTOM_SLOTS.duplicate()
 	var result := SLOTS.duplicate()
-	if not ITEMS.get(equipped.get("rod", ""), {}).get("reel", false):
+	if not ITEMS.get(rod_id, {}).get("reel", false):
 		result.erase("reel")
 	return result
 
@@ -424,12 +428,13 @@ func ready_to_fish() -> bool:
 # Plan a single compatible outfit. A partly built rod keeps its selected
 # parts, and an empty slot is never filled with gear from a different set.
 func assembly_plan() -> Dictionary:
-	if not bottom_mode or needs_bankstick(): return {}
+	if needs_bankstick(): return {}
 	for rod_id in ITEMS:
 		if ITEMS[rod_id].slot!="rod" or not has_item(rod_id) or not fits(rod_id): continue
 		if equipped.has("rod") and equipped.rod!=rod_id: continue
 		var plan := {"rod":rod_id}
-		for slot in BOTTOM_SLOTS:
+		var slots := _slots_for(rod_id)
+		for slot in slots:
 			if slot=="rod": continue
 			if equipped.has(slot) and has_item(equipped[slot]) and _fits_rod(equipped[slot],rod_id):
 				plan[slot] = equipped[slot]
@@ -438,7 +443,7 @@ func assembly_plan() -> Dictionary:
 				if ITEMS[id].slot==slot and has_item(id) and _fits_rod(id,rod_id):
 					plan[slot] = id
 					break
-		if plan.size()==BOTTOM_SLOTS.size(): return plan
+		if plan.size()==slots.size(): return plan
 	return {}
 
 

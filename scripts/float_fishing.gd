@@ -146,7 +146,7 @@ func _layout() -> void:
 	# the last valid projection until resized supplies a real viewport.
 	if size.x<=0. or size.y<=0.: return
 	rig.extent = size
-	rig.target = size * (Bed.feeder_project(water,rig.distance_m) if Loc.tackle.is_feeder() else Bed.project(water,rig.distance_m))
+	rig.update_target()
 	var pad := maxf(54.,size.y*.031)
 	var right := size.x - 42.
 	_action.position = Vector2(42. if Loc.left_handed else right - _action.size.x, size.y-pad-_action.size.y)
@@ -287,6 +287,14 @@ func _refresh() -> void:
 	_feed.modulate = Color.WHITE
 	if Loc.tackle.is_feeder(): _refresh_bottom()
 	else: _depth.queue_redraw()
+	if rig.bites.bait_taken and rig.phase in [Rig.Phase.AFLOAT, Rig.Phase.RETRIEVING]:
+		_bait.text = _t("Порожній гачок","Bare hook")
+		_bait.icon = null
+	if rig.phase == Rig.Phase.AFLOAT and rig.bites.bait_taken:
+		_hint.text = _t("Наживку з’їдено!", "Bait eaten!")
+		_hint.modulate = GOLD
+		_hint.show()
+		_action.text = _t("ВИМОТАТИ","RETRIEVE") if rig._bolo else _t("ВИЙНЯТИ","LIFT")
 	controls_changed.emit()
 
 
@@ -308,6 +316,7 @@ func _process(delta: float) -> void:
 			var window := "%d–%s" % [near,_metres(far)]
 			_feed_status.text = _t("Корм","Fed") + " · " + window + " · " + str(seconds) + _t(" с"," s")
 		_feed_status.modulate = GOLD if spot.strength(point)>0. else CREAM
+	if rig.phase == Rig.Phase.AFLOAT and rig.bites.bait_taken: return
 	if Loc.tackle.is_feeder():
 		_bottom_readout()
 		return
@@ -385,7 +394,7 @@ func _result() -> void:
 	var title: String
 	match f.state:
 		f.State.LANDED:
-			var reward := Loc.record_catch(water,f.species,f.grams,f.secret)
+			var reward := Loc.record_catch(water,f.species,f.grams,f.secret,rig.distance_m)
 			var trophy := Loc.Economy.trophy(f.species,f.grams)
 			var card := _open(_fish_title(f.species,f.secret),false)
 			var picture := _panel(card,Color("f7e7c7"),EDGE,30,22)
@@ -407,6 +416,18 @@ func _result() -> void:
 				_label(card,_t("Новий вид у щоденнику!", "New journal entry!"),32,MINT).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			if "scale" not in Loc.tackle.owned:
 				_label(card,_t("Ваги для точного зважування є в магазині.", "Get scales in the shop for an exact weight."),30,MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if not reward.unlocked.is_empty():
+				var award := _box(_panel(card,Color("193b38"),EDGE,16,10),true,14)
+				var hat: bool = "hat" in reward.unlocked
+				_image(award,Loc.achievements.art(true) if hat else preload("res://assets/ui/icon_masters.png"),94,94)
+				var note := _t("Нове досягнення! Заберіть перлини в головному меню.", "Achievement unlocked! Claim pearls in the main menu.")
+				if hat:
+					note = _t("На гачку ще й трофейний капелюх! Перлини чекають у досягненнях.", "You also hooked a trophy hat! Claim your pearls in Achievements.")
+				var caption_award := _label(award,note,30,GOLD,true)
+				caption_award.name = "award_notice"
+				caption_award.size_flags_horizontal = SIZE_EXPAND_FILL
+				caption_award.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				caption_award.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			_capacity(card)
 			if f.species=="bleak" and f.grams<=100 and not Loc.tackle.is_feeder():
 				_button(card,_t("На живця  +1","Use as live bait  +1"),_live_catch,false,Art.bottom_art("bleak")).name = "live_catch"
@@ -714,7 +735,11 @@ func _feed_pressed() -> void:
 		start.name = id
 		start.disabled = not gear.has_item("bucket")
 	if not available or not gear.has_item("bucket"):
-		var message := _t("Потрібні відро й пачка прикормки. Магазин → Спорядження → Прикормка.","Get a bucket and a bag in Shop → Gear → Groundbait.")
+		var message := _t("Магазин → Спорядження", "Shop → Gear")
+		if not gear.has_item("bucket"):
+			message += _t("\nВідро — у розділі «Аксесуари».", "\nFind the bucket under Accessories.")
+		if not available:
+			message += _t("\nСуміші — у розділі «Прикормка».", "\nFind mixes under Groundbait.")
 		_label(body,message,34,GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	elif gear.is_feeder():
 		_label(body,_t("Порція %d г • вистачить на %d закидів","%d g per cast • %d full casts") % [gear.dose(),floori(float(Gear.BAG_G)/gear.dose())],32,MUTED)

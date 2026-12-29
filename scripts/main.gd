@@ -9,6 +9,7 @@ const TEX_ICON_OPTIONS: Texture2D = preload("res://assets/ui/icon_options.png")
 const BG_FOCAL := Vector2(0.64, 0.52)
 
 @onready var lake_backdrop: TextureRect = $LakeBackdrop
+@onready var _camp_shader: ShaderMaterial = lake_backdrop.material
 
 var _ui_font: Font
 var _bold_font: Font
@@ -31,6 +32,7 @@ var _masters_btn: TextureButton
 var _options_btn: TextureButton
 var _masters_lbl: Label
 var _options_lbl: Label
+var _award_count: Label
 var _masters_wobble_tween: Tween
 var _options_spin_tween: Tween
 var _options_target_rot: float = 0.0
@@ -48,6 +50,7 @@ var _sheet_tween: Tween
 var _current_sheet_kind: String = ""
 
 var _transitioning: bool = false
+var _studio: Control
 
 
 func _ready() -> void:
@@ -62,6 +65,7 @@ func _ready() -> void:
 	lake_backdrop.grow_vertical = Control.GROW_DIRECTION_END
 	lake_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 
+	_camp_shader.set_shader_parameter("mist_lut", preload("res://assets/ui/mist_lut.png"))
 	_ambient_layer = AmbientLayer.new()
 	_ambient_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ambient_layer.bg_rect_provider = _get_covered_bg_rect
@@ -75,12 +79,21 @@ func _ready() -> void:
 
 	Loc.language_changed.connect(_on_language_changed)
 	Loc.settings_changed.connect(_apply_saved_visual_settings)
+	Loc.settings_changed.connect(_update_award_count)
 	_apply_saved_visual_settings()
 	_apply_localized_texts()
 
 	resized.connect(_on_viewport_resized)
 	_on_viewport_resized()
-	_play_entrance_animation()
+	if Loc.studio_intro_played:
+		_play_entrance_animation()
+	else:
+		Loc.studio_intro_played = true
+		_menu_col.hide()
+		_logo.hide()
+		_studio = preload("res://scripts/studio_intro.gd").new()
+		add_child(_studio)
+		_studio.finished.connect(_play_entrance_animation)
 
 
 ## Proportional UI scale factor: 1.0 at 1080px width, scales smoothly across phones & tablets.
@@ -120,29 +133,25 @@ func _on_viewport_resized() -> void:
 	_logo.pivot_offset = _logo.size * .5
 	_logo.position = Vector2(size.x*.5+width*.0085,size.y*.236) - _logo.pivot_offset
 
-	# Keep the Start plaque at the exact neat, compact proportion (~60% of phone width)
+	## The play plaque remains clear of the campfire on taller phones.
 	var tex_sz := TEX_START_PLAQUE.get_size()
 	var aspect := tex_sz.y / maxf(tex_sz.x, 1.0)
-	var plaque_w := clampf(minf(size.x * 0.60, size.y * 0.36), 340.0, 960.0)
+	var plaque_w := clampf(minf(size.x * 0.68, size.y * 0.39), 340.0, 960.0)
 	var plaque_h := plaque_w * aspect
 	if _start_wrap and _start_btn:
 		_start_wrap.custom_minimum_size = Vector2(plaque_w, plaque_h)
 		_start_btn.pivot_offset = Vector2(plaque_w, plaque_h) * 0.5
 	if _start_lbl:
-		_start_lbl.add_theme_font_size_override("font_size", int(round(40.0 * s)))
+		_start_lbl.add_theme_font_size_override("font_size", int(round(46.0 * s)))
 
-	# Masters & Options icons scaled proportionally beneath the Start plaque
-	var icon_sz := clampf(172.0 * s, 110.0, 280.0)
-	if _masters_icon_box:
-		_masters_icon_box.custom_minimum_size = Vector2(icon_sz, icon_sz)
-	if _options_icon_box:
-		_options_icon_box.custom_minimum_size = Vector2(icon_sz, icon_sz)
-	if _masters_lbl:
-		_masters_lbl.add_theme_font_size_override("font_size", int(round(27.0 * s)))
-	if _options_lbl:
-		_options_lbl.add_theme_font_size_override("font_size", int(round(27.0 * s)))
-	if _icons_row:
-		_icons_row.add_theme_constant_override("separation", int(round(92.0 * s)))
+	# Reserve equal width for all translations and include each caption in the touch target.
+	for box in [_masters_icon_box,_options_icon_box]:
+		box.custom_minimum_size = Vector2(158.,158.) * s
+	for label in [_masters_lbl,_options_lbl]:
+		label.add_theme_font_size_override("font_size", roundi(30.*s))
+	for tile in [_masters_wrap,_options_wrap]:
+		tile.custom_minimum_size.x = 280.*s
+	_icons_row.add_theme_constant_override("separation",roundi(112.*s))
 
 	if _sheet_title:
 		_sheet_title.add_theme_font_size_override("font_size", int(round(48.0 * s)))
@@ -160,7 +169,7 @@ func _get_sheet_rect(is_open: bool) -> Rect2:
 	# capped cleanly on wide portrait tablets so it stays balanced.
 	var max_w := minf(size.x * 0.94, size.y * 0.62)
 	var sheet_w := maxf(max_w, 360.0)
-	var sheet_h := clampf(size.y * 0.64, 620.0, size.y * 0.78)
+	var sheet_h := size.y * (.81 if _current_sheet_kind=="masters" else .67)
 	var x := (size.x - sheet_w) * 0.5
 	var y := (size.y - sheet_h) if is_open else (size.y + 40.0)
 	return Rect2(Vector2(x, y), Vector2(sheet_w, sheet_h))
@@ -179,15 +188,12 @@ func _layout_sheet(is_open: bool) -> void:
 
 
 func _apply_saved_visual_settings() -> void:
-	var v: bool = Loc.visual_effects_enabled
-	if lake_backdrop.material is ShaderMaterial:
-		var sm := lake_backdrop.material as ShaderMaterial
-		sm.set_shader_parameter("water_strength", 0.0014 if v else 0.0)
-		sm.set_shader_parameter("fire_flicker_strength", 0.24 if v else 0.0)
-		sm.set_shader_parameter("lantern_glow_strength", 0.12 if v else 0.0)
-		sm.set_shader_parameter("mist_strength", 0.46 if v else 0.0)
+	# Omit the full-screen animated pass behind the dark sheet.
+	var v := Loc.visual_effects_enabled and not _sheet_visible
+	lake_backdrop.material = _camp_shader if v else null
 	if _ambient_layer:
 		_ambient_layer.visible = v
+		_ambient_layer.set_process(v)
 	_logo.animate(v)
 	if _logo_float:
 		if v: _logo_float.play()
@@ -206,6 +212,13 @@ func _apply_localized_texts() -> void:
 		_masters_lbl.text = Loc.tr_key("btn_masters")
 	if _options_lbl:
 		_options_lbl.text = Loc.tr_key("btn_options")
+	_update_award_count()
+
+
+func _update_award_count() -> void:
+	var count := Loc.achievements.ready(Loc).size()
+	_award_count.visible = count > 0
+	_award_count.text = str(count)
 
 
 func _on_language_changed(_lang: String) -> void:
@@ -292,7 +305,7 @@ func _setup_start_screen_ui() -> void:
 	_menu_col = VBoxContainer.new()
 	_menu_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	_menu_col.add_theme_constant_override("separation", 24)
+	_menu_col.add_theme_constant_override("separation", 38)
 	center.add_child(_menu_col)
 
 	# --- 1. START PLAQUE ---
@@ -344,7 +357,7 @@ func _setup_start_screen_ui() -> void:
 	_wire_tactile_button(_start_btn, 1.045, 0.955, 0.0)
 	_start_btn.pressed.connect(_on_start_pressed)
 
-	# --- 2. BOTTOM ICON ROW (Masters + Options) ---
+	# --- 2. BOTTOM ICON ROW ---
 	var icons_center := CenterContainer.new()
 	icons_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_col.add_child(icons_center)
@@ -362,6 +375,14 @@ func _setup_start_screen_ui() -> void:
 	_masters_lbl = masters_pair["lbl"]
 	_wire_masters_animation(_masters_btn)
 	_icons_row.add_child(_masters_wrap)
+	_award_count = _make_label("",30,Color("221505"),true)
+	_award_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_award_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_award_count.mouse_filter = MOUSE_FILTER_IGNORE
+	_award_count.add_theme_stylebox_override("normal",UITheme.make_panel_style(Color("ffbf43"),Color("fff0b0"),30,3,7,3))
+	_award_count.custom_minimum_size = Vector2(56,56)
+	_masters_icon_box.add_child(_award_count)
+	_award_count.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
 
 	var options_pair := _create_icon_tile(TEX_ICON_OPTIONS, func(): _open_sheet("options"))
 	_options_wrap = options_pair["wrap"]
@@ -418,6 +439,12 @@ func _create_icon_tile(icon_tex: Texture2D, on_click: Callable) -> Dictionary:
 	lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.78))
 	lbl.add_theme_constant_override("shadow_offset_y", 3)
 	wrap.add_child(lbl)
+	lbl.mouse_filter = MOUSE_FILTER_STOP
+	lbl.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	lbl.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			on_click.call()
+	)
 
 	return {"wrap": wrap, "icon_box": icon_box, "btn": btn, "lbl": lbl}
 
@@ -484,9 +511,14 @@ func _wire_tactile_button(btn: TextureButton, hover_scale: float, press_scale: f
 
 
 func _play_entrance_animation() -> void:
+	_logo.show()
+	_logo.modulate.a = 0.
+	_menu_col.show()
+	_menu_col.modulate.a = 0.
 	# Wait 2 frames so initial GPU pipeline warm-up finishes before tweening (zero launch stutter)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for frame in 2:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
 
 	if Loc.visual_effects_enabled:
 		_logo.scale = Vector2.ONE * .87
@@ -502,36 +534,24 @@ func _play_entrance_animation() -> void:
 		_logo.modulate.a = 1.
 		_start_logo_float()
 
-	var start_y := _start_wrap.position.y
-	var masters_y := _masters_wrap.position.y
-	var options_y := _options_wrap.position.y
-
-	_start_wrap.modulate.a = 0.0
-	_start_wrap.position.y = start_y + 180.0
-	_start_btn.scale = Vector2(0.90, 0.90)
-
-	_masters_wrap.modulate.a = 0.0
-	_masters_wrap.position.y = masters_y + 120.0
-
-	_options_wrap.modulate.a = 0.0
-	_options_wrap.position.y = options_y + 120.0
-
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(_start_wrap, "modulate:a", 1.0, 0.65).set_delay(0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_start_wrap, "position:y", start_y, 0.85).set_delay(0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_start_btn, "scale", Vector2.ONE, 0.80).set_delay(0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-	tw.tween_property(_masters_wrap, "modulate:a", 1.0, 0.55).set_delay(0.56).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_masters_wrap, "position:y", masters_y, 0.72).set_delay(0.56).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-	tw.tween_property(_options_wrap, "modulate:a", 1.0, 0.55).set_delay(0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_options_wrap, "position:y", options_y, 0.72).set_delay(0.68).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_menu_col.modulate.a = 1.
+	if Loc.visual_effects_enabled:
+		# Animate a child of each container, so layout never fights the tween.
+		var tiles := [_start_btn,_masters_wrap,_options_wrap]
+		for i in tiles.size():
+			var tile: Control = tiles[i]
+			tile.modulate.a = 0.
+			tile.scale = Vector2.ONE * .92
+			tile.pivot_offset = tile.size * .5
+			var tw := tile.create_tween().set_parallel(true)
+			tw.tween_property(tile,"modulate:a",1.,.34).set_delay(.1 + i*.075)
+			tw.tween_property(tile,"scale",Vector2.ONE,.48).set_delay(.1+i*.075).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _start_logo_float() -> void:
 	_logo_float = create_tween().set_loops()
 	_logo_float.tween_method(_float_title,0.,TAU,5.6)
-	if not Loc.visual_effects_enabled: _logo_float.pause()
+	if not Loc.visual_effects_enabled or _sheet_visible: _logo_float.pause()
 
 
 func _float_title(phase: float) -> void:
@@ -542,7 +562,9 @@ func _float_title(phase: float) -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or _transitioning or _sheet_animating:
 		return
-	if _sheet_visible:
+	if is_instance_valid(_studio):
+		_studio.finish()
+	elif _sheet_visible:
 		_close_sheet()
 	else:
 		Loc.request_exit()
@@ -555,7 +577,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_start_pressed() -> void:
-	if _transitioning or _sheet_visible:
+	if _transitioning or _sheet_visible or is_instance_valid(_studio):
 		return
 	_transitioning = true
 	_fade_overlay.visible = true
@@ -624,12 +646,13 @@ func _setup_modal_sheet() -> void:
 
 
 func _open_sheet(kind: String) -> void:
-	if _transitioning or _sheet_animating:
+	if _transitioning or _sheet_animating or is_instance_valid(_studio):
 		return
 	if _sheet_tween and _sheet_tween.is_valid():
 		_sheet_tween.kill()
 
 	_current_sheet_kind = kind
+	_sheet_scroll.scroll_vertical = 0
 	_populate_sheet(kind)
 
 	var s := _ui_scale()
@@ -644,6 +667,7 @@ func _open_sheet(kind: String) -> void:
 	_sheet_scrim.color = Color(0.01, 0.015, 0.025, 0.0)
 	_sheet_scrim.visible = true
 	_sheet_visible = true
+	_apply_saved_visual_settings()
 	_sheet_animating = true
 
 	_sheet_tween = create_tween().set_parallel(true)
@@ -660,14 +684,7 @@ func _populate_sheet(kind: String) -> void:
 
 	if kind == "masters":
 		_sheet_title.text = Loc.tr_key("sheet_masters_title")
-		var start := Loc.Economy.threshold(Loc.level)
-		var needed := Loc.Economy.threshold(Loc.level+1)-start
-		var level := ("Рівень " if Loc.language=="uk" else "Level ") + str(Loc.level)
-		_add_sheet_card(level, "%d / %d XP" % [Loc.xp-start,needed], "+" + Loc.gold_text(Loc.Economy.level_bonus(Loc.level+1)))
-		_add_sheet_card(Loc.tr_key("ach_first_title"), Loc.tr_key("ach_first_desc"), "%d / 1" % mini(1,Loc.catches))
-		_add_sheet_card(Loc.tr_key("ach_night_title"), Loc.tr_key("ach_night_desc"), "%d / 10" % mini(10,Loc.night_catches))
-		_add_sheet_card(Loc.tr_key("ach_trophy_title"), Loc.tr_key("ach_trophy_desc"), "%d / 1" % mini(1,Loc.trophies))
-		_add_sheet_card(Loc.tr_key("ach_master_title"), Loc.tr_key("ach_master_desc"), "%d / 3" % Loc.secrets.size())
+		_sheet_body.add_child(preload("res://scripts/achievement_menu.gd").new())
 	elif kind == "options":
 		_sheet_title.text = Loc.tr_key("sheet_options_title")
 		_add_language_selector_row()
@@ -703,12 +720,14 @@ func _populate_sheet(kind: String) -> void:
 			Loc.float_lens_enabled,
 			Loc.set_float_lens_enabled
 		)
+		_add_toggle_row(Loc.tr_key("opt_fps"), Loc.tr_key("opt_fps_desc"), Loc.show_fps, Loc.set_show_fps)
 		if OS.is_debug_build():
 			var tools := preload("res://scripts/debug_settings.gd").new()
 			_add_toggle_row(Loc.tr_key("debug_title"), Loc.tr_key("debug_desc"), Loc.debug_enabled, tools.toggle)
 			_sheet_body.add_child(tools)
 			tools.setup(s, _bold_font)
 		_sheet_body.add_child(UITheme.cast_credit())
+		_sheet_body.add_child(UITheme.privacy_section(s))
 
 
 func _close_sheet() -> void:
@@ -724,6 +743,7 @@ func _close_sheet() -> void:
 	_sheet_tween.tween_property(_sheet_container, "position:y", r_closed.position.y, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_sheet_tween.finished.connect(func():
 		_sheet_visible = false
+		_apply_saved_visual_settings()
 		_sheet_animating = false
 		_current_sheet_kind = ""
 		_sheet_scrim.visible = false
@@ -793,32 +813,6 @@ func _make_label(txt: String, font_sz: int, col: Color, bold: bool = false) -> L
 	l.add_theme_font_size_override("font_size", font_sz)
 	l.add_theme_color_override("font_color", col)
 	return l
-
-
-func _add_sheet_card(title: String, desc: String, progress: String) -> void:
-	var s := _ui_scale()
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.COL_BG_CARD, UITheme.COL_BORDER_SUBTLE, int(24 * s), 1, int(26 * s), int(22 * s)))
-	_sheet_body.add_child(card)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(18 * s))
-	card.add_child(row)
-
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", int(6 * s))
-	row.add_child(col)
-	var title_lbl := _make_label(title, int(38 * s), UITheme.COL_TEXT_MAIN, true)
-	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(title_lbl)
-	var desc_lbl := _make_label(desc, int(29 * s), UITheme.COL_TEXT_MUTED, false)
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(desc_lbl)
-
-	var badge := _make_label(progress, int(36 * s), UITheme.COL_TEXT_GOLD, true)
-	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(badge)
 
 
 func _add_toggle_row(label_text: String, desc_text: String, initial: bool, on_toggle: Callable) -> void:

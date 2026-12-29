@@ -29,7 +29,8 @@ func configure(length_m: float, grip: float, bottom: bool, heavy := false, whip 
 	for i in N+1:
 		var u := float(i)/N
 		var t := maxf(0.,(u-grip)/(1.-grip))
-		var mid := pow(t,1.62) if whip else t*t
+		# A loaded whip shares more curvature with the middle section.
+		var mid := pow(t,1.48) if whip else t*t
 		_turns[i] = Vector3(t*t*t*t,mid,smoothstep(.72,1.,u))
 		# The bottom rig has a foreshortened blank. Float artwork already
 		# encodes the perspective in the strip's section coordinates.
@@ -46,7 +47,11 @@ func _load_plane(extent: Vector2, aim: Vector2, entry: Vector2, distance_m: floa
 	# visible line, including perspective, shore bearing and float drift.
 	var offset := _axis.cross(line)/extent.x
 	var range_m := maxf(.5,distance_m)
-	var width := (range_m+1.4)*(1.72 if _whip else 2.65)
+	var width := (range_m+1.4)*2.65
+	if _whip:
+		# A fixed line draws in towards the angler near shore. Compensate
+		# for the extra projected length on tall phones.
+		width = (range_m+1.15)*1.78*minf(1.,2.1*extent.x/extent.y)
 	var water := Vector3(offset*width,-.95,range_m+.5)
 	var pull := water-axis3*_span_m
 	# The axial component cannot create a bending moment. Removing it
@@ -57,7 +62,9 @@ func _load_plane(extent: Vector2, aim: Vector2, entry: Vector2, distance_m: floa
 	_normal = (right*normal3.x+_axis*normal3.y)/rise
 	# Leave room for the tip ring when the bend points into the view.
 	# At the centre the eye drops in depth, without a sideways flip.
-	return pitch*(.81+.14*absf(lateral))
+	var allowance := .81+.14*absf(lateral)
+	if _whip: allowance += .035
+	return pitch*allowance
 
 
 func solve(extent: Vector2, butt: Vector2, aim: Vector2, entry: Vector2, distance_m: float,
@@ -66,7 +73,7 @@ func solve(extent: Vector2, butt: Vector2, aim: Vector2, entry: Vector2, distanc
 	_axis = butt.direction_to(aim)
 	var total := absf(body+quiver)
 	var share := lerpf(.12,.87,smoothstep(.05,1.10,total))
-	if _whip: share = lerpf(.16,.96,smoothstep(.12,.79,total))
+	if _whip: share = lerpf(.16,.96,smoothstep(.12,.76,total))
 	var weights := Vector3(body*(1.-share),body*share,quiver)
 	var limit := _load_plane(extent,aim,entry,distance_m)
 	if _heavy: limit = minf(limit,.56)

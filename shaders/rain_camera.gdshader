@@ -1,5 +1,5 @@
 shader_type canvas_item;
-render_mode unshaded;
+render_mode unshaded, blend_disabled;
 
 uniform sampler2D scene : hint_screen_texture, filter_linear, repeat_disable;
 uniform float rain;
@@ -11,12 +11,8 @@ vec3 lens_hash(vec3 p) {
 	return fract((p.xxy + p.yzz) * p.zyx);
 }
 
-float cloud_noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
-	return mix(mix(lens_hash(vec3(i, 2.0)).x, lens_hash(vec3(i + vec2(1,0), 2.0)).x, f.x),
-		mix(lens_hash(vec3(i + vec2(0,1), 2.0)).x, lens_hash(vec3(i + vec2(1,1), 2.0)).x, f.x), f.y);
-}
+// The same two-octave seamless cloud field used by the title screen.
+uniform sampler2D clouds_lut : filter_linear, repeat_enable;
 
 // A bead clings to the lens before slipping down and leaving smaller drops.
 // xy holds the refraction vector, z the bright rim and shaded meniscus.
@@ -59,7 +55,7 @@ void fragment() {
 	vec2 offset = drops.xy * vec2(1.0 / aspect, 1.0) * 0.32;
 	vec3 col = texture(scene, uv - offset).rgb;
 	vec2 wind = pos * vec2(5.5, 8.0) + vec2(TIME * 0.025, 0.0);
-	float clouds = cloud_noise(wind) * 0.68 + cloud_noise(wind * 2.7) * 0.32;
+	float clouds = texture(clouds_lut, wind / 16.0).g;
 	float sky = 1.0 - smoothstep(0.12, 0.53, uv.y);
 	float haze = 1.0 - smoothstep(0.0, 0.20, abs(uv.y - 0.46));
 	float value = dot(col, vec3(0.22, 0.68, 0.10));

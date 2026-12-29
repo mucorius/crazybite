@@ -12,14 +12,13 @@ const TEX_ICON_PEARL: Texture2D = preload("res://assets/ui/map/icon_pearl.png")
 const TEX_ICON_LOCK: Texture2D = preload("res://assets/ui/map/icon_lock.png")
 const TEX_ICON_PIN: Texture2D = preload("res://assets/ui/map/fishing_pin.svg")
 
-const TEX_NAV_HOME: Texture2D = preload("res://assets/ui/map/nav_home.png")
 const TEX_NAV_MARKET: Texture2D = preload("res://assets/ui/map/nav_market.png")
 const TEX_NAV_SHOP: Texture2D = preload("res://assets/ui/map/nav_shop.png")
 const TEX_NAV_TACKLE: Texture2D = preload("res://assets/ui/map/nav_tackle.png")
 const TEX_NAV_JOURNAL: Texture2D = preload("res://assets/ui/map/nav_journal.png")
+const TEX_NAV_AWARDS: Texture2D = preload("res://assets/ui/map/nav_achievements.png")
 const TEX_NAV_SETTINGS: Texture2D = preload("res://assets/ui/map/nav_settings.png")
 
-const SHADER_DIM_CUTOUT: Shader = preload("res://shaders/map_dim_cutout.gdshader")
 const SHADER_ATMOSPHERE: Shader = preload("res://shaders/map_atmosphere.gdshader")
 
 const ATLAS := preload("res://assets/map/map_regions.json")
@@ -67,15 +66,12 @@ var _bold_font: Font
 var _slider_grabber_tex: ImageTexture
 var _pin_glow_tex: ImageTexture
 
+var _map_view := Control.new()
 var _map_stage: Control
 var _map_canvas: Control
 var _map_base: TextureRect
-var _map_detail: TextureRect
-var _map_dim: ColorRect
-var _map_dim_mat: ShaderMaterial
+var _atlas_mat: ShaderMaterial
 var _compass_rose: TextureRect
-var _atmosphere_rect: ColorRect
-var _atmosphere_mat: ShaderMaterial
 
 var _country_highlights: Dictionary = {}   # id -> TextureRect
 var _country_mask_tex: Dictionary = {}     # id -> Texture2D
@@ -89,7 +85,12 @@ const OVERVIEW_LATITUDE_V := 0.5
 var _overview_focus_uv := Vector2(0.52, OVERVIEW_LATITUDE_V)
 var _camera_focus_uv := Vector2(0.52, OVERVIEW_LATITUDE_V)
 var _camera_zoom: float = OVERVIEW_ZOOM
-var _pan_vel_u: float = 0.0
+const PAN_DRAG := 7.5
+const PAN_SMOOTHING := 19.0
+const MOUSE_POINTER := -1
+var _pointer_id := MOUSE_POINTER
+var _last_pan_us := 0
+var _pan_vel_u := 0.0
 var _camera_tween: Tween
 var _zoomed_country: String = ""           # Empty on the Europe overview
 var _hovered_country: String = ""
@@ -113,7 +114,6 @@ var _level_pill: PanelContainer
 var _pearl_pill: PanelContainer
 var _pearl_icon: TextureRect
 var _pearl_lbl: Label
-var _pearl_plus_btn: Button
 var _settings_btn: Button
 var _settings_icon: TextureRect
 
@@ -127,6 +127,7 @@ var _region_lbl: Label
 var _bottom_dock_margin: MarginContainer
 var _bottom_dock: PanelContainer
 var _nav_items: Array[Dictionary] = []
+var _award_count: Label
 
 # Toast pill
 var _toast_pill: PanelContainer
@@ -161,6 +162,9 @@ func _ready() -> void:
 	_pin_glow_tex = _create_radial_glow(48)
 
 	_load_country_resources()
+	_map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_map_view)
 	_setup_map_layers()
 	_setup_top_hud()
 	_setup_region_bar()
@@ -182,7 +186,9 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_cancel_pan()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_action()
 
 
@@ -204,38 +210,46 @@ func _handle_back_action() -> void:
 
 
 func _process(delta: float) -> void:
+	# Keep the atlas visible through the fade, then cull it and stop its animation.
+	if is_instance_valid(_map_menu) and _map_menu.modulate.a >= 1.0:
+		_map_view.hide()
+		set_process(false)
+		return
+	if _sheet_visible:
+		return
 	_time_acc += delta
 
-	# Gentle horizontal pan inertia after finger release (strictly horizontal: Y stays fixed!)
-	if not _pointer_down and absf(_pan_vel_u) > 0.0005 and _zoomed_country.is_empty():
-		var prev_u := _camera_focus_uv.x
-		_camera_focus_uv.x += _pan_vel_u * delta
-		_camera_focus_uv.y = OVERVIEW_LATITUDE_V
-		_camera_focus_uv = _clamp_focus_uv(_camera_focus_uv, _camera_zoom)
-		_pan_vel_u *= exp(-delta * 7.5)
-		if absf(_camera_focus_uv.x - prev_u) < 0.00001:
+	if not _pointer_down and _pan_vel_u != 0.0 and _zoomed_country.is_empty():
+		# Integrate the decay analytically so a flick travels the same distance at 30–120 Hz.
+		var decay := exp(-delta * PAN_DRAG)
+		_pan_by(_pan_vel_u * (1.0 - decay) / PAN_DRAG)
+		_pan_vel_u *= decay
+		if absf(_pan_vel_u) < 0.0005:
 			_pan_vel_u = 0.0
-		_apply_camera_transform()
 
 	# Smooth highlight ONLY when hovering or selecting/zooming a country (no permanent outline on overview!)
 	var pulse := 0.5 + 0.5 * sin(_time_acc * 2.4)
 	if _zoomed_country.is_empty():
-		for cid in _countries.keys():
+		for cid in _countries:
 			var hl: TextureRect = _country_highlights[cid]
 			var target_a: float = 1.0 if _hovered_country == cid else 0.0
-			hl.modulate.a = lerpf(hl.modulate.a, target_a, minf(1.0, delta * 12.0))
+			if not is_equal_approx(hl.modulate.a, target_a):
+				hl.modulate.a = lerpf(hl.modulate.a, target_a, minf(1.0, delta * 12.0))
 
 		# Subtle dim around hovered country only
 		var target_dim: float = 0.28 if not _hovered_country.is_empty() else 0.045
-		_dim_amount = lerpf(_dim_amount, target_dim, minf(1.0, delta * 10.0))
-		_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
+		if not is_equal_approx(_dim_amount, target_dim):
+			_dim_amount = lerpf(_dim_amount, target_dim, minf(1.0, delta * 10.0))
+			_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
 	else:
-		for cid in _countries.keys():
+		for cid in _countries:
 			var hl: TextureRect = _country_highlights[cid]
 			var target_a: float = (0.94 + 0.06 * pulse) if cid == _zoomed_country else 0.0
-			hl.modulate.a = lerpf(hl.modulate.a, target_a, minf(1.0, delta * 8.0))
-		_dim_amount = lerpf(_dim_amount, 0.42, minf(1.0, delta * 8.0))
-		_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
+			if not is_equal_approx(hl.modulate.a, target_a):
+				hl.modulate.a = lerpf(hl.modulate.a, target_a, minf(1.0, delta * 8.0))
+		if not is_equal_approx(_dim_amount, 0.42):
+			_dim_amount = lerpf(_dim_amount, 0.42, minf(1.0, delta * 8.0))
+			_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
 
 		# Subtle halo breath on fishing spot markers
 		for i in range(UKRAINE_SPOTS.size()):
@@ -327,11 +341,6 @@ func _style_hud_button(btn: Button, radius: int, pad_h: int, pad_v: int) -> void
 # Map Layers (Europe Base + 4x Ukraine HD + Cutout Dim + Golden Outlines + Markers)
 # ---------------------------------------------------------------------------
 func _setup_map_layers() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.06, 0.11, 0.16, 1.0)
-	add_child(backdrop)
-
 	_map_stage = Control.new()
 	_map_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map_stage.clip_contents = true
@@ -341,42 +350,31 @@ func _setup_map_layers() -> void:
 		if _zoomed_country.is_empty():
 			_set_hovered_country("")
 	)
-	add_child(_map_stage)
+	_map_view.add_child(_map_stage)
 
 	_map_canvas = Control.new()
 	_map_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_stage.add_child(_map_canvas)
 
-	# 1. Europe overview
+	# Europe overview
 	_map_base = TextureRect.new()
 	_map_base.texture = TEX_EUROPE_MAP
-	_map_base.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_map_base.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_map_base.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_map_base.stretch_mode = TextureRect.STRETCH_SCALE
 	_map_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_canvas.add_child(_map_base)
 
-	# 2. Higher resolution render of the same projection, shared by all three regions.
-	_map_detail = TextureRect.new()
-	_map_detail.texture = TEX_EUROPE_DETAIL
-	_map_detail.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	_map_detail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_map_detail.stretch_mode = TextureRect.STRETCH_SCALE
-	_map_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_detail.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	_map_canvas.add_child(_map_detail)
+	# Composite the opaque atlas, close-up detail, tint and atmosphere once.
+	_atlas_mat = ShaderMaterial.new()
+	_atlas_mat.shader = SHADER_ATMOSPHERE
+	_atlas_mat.set_shader_parameter("mist_lut", preload("res://assets/ui/mist_lut.png"))
+	_atlas_mat.set_shader_parameter("detail", TEX_EUROPE_DETAIL)
+	_atlas_mat.set_shader_parameter("detail_rect", Vector4(_detail_rect.position.x, _detail_rect.position.y, _detail_rect.size.x, _detail_rect.size.y))
+	_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
+	_map_base.material = _atlas_mat
 
-	# 3. Atmospheric dim cutout shader (dims surrounding Europe while keeping highlighted country sunlit!)
-	_map_dim = ColorRect.new()
-	_map_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_map_dim_mat = ShaderMaterial.new()
-	_map_dim_mat.shader = SHADER_DIM_CUTOUT
-	_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
-	_map_dim_mat.set_shader_parameter("has_mask", 0.0)
-	_map_dim.material = _map_dim_mat
-	_map_canvas.add_child(_map_dim)
-
-	# 4. Vintage golden compass rose watermark (north-west of Ukraine, just like reference!)
+	# Vintage golden compass rose watermark (north-west of Ukraine, just like reference!)
 	_compass_rose = TextureRect.new()
 	_compass_rose.texture = TEX_COMPASS_ROSE
 	_compass_rose.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -386,12 +384,12 @@ func _setup_map_layers() -> void:
 	_compass_rose.modulate = Color(1.0, 1.0, 1.0, 0.24)
 	_map_canvas.add_child(_compass_rose)
 
-	# 5. Exact silhouette golden highlights for all 3 countries (hidden until hovered or selected!)
-	for cid in _countries.keys():
+	# Exact silhouette golden highlights for all 3 countries (hidden until hovered or selected!)
+	for cid in _countries:
 		var info: Dictionary = _countries[cid]
 		var hl := TextureRect.new()
 		hl.texture = load(info["highlight_path"])
-		hl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		hl.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		hl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		hl.stretch_mode = TextureRect.STRETCH_SCALE
 		hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -402,7 +400,7 @@ func _setup_map_layers() -> void:
 	# No country cutout active until user hovers or selects a region
 	_apply_dim_mask("")
 
-	# 6. Fishing and locked-region markers.
+	# Fishing and locked-region markers.
 	for cid in _countries:
 		var marker := TextureRect.new()
 		marker.texture = TEX_ICON_PIN if _countries[cid].unlocked else TEX_ICON_LOCK
@@ -410,10 +408,10 @@ func _setup_map_layers() -> void:
 		marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_map_stage.add_child(marker)
+		_map_canvas.add_child(marker)
 		_country_markers[cid] = marker
 
-	# 7. Ukraine fishing spot pin markers (shown when zoomed into Ukraine!)
+	# Ukraine fishing spot pin markers (shown when zoomed into Ukraine!)
 	for spot in UKRAINE_SPOTS:
 		var sid: String = spot["id"]
 		var root := Control.new()
@@ -471,15 +469,6 @@ func _setup_map_layers() -> void:
 			"lbl": tag_lbl,
 		}
 
-	# 8. Atmospheric drifting mist & edge vignette overlay (non-blocking)
-	_atmosphere_rect = ColorRect.new()
-	_atmosphere_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_atmosphere_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_atmosphere_mat = ShaderMaterial.new()
-	_atmosphere_mat.shader = SHADER_ATMOSPHERE
-	_atmosphere_rect.material = _atmosphere_mat
-	add_child(_atmosphere_rect)
-
 
 # ---------------------------------------------------------------------------
 # Camera Projection, Hover Hit-Test & Zoom Animation
@@ -522,11 +511,6 @@ func _screen_to_map_uv(screen_pos: Vector2) -> Vector2:
 	)
 
 
-func _map_uv_to_screen(uv: Vector2) -> Vector2:
-	var r := _get_map_rect()
-	return r.position + Vector2(uv.x * r.size.x, uv.y * r.size.y)
-
-
 func _apply_camera_transform() -> void:
 	var r := _get_map_rect()
 	_map_canvas.position = r.position
@@ -535,12 +519,7 @@ func _apply_camera_transform() -> void:
 	_map_base.position = Vector2.ZERO
 	_map_base.size = r.size
 
-	_map_detail.position = Vector2(_detail_rect.position.x * r.size.x, _detail_rect.position.y * r.size.y)
-	_map_detail.size = Vector2(_detail_rect.size.x * r.size.x, _detail_rect.size.y * r.size.y)
-	_map_detail.modulate.a = clampf((_camera_zoom - (OVERVIEW_ZOOM + 0.08)) / 0.42, 0.0, 1.0)
-
-	_map_dim.position = Vector2.ZERO
-	_map_dim.size = r.size
+	_atlas_mat.set_shader_parameter("detail_alpha", clampf((_camera_zoom - (OVERVIEW_ZOOM + 0.08)) / 0.42, 0.0, 1.0))
 
 	# Compass in the Norwegian Sea, clear of the country silhouettes.
 	var rose_sz := r.size.x * 0.088
@@ -550,7 +529,7 @@ func _apply_camera_transform() -> void:
 	_compass_rose.modulate.a = 0.80 * (1.0 - smoothstep(1.0, 1.55, _camera_zoom))
 
 	# Country golden highlight overlays locked to exact map UV rects
-	for cid in _countries.keys():
+	for cid in _countries:
 		var info: Dictionary = _countries[cid]
 		var uv_r: Rect2 = info["uv_rect"]
 		var hl: TextureRect = _country_highlights[cid]
@@ -563,7 +542,7 @@ func _apply_camera_transform() -> void:
 	var marker_alpha := clampf(1.0 - (_camera_zoom - (OVERVIEW_ZOOM + 0.06)) / 0.45, 0.0, 1.0)
 	for cid in _country_markers.keys():
 		var marker: TextureRect = _country_markers[cid]
-		var pos := _map_uv_to_screen(_countries[cid]["lock_uv"])
+		var pos: Vector2 = r.size * _countries[cid]["lock_uv"]
 		if _countries[cid].unlocked:
 			pos.y -= 0.26 * marker_size
 		marker.size = Vector2.ONE * marker_size
@@ -571,6 +550,8 @@ func _apply_camera_transform() -> void:
 		marker.modulate.a = marker_alpha
 		marker.visible = marker_alpha > 0.02
 
+	# The pins are hidden on the moving overview. Lay them out once at arrival.
+	if _zoomed_country.is_empty() or (_camera_tween and _camera_tween.is_running()): return
 	# Ukraine fishing spot pins
 	var pin_sz := clampf(86.0 * s, 54.0, 138.0)
 	var halo_sz := pin_sz * 1.85
@@ -584,7 +565,7 @@ func _apply_camera_transform() -> void:
 		var lbl: Label = entry["lbl"]
 
 		var coord: Array = ATLAS.data.spots[sid]
-		var pos := _map_uv_to_screen(Vector2(coord[0], coord[1]))
+		var pos := r.position + r.size * Vector2(coord[0], coord[1])
 		root.position = pos
 		root.size = Vector2.ZERO
 
@@ -596,7 +577,9 @@ func _apply_camera_transform() -> void:
 		btn.position = -Vector2(pin_sz * 0.5, pin_sz)
 		btn.pivot_offset = Vector2(pin_sz * 0.5, pin_sz)
 
-		lbl.add_theme_font_size_override("font_size", int(round(26.0 * s)))
+		var px := roundi(26.0 * s)
+		if lbl.get_theme_font_size("font_size") != px:
+			lbl.add_theme_font_size_override("font_size", px)
 		pill.reset_size()
 		var pw := pill.get_combined_minimum_size().x
 		pill.position = Vector2(clampf(-pw * 0.5, 14.0 - pos.x, size.x - pw - 14.0 - pos.x), pin_sz * 0.14)
@@ -607,7 +590,7 @@ func _country_at(pos: Vector2) -> String:
 	if _zoomed_country.is_empty():
 		for cid in _country_markers:
 			var marker: TextureRect = _country_markers[cid]
-			if marker.visible and marker.get_rect().has_point(pos):
+			if marker.visible and marker.get_rect().has_point(pos - _map_canvas.position):
 				return cid
 	return _hit_test_country(_screen_to_map_uv(pos))
 
@@ -632,12 +615,12 @@ func _hit_test_country(map_uv: Vector2) -> String:
 
 func _apply_dim_mask(cid: String) -> void:
 	if cid.is_empty() or not _countries.has(cid):
-		_map_dim_mat.set_shader_parameter("has_mask", 0.0)
+		_atlas_mat.set_shader_parameter("has_mask", 0.0)
 		return
 	var uv_r: Rect2 = _countries[cid]["uv_rect"]
-	_map_dim_mat.set_shader_parameter("country_mask", _country_mask_tex[cid])
-	_map_dim_mat.set_shader_parameter("mask_uv_rect", Vector4(uv_r.position.x, uv_r.position.y, uv_r.size.x, uv_r.size.y))
-	_map_dim_mat.set_shader_parameter("has_mask", 1.0)
+	_atlas_mat.set_shader_parameter("country_mask", _country_mask_tex[cid])
+	_atlas_mat.set_shader_parameter("mask_uv_rect", Vector4(uv_r.position.x, uv_r.position.y, uv_r.size.x, uv_r.size.y))
+	_atlas_mat.set_shader_parameter("has_mask", 1.0)
 
 
 func _set_hovered_country(cid: String) -> void:
@@ -654,57 +637,103 @@ func _set_hovered_country(cid: String) -> void:
 		_update_region_bar_text()
 
 
+func _cancel_pan() -> void:
+	_pointer_down = false
+	_pointer_dragged = false
+	_pan_vel_u = 0.0
+
+
+func _pan_by(du: float) -> void:
+	# All country markers are children of the atlas. Translate the one parent
+	# without resizing the textures, fonts or hidden fishing spot controls.
+	var width := maxf(_map_canvas.size.x, 1.0)
+	var edge := minf(0.5, 0.5 * size.x / width)
+	var next := _camera_focus_uv.x + du
+	_camera_focus_uv.x = clampf(next, edge, 1.0 - edge)
+	_map_canvas.position.x = size.x * 0.5 - width * _camera_focus_uv.x
+	if next < edge or next > 1.0 - edge:
+		_pan_vel_u = 0.0
+
+
+func _move_pointer(pos: Vector2, now: int) -> void:
+	if not _pointer_dragged:
+		if pos.distance_squared_to(_pointer_start) < 8.0 * 8.0: return
+		_pointer_dragged = true
+		_set_hovered_country("")
+	if not _zoomed_country.is_empty(): return
+	var du := (_pointer_last.x - pos.x) / maxf(_map_canvas.size.x, 1.0)
+	_pointer_last = pos
+	# Filter velocity in seconds. Batched Android samples can share a timestamp.
+	var dt := maxf(0.0, (now - _last_pan_us) * 0.000001)
+	_last_pan_us = now
+	var decay := exp(-PAN_SMOOTHING * dt)
+	var gain := (1.0 - decay) / dt if dt > 0.00001 else PAN_SMOOTHING
+	_pan_vel_u = _pan_vel_u * decay + du * gain
+	_pan_by(du)
+
+
 func _on_map_gui_input(event: InputEvent) -> void:
-	if _sheet_visible or _transitioning:
-		return
-
-	if event is InputEventMouseMotion:
-		var mm := event as InputEventMouseMotion
-		if _pointer_down and _zoomed_country.is_empty():
-			var delta_px := mm.position - _pointer_last
-			_pointer_last = mm.position
-			if mm.position.distance_to(_pointer_start) > 14.0:
-				_pointer_dragged = true
-			if _pointer_dragged:
-				_set_hovered_country("")
-				var drawn := _get_base_map_size() * _camera_zoom
-				# Horizontal-only panning (locked vertically on Europe's latitude!)
-				var du := -delta_px.x / maxf(drawn.x, 1.0)
-				_camera_focus_uv.x += du
-				_camera_focus_uv.y = OVERVIEW_LATITUDE_V
-				_camera_focus_uv = _clamp_focus_uv(_camera_focus_uv, _camera_zoom)
-				_pan_vel_u = lerpf(_pan_vel_u, du * 48.0, 0.45)
-				_apply_camera_transform()
-		elif _zoomed_country.is_empty():
-			_set_hovered_country(_country_at(mm.position))
-
+	if _sheet_visible or _transitioning or is_instance_valid(_map_menu): return
+	# Android generates a mouse counterpart to a finger, and desktops do the
+	# reverse. Only the original pointer owns the drag, including its release.
+	if event.device == InputEvent.DEVICE_ID_EMULATION: return
+	var finger := MOUSE_POINTER
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		finger = event.index
 	elif event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index != MOUSE_BUTTON_LEFT:
-			return
-		if mb.pressed:
-			_pointer_down = true
-			_pointer_start = mb.position
-			_pointer_last = mb.position
+		if event.button_index != MOUSE_BUTTON_LEFT: return
+	elif not event is InputEventMouseMotion:
+		return
+	if _pointer_down and _pointer_id != finger: return
+	if _camera_tween and _camera_tween.is_running(): return
+
+	var now := Time.get_ticks_usec()
+	var pos: Vector2 = event.position
+	if event is InputEventMouseMotion or event is InputEventScreenDrag:
+		if _pointer_down:
+			_move_pointer(pos, now)
+		elif finger == MOUSE_POINTER and _zoomed_country.is_empty():
+			_set_hovered_country(_country_at(pos))
+	elif event.is_canceled():
+		_cancel_pan()
+	elif event.pressed:
+		_pointer_down = true
+		_pointer_id = finger
+		_pointer_start = pos
+		_pointer_last = pos
+		_last_pan_us = now
+		_pointer_dragged = false
+		_pan_vel_u = 0.0
+		if _zoomed_country.is_empty():
+			_set_hovered_country(_country_at(pos))
+	elif _pointer_down:
+		if pos != _pointer_last:
+			_move_pointer(pos, now)
+		_pointer_down = false
+		if _pointer_dragged:
 			_pointer_dragged = false
-			_pan_vel_u = 0.0
-			# Instant visual highlight on touch-down for mobile tactile feel!
-			if _zoomed_country.is_empty():
-				_set_hovered_country(_country_at(mb.position))
-		else:
-			var was_dragged := _pointer_dragged
-			_pointer_down = false
-			_pointer_dragged = false
-			if not was_dragged:
+			if now - _last_pan_us > 95000:
 				_pan_vel_u = 0.0
-				var hit := _country_at(mb.position)
-				if _zoomed_country.is_empty():
-					if not hit.is_empty():
-						_zoom_into_country(hit)
-				else:
-					# Tapping outside the selected country while zoomed gently zooms back to Europe
-					if hit != _zoomed_country:
-						_zoom_out_to_europe()
+			else:
+				_pan_vel_u = clampf(_pan_vel_u, -2.0, 2.0)
+			return
+		var hit := _country_at(pos)
+		if _zoomed_country.is_empty():
+			if not hit.is_empty(): _zoom_into_country(hit)
+		elif hit != _zoomed_country:
+			_zoom_out_to_europe()
+
+
+func _glide_camera(zoom: float, focus: Vector2, duration: float) -> void:
+	var start_zoom := _camera_zoom
+	var start_focus := _camera_focus_uv
+	var end_focus := _clamp_focus_uv(focus, zoom)
+	_camera_tween = create_tween().set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	_camera_tween.tween_method(func(t: float):
+		_camera_zoom = lerpf(start_zoom, zoom, t)
+		_camera_focus_uv = start_focus.lerp(end_focus, t)
+		_apply_camera_transform()
+	, 0.0, 1.0, duration)
 
 
 func _country_zoom(cid: String) -> float:
@@ -719,7 +748,7 @@ func _zoom_into_country(cid: String, instant := false) -> void:
 		return
 	if _zoomed_country.is_empty():
 		_overview_focus_uv = _clamp_focus_uv(_camera_focus_uv, OVERVIEW_ZOOM)
-	_pan_vel_u = 0.0
+	_cancel_pan()
 	if _camera_tween and _camera_tween.is_valid():
 		_camera_tween.kill()
 
@@ -745,15 +774,7 @@ func _zoom_into_country(cid: String, instant := false) -> void:
 	flash.tween_property(hl, "modulate", Color(1.25, 1.18, 1.0, 1.0), 0.14)
 	flash.tween_property(hl, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.30)
 
-	_camera_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	_camera_tween.tween_method(func(z: float):
-		_camera_zoom = z
-		_apply_camera_transform()
-	, _camera_zoom, target_zoom, 0.78)
-	_camera_tween.tween_method(func(f: Vector2):
-		_camera_focus_uv = f
-		_apply_camera_transform()
-	, _camera_focus_uv, target_focus, 0.78)
+	_glide_camera(target_zoom, target_focus, 0.78)
 	_camera_tween.finished.connect(func():
 		if _countries[cid].unlocked:
 			_show_ukraine_spots(false)
@@ -762,6 +783,7 @@ func _zoom_into_country(cid: String, instant := false) -> void:
 
 
 func _zoom_out_to_europe() -> void:
+	_cancel_pan()
 	if _camera_tween and _camera_tween.is_valid():
 		_camera_tween.kill()
 
@@ -771,15 +793,7 @@ func _zoom_out_to_europe() -> void:
 	_apply_dim_mask("")
 	_update_region_bar_text()
 
-	_camera_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	_camera_tween.tween_method(func(z: float):
-		_camera_zoom = z
-		_apply_camera_transform()
-	, _camera_zoom, OVERVIEW_ZOOM, 0.62)
-	_camera_tween.tween_method(func(f: Vector2):
-		_camera_focus_uv = f
-		_apply_camera_transform()
-	, _camera_focus_uv, _overview_focus_uv, 0.62)
+	_glide_camera(OVERVIEW_ZOOM, _overview_focus_uv, 0.62)
 
 
 func _show_ukraine_spots(instant: bool) -> void:
@@ -822,14 +836,14 @@ func _setup_top_hud() -> void:
 	_top_hud_margin.anchor_top = 0.0
 	_top_hud_margin.anchor_bottom = 0.0
 	_top_hud_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_top_hud_margin)
+	_map_view.add_child(_top_hud_margin)
 
 	_top_row = HBoxContainer.new()
 	_top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_top_hud_margin.add_child(_top_row)
 
-	# 1. Gold currency pill (main currency)
+	# Gold currency pill (main currency)
 	_gold_pill = PanelContainer.new()
 	_gold_pill.mouse_filter = Control.MOUSE_FILTER_STOP
 	_top_row.add_child(_gold_pill)
@@ -842,7 +856,7 @@ func _setup_top_hud() -> void:
 	_gold_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	gold_h.add_child(_gold_lbl)
 
-	# 2. Pearls currency pill (premium/donate currency with + button)
+	# Pearls earned from achievements
 	_pearl_pill = PanelContainer.new()
 	_pearl_pill.mouse_filter = Control.MOUSE_FILTER_STOP
 	_top_row.add_child(_pearl_pill)
@@ -854,13 +868,6 @@ func _setup_top_hud() -> void:
 	_pearl_lbl = _make_label(Loc.format_number(Loc.pearls), 34, HUD_TEXT, true)
 	_pearl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	pearl_h.add_child(_pearl_lbl)
-
-	_pearl_plus_btn = Button.new()
-	_pearl_plus_btn.text = "+"
-	_pearl_plus_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_pearl_plus_btn.add_theme_font_override("font", _bold_font)
-	_pearl_plus_btn.pressed.connect(func(): _show_toast(Loc.tr_key("pearls_shop_hint")))
-	pearl_h.add_child(_pearl_plus_btn)
 
 	_level_pill = PanelContainer.new()
 	_top_row.add_child(_level_pill)
@@ -874,7 +881,7 @@ func _setup_top_hud() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_row.add_child(spacer)
 
-	# 3. Circular Settings button
+	# Circular Settings button
 	_settings_btn = Button.new()
 	_settings_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_settings_btn.pressed.connect(func(): _open_sheet("options"))
@@ -895,7 +902,7 @@ func _setup_region_bar() -> void:
 	_region_bar = HBoxContainer.new()
 	_region_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	_region_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_region_bar)
+	_map_view.add_child(_region_bar)
 
 	_back_europe_btn = Button.new()
 	_back_europe_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -932,7 +939,7 @@ func _update_region_bar_text() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Bottom Navigation Dock (5 icons: Home, Market, Shop, Tackle, Journal)
+# Bottom Navigation Dock (4 icons: Market, Shop, Tackle, Journal)
 # ---------------------------------------------------------------------------
 func _setup_bottom_dock() -> void:
 	_bottom_dock_margin = MarginContainer.new()
@@ -942,7 +949,7 @@ func _setup_bottom_dock() -> void:
 	_bottom_dock_margin.anchor_bottom = 1.0
 	_bottom_dock_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bottom_dock_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_bottom_dock_margin)
+	_map_view.add_child(_bottom_dock_margin)
 
 	_bottom_dock = PanelContainer.new()
 	_bottom_dock.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -953,11 +960,11 @@ func _setup_bottom_dock() -> void:
 	_bottom_dock.add_child(row)
 
 	var defs := [
-		{"id": "home",    "tex": TEX_NAV_HOME,    "key": "nav_home"},
 		{"id": "market",  "tex": TEX_NAV_MARKET,  "key": "nav_market"},
 		{"id": "shop",    "tex": TEX_NAV_SHOP,    "key": "nav_shop"},
 		{"id": "tackle",  "tex": TEX_NAV_TACKLE,  "key": "nav_tackle"},
 		{"id": "journal", "tex": TEX_NAV_JOURNAL, "key": "nav_journal"},
+		{"id": "achievements", "tex": TEX_NAV_AWARDS, "key": "btn_masters"},
 	]
 
 	for d in defs:
@@ -971,6 +978,7 @@ func _setup_bottom_dock() -> void:
 		btn.add_theme_stylebox_override("hover", empty_sb)
 		btn.add_theme_stylebox_override("pressed", empty_sb)
 		btn.add_theme_stylebox_override("focus", empty_sb)
+		btn.name = "nav_" + tid
 		btn.pressed.connect(func(): _on_nav_tab_pressed(tid))
 		row.add_child(btn)
 
@@ -986,6 +994,16 @@ func _setup_bottom_dock() -> void:
 
 		var icon := _make_icon_rect(d["tex"])
 		icon_center.add_child(icon)
+		if tid == "achievements":
+			_award_count = _make_label("", 23, Color("221505"), true)
+			_award_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_award_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			_award_count.mouse_filter = MOUSE_FILTER_IGNORE
+			_award_count.add_theme_stylebox_override("normal", UITheme.make_panel_style(Color("ffbf43"), Color("fff0b0"), 22, 2, 6, 2))
+			_award_count.custom_minimum_size = Vector2(40,40)
+			icon.add_child(_award_count)
+			_award_count.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_MINSIZE)
+			_award_count.position += Vector2(20, -6)
 
 		var lbl := _make_label("", 24, HUD_TEXT, false)
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1017,7 +1035,11 @@ func _open_menu(tid: String, water := "") -> void:
 		var tackle := TackleMenu.new()
 		tackle.mode = TackleMenu.Mode.SHOP if tid == "shop" else TackleMenu.Mode.INVENTORY
 		_map_menu = tackle
+	_cancel_pan()
+	_set_hovered_country("")
 	_map_menu.closed.connect(func():
+		_map_view.show()
+		set_process(true)
 		_map_menu.queue_free()
 		_map_menu = null
 	)
@@ -1025,10 +1047,10 @@ func _open_menu(tid: String, water := "") -> void:
 
 
 func _on_nav_tab_pressed(tid: String) -> void:
-	if tid in ["market", "shop", "tackle", "journal"]:
+	if tid == "achievements":
+		_open_sheet("achievements")
+	elif tid in ["market", "shop", "tackle", "journal"]:
 		_open_menu(tid)
-	elif tid == "home":
-		_show_toast(Loc.tr_key("home_coming_soon"))
 	else:
 		var key := "nav_" + tid
 		_show_toast("%s — %s" % [Loc.tr_key(key), Loc.tr_key("tab_coming_soon")])
@@ -1066,7 +1088,7 @@ func _setup_toast() -> void:
 	_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_pill.visible = false
 	_toast_pill.modulate.a = 0.0
-	add_child(_toast_pill)
+	_map_view.add_child(_toast_pill)
 
 	_toast_lbl = _make_label("", 28, HUD_TEXT_GOLD, true)
 	_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1163,6 +1185,7 @@ func _get_sheet_rect(is_open: bool) -> Rect2:
 	var max_w := minf(size.x * 0.94, size.y * 0.62)
 	var sheet_w := maxf(max_w, 360.0)
 	var h_ratio := 0.32 if _current_sheet_kind == "spot" else 0.64
+	if _current_sheet_kind == "achievements": h_ratio = 0.78
 	var sheet_h := clampf(size.y * h_ratio, 340.0, size.y * 0.78)
 	var x := (size.x - sheet_w) * 0.5
 	var y := (size.y - sheet_h) if is_open else (size.y + 40.0)
@@ -1187,7 +1210,9 @@ func _open_sheet(kind: String, instant: bool = false) -> void:
 		_sheet_scroll.custom_minimum_size.y = maxf(200.0, r_open.size.y - 175.0 * s)
 
 	_sheet_scrim.visible = true
+	_cancel_pan()
 	_sheet_visible = true
+	_atlas_mat.set_shader_parameter("atmosphere", false)
 	if instant:
 		_sheet_scrim.color = Color(0.01, 0.02, 0.03, 0.62)
 		_sheet_container.position = r_open.position
@@ -1216,6 +1241,7 @@ func _close_sheet() -> void:
 	_sheet_tween.tween_property(_sheet_container, "position:y", r_closed.position.y, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_sheet_tween.finished.connect(func():
 		_sheet_visible = false
+		_atlas_mat.set_shader_parameter("atmosphere", Loc.visual_effects_enabled)
 		_sheet_animating = false
 		_current_sheet_kind = ""
 		_sheet_scrim.visible = false
@@ -1229,7 +1255,11 @@ func _populate_sheet(kind: String) -> void:
 		_sheet_body.remove_child(c)
 		c.queue_free()
 
-	if kind == "spot":
+	_sheet_scroll.scroll_vertical = 0
+	if kind == "achievements":
+		_sheet_title.text = Loc.tr_key("sheet_masters_title")
+		_sheet_body.add_child(preload("res://scripts/achievement_menu.gd").new())
+	elif kind == "spot":
 		var spot := UKRAINE_SPOTS[0]
 		for sp in UKRAINE_SPOTS:
 			if sp["id"] == _selected_spot_id:
@@ -1327,6 +1357,7 @@ func _populate_sheet(kind: String) -> void:
 			Loc.float_lens_enabled,
 			Loc.set_float_lens_enabled
 		)
+		_add_toggle_row(Loc.tr_key("opt_fps"), Loc.tr_key("opt_fps_desc"), Loc.show_fps, Loc.set_show_fps)
 		if OS.is_debug_build():
 			var tools := preload("res://scripts/debug_settings.gd").new()
 			_add_toggle_row(Loc.tr_key("debug_title"), Loc.tr_key("debug_desc"), Loc.debug_enabled, tools.toggle)
@@ -1344,6 +1375,7 @@ func _populate_sheet(kind: String) -> void:
 		)
 		_sheet_body.add_child(back_title_btn)
 		_sheet_body.add_child(UITheme.cast_credit())
+		_sheet_body.add_child(UITheme.privacy_section(s))
 
 
 func _add_language_selector_row() -> void:
@@ -1544,11 +1576,6 @@ func _on_viewport_resized() -> void:
 	_pearl_lbl.add_theme_font_size_override("font_size", hud_font_sz)
 	(_pearl_pill.get_child(0) as HBoxContainer).add_theme_constant_override("separation", int(round(12.0 * s)))
 
-	var plus_sz := int(round(52.0 * s))
-	_pearl_plus_btn.custom_minimum_size = Vector2(plus_sz, plus_sz)
-	_pearl_plus_btn.add_theme_font_size_override("font_size", int(round(34.0 * s)))
-	_style_hud_button(_pearl_plus_btn, plus_sz / 2, 0, 0)
-
 	_settings_btn.custom_minimum_size = Vector2(pill_h, pill_h)
 	_style_hud_button(_settings_btn, pill_rad, 0, 0)
 	_settings_icon.custom_minimum_size = Vector2(int(round(46.0 * s)), int(round(46.0 * s)))
@@ -1567,7 +1594,13 @@ func _on_viewport_resized() -> void:
 	_bottom_dock.add_theme_stylebox_override("panel", _make_hud_pill_style(dock_rad, int(round(26.0 * s)), int(round(14.0 * s)), HUD_BG, HUD_BORDER))
 
 	var nav_icon_sz := int(round(76.0 * s))
-	var nav_font_sz := int(round(25.0 * s))
+	# Equal hit targets and a shared text size, including English "Achievements".
+	var nav_font_sz := roundi(26.0 * s)
+	var cell_width := (size.x - dock_side * 2 - 60.0 * s) / _nav_items.size() - 10.0
+	for item in _nav_items:
+		var title := Loc.tr_key(item["key"])
+		while nav_font_sz > 18 and _ui_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, nav_font_sz).x > cell_width:
+			nav_font_sz -= 1
 	for item in _nav_items:
 		(item["btn"] as Button).custom_minimum_size = Vector2(0, dock_h - int(round(24.0 * s)))
 		(item["col"] as VBoxContainer).add_theme_constant_override("separation", int(round(6.0 * s)))
@@ -1646,6 +1679,7 @@ func _apply_localized_texts() -> void:
 	_pearl_lbl.text = Loc.format_number(Loc.pearls)
 	for item in _nav_items:
 		(item["lbl"] as Label).text = Loc.tr_key(item["key"])
+		(item["btn"] as Button).accessibility_name = Loc.tr_key(item["key"])
 	for spot in UKRAINE_SPOTS:
 		var sid: String = spot["id"]
 		(_spot_markers[sid]["lbl"] as Label).text = Loc.tr_key(spot["name_key"])
@@ -1655,16 +1689,19 @@ func _apply_localized_texts() -> void:
 
 func _on_language_changed(_lang: String) -> void:
 	_apply_localized_texts()
+	_on_viewport_resized()
 	if _sheet_visible and not _current_sheet_kind.is_empty():
 		_populate_sheet(_current_sheet_kind)
 
 
 func _apply_visual_settings() -> void:
+	var pending := Loc.achievements.ready(Loc).size()
+	_award_count.visible = pending > 0
+	_award_count.text = str(pending)
 	_gold_lbl.text = Loc.format_number(Loc.gold)
 	_level_lbl.text = _level_text()
 	_pearl_lbl.text = Loc.format_number(Loc.pearls)
-	if _atmosphere_rect:
-		_atmosphere_rect.visible = Loc.visual_effects_enabled
+	_atlas_mat.set_shader_parameter("atmosphere", Loc.visual_effects_enabled and not _sheet_visible)
 
 
 func _setup_fade_overlay() -> void:
@@ -1725,17 +1762,17 @@ func _handle_cli_screenshot_if_requested() -> void:
 		_set_hovered_country("ukraine")
 		_country_highlights["ukraine"].modulate.a = 1.0
 		_dim_amount = 0.42
-		_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
+		_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
 	elif state == "ukraine":
 		_zoom_into_country("ukraine", true)
 		_country_highlights["ukraine"].modulate.a = 1.0
 		_dim_amount = 0.42
-		_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
+		_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
 	elif state == "spot":
 		_zoom_into_country("ukraine", true)
 		_country_highlights["ukraine"].modulate.a = 1.0
 		_dim_amount = 0.42
-		_map_dim_mat.set_shader_parameter("dim_alpha", _dim_amount)
+		_atlas_mat.set_shader_parameter("dim_alpha", _dim_amount)
 		_selected_spot_id = "dnipro"
 		_open_sheet("spot", true)
 	await get_tree().process_frame

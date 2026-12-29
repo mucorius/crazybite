@@ -135,6 +135,8 @@ func _run():
 	for id in g.ITEMS: g.add_item(id)
 	rig=load("res://scripts/float_rig.gd").new()
 	root.add_child(rig)
+	assert(rig._view.get_index() < rig._model.get_index())
+	assert(rig._model.get_index() < rig._lens.get_index())
 	rig.set_process(false)
 	var cases=0
 	for kit in RIGS:
@@ -167,6 +169,13 @@ func _run():
 						var left_entry=rig._bob.x
 						var left_grip=grip()
 						var middle=settle(0.,fps)
+						if kit[0] == "whip":
+							# At half the pole rating, a taut line should make a
+							# pronounced arc while the grip remains straight.
+							assert(curve().peak > deg_to_rad(42.))
+							var shaft = rig._model._center(.32) - rig._base
+							assert(absf(shaft.angle_to(curve()._axis)) < .001)
+							assert(rig._base.x-middle > .055*display.x and rig._base.x-middle < .15*display.x)
 						var right=settle(1.,fps)
 						check_side(1.)
 						if not g.is_feeder(): check_sections()

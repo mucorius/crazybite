@@ -38,6 +38,7 @@ var _inward := 1.
 var _font := UITheme.create_bold_font()
 var _pull := ColorRect.new()
 var _dial := Control.new()
+var _dial_band: ArrayMesh
 var _feedback := Control.new()
 var _uk: bool
 var _net_center: Vector2
@@ -218,15 +219,26 @@ func _draw_dial() -> void:
 	var stops := Gradient.new()
 	stops.colors = PackedColorArray([Color("357564"),Color("7cb97a"),Color("e9b64e"),Color("f6983b"),Color("cb4936"),Color("8b3034")])
 	stops.offsets = PackedFloat32Array([0.,.35,.49,.65,.76,1.])
-	for i in 134:
-		var u := i/134.
-		var a := lerpf(START,END,u)
-		var b := a+1.82/134.+.0008
-		var left := Vector2.from_angle(a)
-		var right := Vector2.from_angle(b)
+	# One triangle strip replaces 134 separate polygons per frame. Shared
+	# vertices interpolate the colour bands without cracks at high DPI.
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	const STEPS := 96
+	for i in STEPS+1:
+		var u := float(i)/STEPS
+		var dir := Vector2.from_angle(lerpf(START,END,u))
 		var col := stops.sample(u)
-		_dial.draw_polygon(PackedVector2Array([left*394.,right*394.,right*456.,left*456.]),
-			PackedColorArray([col.darkened(.24),col.darkened(.24),col.lightened(.11),col.lightened(.11)]))
+		points.append(dir*394.)
+		points.append(dir*456.)
+		colors.append(col.darkened(.24))
+		colors.append(col.lightened(.11))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = colors
+	_dial_band = ArrayMesh.new()
+	_dial_band.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+	_dial.draw_mesh(_dial_band, null)
 	for i in 13:
 		var dir := Vector2.from_angle(lerpf(START,END,i/12.))
 		_dial.draw_line(dir*(380. if i%2==0 else 393.),dir*(469. if i%2==0 else 405.),Color("ffe5b69a"),4. if i%2==0 else 2.,true)

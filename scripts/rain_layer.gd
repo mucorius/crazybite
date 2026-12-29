@@ -10,6 +10,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lens.shader = preload("res://shaders/rain_camera.gdshader")
+	_lens.set_shader_parameter("clouds_lut", preload("res://assets/ui/mist_lut.png"))
 	material = _lens
 	_streaks.shader = preload("res://shaders/rain_streaks.gdshader")
 	var drops := MultiMesh.new()

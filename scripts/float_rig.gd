@@ -14,6 +14,8 @@ var _last_drag := 7
 const Art := preload("res://scripts/tackle_art.gd")
 const Gear := preload("res://scripts/tackle.gd")
 const LENS := preload("res://shaders/float_lens.gdshader")
+const SCENERY_LENS := preload("res://shaders/float_scenery_lens.gdshader")
+var scenery: Texture2D
 const VIEW := preload("res://shaders/float_view.gdshader")
 const THREAD := Color("fbf4dfcf")
 const SAG := Vector2(-.42, 1.)
@@ -47,6 +49,10 @@ enum Phase { HELD, CASTING, AFLOAT, RETRIEVING, FIGHTING }
 var phase := Phase.HELD
 var extent := Vector2(1080, 1920)
 var target := Vector2(522, 1260)
+# Aim error is sampled once per float cast, in shoreline coordinates.
+# The selected metre, depth profile and groundbait odds stay unchanged.
+var _spread := Vector2.ZERO
+var _cast_rng := RandomNumberGenerator.new()
 var _t := 0.0
 var _age := 0.0
 var _bolo := false
@@ -70,17 +76,23 @@ func _ready() -> void:
 	_copy.visible = false
 	_lens.visible = false
 	add_child(_copy)
-	add_child(_model)
-	_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	_copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
 	for node in [_view, _lens]:
 		var mat := ShaderMaterial.new()
-		mat.shader = LENS if node == _lens else VIEW
+		mat.shader = VIEW
+		if node == _lens:
+			mat.shader = SCENERY_LENS if scenery else LENS
+			if scenery: mat.set_shader_parameter("scene", scenery)
 		mat.set_shader_parameter("scale_factor", LENS_SCALE)
 		mat.set_shader_parameter("center", Vector2(0,-64))
 		mat.set_shader_parameter("span", Vector2(256,640))
 		node.material = mat
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(node)
+	# The blank crosses in front of the float and its wake. Only the inset
+	# and a landed fish belong in the foreground.
+	add_child(_view)
+	add_child(_model)
+	add_child(_lens)
 	add_child(_catch)
 	_view.size = Vector2.ONE * 392
 	_lens.size = Vector2.ONE * 408
@@ -126,7 +138,7 @@ func _show_hook() -> void:
 	if gear.is_feeder():
 		feeder.attach_hook(phase==Phase.CASTING)
 		return
-	_shown_bait = gear.bait_id if gear.bait_mounted or phase != Phase.HELD else ""
+	_shown_bait = gear.bait_id if gear.bait_mounted or phase == Phase.CASTING else ""
 	_hook_texture = Art.rig(gear.equipped.hook, _shown_bait)
 	_hook_scale = Gear.ITEMS.hook6.height_px / Gear.ITEMS.hook8.height_px if gear.equipped.hook == "hook6" else 1.
 
@@ -139,11 +151,29 @@ func _change(next: Phase) -> void:
 	phase_changed.emit()
 
 
+func update_target() -> void:
+	if Loc.tackle.is_feeder():
+		target = extent * Bed.feeder_project(water, distance_m)
+	else:
+		target = extent * (Bed.project(water, distance_m) + _spread)
+
+
+func _aim_cast() -> void:
+	_spread = Vector2.ZERO
+	if not Loc.tackle.is_feeder():
+		# A circular grouping seen at a shallow angle looks like an ellipse.
+		var error := Vector2.from_angle(_cast_rng.randf()*TAU) * sqrt(_cast_rng.randf())
+		var scale_at_range := HALF_SIZE_M / (HALF_SIZE_M + distance_m)
+		_spread = error * Vector2(.048, .015) * lerpf(.55, 1., scale_at_range)
+	update_target()
+
+
 func act() -> void:
 	if phase == Phase.HELD:
 		if distance_m < Bed.MIN_RANGE or distance_m > mini(Loc.tackle.reach_m(),Bed.max_cast(water)): return
 		if Loc.tackle.is_feeder(): feeder.before_cast(water,distance_m)
 		if not Loc.tackle.begin_cast(): return
+		_aim_cast()
 		Loc.save_settings()
 		fight = null
 		_power = clampf((distance_m-2.)/(Loc.tackle.reach_m()-2.),0.,1.)
@@ -199,6 +229,7 @@ func _process(delta: float) -> void:
 		_change(Phase.AFLOAT)
 	elif phase == Phase.AFLOAT:
 		var was_hooked := bites.hooked()
+		var had_bait := not bites.bait_taken
 		if Loc.tackle.is_feeder():
 			feeder.settle(_age,bites)
 			if feeder.settled: bites.update(delta,water,feeder.bottom_distance)
@@ -207,6 +238,13 @@ func _process(delta: float) -> void:
 		else:
 			bites.update(delta,water,distance_m)
 			if not was_hooked and bites.hooked(): Soundscape.float_dip(distance_m, _pear)
+		if had_bait and bites.bait_taken:
+			# Soft bait was already deducted on cast. Only charge a mounted piece.
+			if Loc.tackle.bait_mounted:
+				Loc.tackle.discard_mounted_bait()
+				Loc.save_settings()
+			_show_hook()
+			phase_changed.emit()
 	elif phase == Phase.FIGHTING:
 		fight.advance(delta)
 		if fight.paying_out:
@@ -232,6 +270,8 @@ func _process(delta: float) -> void:
 			if _catch.visible:
 				_catch.hide()
 				fight.state = Fight.State.LANDED
+			_spread = Vector2.ZERO
+			update_target()
 			_change(Phase.HELD)
 			if fight: finished.emit()
 	_update_pose(delta)
@@ -292,6 +332,7 @@ func _update_pose(delta := 0.) -> void:
 		range_m = maxf(.5,fight.distance)
 		aim = extent * Bed.project(water,range_m)
 		bearing = aim.x/w
+		if phase == Phase.FIGHTING: aim += extent * _spread * (1.-engage)
 		aim.x += w*.126*fight.sway*engage
 		low = low.lerp(Vector2(w*(bearing+.024),h*.292),engage)
 
@@ -325,7 +366,7 @@ func _update_pose(delta := 0.) -> void:
 		Phase.RETRIEVING:
 			if _bolo and not fight:
 				range_m = _return_range
-				aim = extent * Bed.project(water, range_m)
+				aim = extent * (Bed.project(water, range_m) + _spread * (range_m / distance_m))
 			reach = 1.-smoothstep(0.,.32,_age)
 			wind = .47*smoothstep(0.,.28,_age)*(1.-smoothstep(.28,RETURN,_age))
 			flight = 1.-smoothstep(.045,.84,_age)
@@ -409,17 +450,26 @@ func _update_pose(delta := 0.) -> void:
 	if fight and phase in [Phase.FIGHTING,Phase.RETRIEVING]:
 		var side := fight.follow_line((_bob.x-_tip.x)/w,delta)*w*flight
 		bend_entry.x -= fight.line_lag*w*engage
-		_base = _base.lerp(Vector2(w*(bearing+.052)+.14*side,h*(.874+.018*strain)),engage)
+		var grip_offset := .052 if _bolo else .115
+		_base = _base.lerp(Vector2(w*(bearing+grip_offset)+.14*side,h*(.874+.018*strain)),engage)
 		var clearance := maxf(0.,_bob.y-_tip.y)
-		_tip += Vector2((.74-.48*strain)*side,minf(.12*h,.28*clearance)*strain)*engage
+		# With a flexible whip the upper blank follows more of the pull.
+		var follow := .74 - (.48 if _bolo else .65)*strain
+		_tip += Vector2(follow*side,minf(.12*h,.28*clearance)*strain)*engage
 	_bow = (_tip-_base).normalized().rotated(-PI*.5)*_bend*2.35
 	_model.pose(_base,_tip,_bow,_t,strain,extent,bend_entry,range_m,engage)
 	_tip = _model._center(1.)
 	_view.position = _bob - _view.size*.5
 	_lens.visible = Loc.float_lens_enabled and zoom > 0.
-	_copy.visible = _lens.visible
+	_copy.visible = _lens.visible and not scenery
+	if _copy.visible:
+		# The inset samples 202 square units around a shifted centre. Limit
+		# the GPU copy to this footprint plus a bilinear filtering margin.
+		var ratio := _shown_scale / LENS_SCALE
+		var centre := _bob - Vector2(0,26).lerp(Vector2(-15,0), _resting) * ratio
+		var radius := Vector2.ONE * (101. * ratio + 5.)
+		_copy.rect = Rect2(centre-radius, 2.*radius)
 	if _lens.visible:
-		# Follow the tangent of the sagging line where it enters the water.
 		var direction := (_tip_eye() - _bob + SAG * (_slack * PI)).normalized()
 		_lens.material.set_shader_parameter("line_dir", direction)
 		_lens.material.set_shader_parameter("keel", (_keel - _bob) * (LENS_SCALE / _shown_scale))

@@ -17,6 +17,7 @@ const SHADER_WATER: Shader        = preload("res://shaders/tisza_water_flow.gdsh
 
 var _tree_mat := ShaderMaterial.new()
 var _shadows := Node2D.new()
+var _contact := GradientTexture2D.new()
 var _alder := MeshInstance2D.new()
 var _root_mat := ShaderMaterial.new()
 
@@ -34,6 +35,15 @@ func _setup_location() -> void:
 
 
 func _setup_bank() -> void:
+	# Bake the feathering once, then batch one quad per contact patch.
+	_contact.width = 96
+	_contact.height = 96
+	_contact.fill = GradientTexture2D.FILL_RADIAL
+	_contact.fill_from = Vector2(.5,.5)
+	_contact.fill_to = Vector2(1.,.5)
+	_contact.gradient = Gradient.new()
+	_contact.gradient.offsets = PackedFloat32Array([0., .45, .74, 1.])
+	_contact.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1.,1.,1.,.66), Color.TRANSPARENT])
 	_bank.draw.connect(_draw_shore)
 	_root_mat.shader = preload("res://shaders/tisza_shore.gdshader")
 	var plane := PlaneMesh.new()
@@ -100,8 +110,8 @@ func _draw_shore() -> void:
 
 func _draw_contact_shadow(root: Vector2, width: float) -> void:
 	_bank.draw_set_transform(root - Vector2(3.0, 3.0), 0.12, Vector2(1.0, 0.23))
-	for i in 6:
-		_bank.draw_circle(Vector2.ZERO, width * (0.22 + 0.05 * i), Color(0.045, 0.045, 0.025, 0.135), true, -1.0, true)
+	var span := Vector2.ONE * width * .98
+	_bank.draw_texture_rect(_contact, Rect2(-span*.5, span), false, Color(.045,.045,.025,.58))
 
 
 func _place_bank() -> void:

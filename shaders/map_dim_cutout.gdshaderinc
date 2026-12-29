@@ -1,5 +1,3 @@
-shader_type canvas_item;
-
 // Atmospheric dim layer that keeps the active/hovered country bright and sunlit
 // by smoothly cutting out its exact silhouette mask.
 uniform sampler2D country_mask : filter_linear, repeat_disable;
@@ -8,14 +6,14 @@ uniform float has_mask = 0.0;
 uniform float dim_alpha = 0.24;
 uniform vec3 dim_color : source_color = vec3(0.04, 0.075, 0.105);
 
-void fragment() {
+vec3 dim_map(vec3 base, vec2 uv) {
 	float cutout = 0.0;
 	if (has_mask > 0.5) {
-		vec2 local_uv = (UV - mask_uv_rect.xy) / max(mask_uv_rect.zw, vec2(0.0001));
+		vec2 local_uv = (uv - mask_uv_rect.xy) / max(mask_uv_rect.zw, vec2(0.0001));
 		if (local_uv.x >= 0.0 && local_uv.x <= 1.0 && local_uv.y >= 0.0 && local_uv.y <= 1.0) {
 			cutout = texture(country_mask, local_uv).r;
 		}
 	}
 	float a = dim_alpha * (1.0 - cutout);
-	COLOR = vec4(dim_color, a);
+	return mix(base, dim_color, a);
 }

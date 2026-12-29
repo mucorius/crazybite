@@ -41,6 +41,30 @@ static func make_panel_style(
 	return sb
 
 
+static func privacy_section(scale_factor: float) -> VBoxContainer:
+	var section := VBoxContainer.new()
+	section.name = "Privacy"
+	section.add_theme_constant_override("separation", int(16 * scale_factor))
+	var toggle := Button.new()
+	toggle.text = Loc.tr_key("privacy_title")
+	toggle.toggle_mode = true
+	toggle.custom_minimum_size.y = 90 * scale_factor
+	toggle.add_theme_font_override("font", create_bold_font())
+	toggle.add_theme_font_size_override("font_size", int(32 * scale_factor))
+	style_glass_button(toggle)
+	section.add_child(toggle)
+	var policy := Label.new()
+	policy.text = Loc.tr_key("privacy_text")
+	policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	policy.add_theme_font_override("font", create_ui_font())
+	policy.add_theme_font_size_override("font_size", int(30 * scale_factor))
+	policy.add_theme_color_override("font_color", COL_TEXT_MAIN)
+	policy.visible = false
+	section.add_child(policy)
+	toggle.toggled.connect(policy.set_visible)
+	return section
+
+
 static func cast_credit() -> Label:
 	var credit := Label.new()
 	var title := "Звук закидання · адаптовано" if Loc.language == "uk" else "Cast sound · adapted"

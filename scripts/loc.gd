@@ -11,6 +11,7 @@ signal rain_changed(intensity: float)
 
 const Weather := preload("res://scripts/weather.gd")
 var _quitting := false
+var studio_intro_played := false
 var _forecast := Weather.new()
 var debug_weather := Weather.Mode.AUTO
 var rain_intensity := 0.0
@@ -42,6 +43,9 @@ var ambience_volume: float = 80.0
 var sfx_volume: float = 90.0
 var visual_effects_enabled: bool = true
 var float_lens_enabled := true
+var show_fps := false
+var _fps_label: Label
+var _fps_last := 0
 var left_handed := false
 const Tackle := preload("res://scripts/tackle.gd")
 var tackle := Tackle.new()
@@ -57,6 +61,7 @@ var catches := 0
 var night_catches := 0
 var trophies := 0
 var pearls: int = 0
+var achievements := preload("res://scripts/achievements.gd").new()
 
 const STRINGS := {
 	"uk": {
@@ -75,7 +80,7 @@ const STRINGS := {
 		"btn_start": "ПОЧАТИ ГРУ",
 		"btn_masters": "Досягнення",
 		"btn_options": "Налаштування",
-		"sheet_masters_title": "Особисті досягнення",
+		"sheet_masters_title": "Досягнення",
 		"sheet_options_title": "Налаштування гри",
 		"opt_language": "Мова інтерфейсу",
 		"opt_music": "Музика",
@@ -83,20 +88,16 @@ const STRINGS := {
 		"opt_sfx": "Звукові ефекти",
 		"opt_left_handed": "Режим для лівші",
 		"opt_left_handed_desc": "Закид, підсікання й підмотка ліворуч",
+		"opt_fps": "Показувати FPS",
+		"opt_fps_desc": "Кількість кадрів за секунду у верхньому лівому куті",
 		"opt_float_lens": "Лупа поплавця",
 		"opt_float_lens_desc": "Показувати поплавець зблизька після закидання",
+		"privacy_title": "Політика конфіденційності",
+		"privacy_text": "«Дурію від прикормки!» (Crazy Bite!) працює без інтернету. Гра не потребує облікового запису, не збирає та не передає персональних даних і не надає відомостей про вас третім особам. У ній немає реклами чи сервісів аналітики.\n\nПід час першого запуску гра визначає мову пристрою, щоб вибрати мову інтерфейсу. Налаштування, назви снастей, улови та прогрес зберігаються у приватному сховищі застосунку, щоб ви могли продовжити гру. Дані залишаються на пристрої, доки ви не очистите сховище гри в налаштуваннях Android або не видалите гру. Після очищення сховища прогрес неможливо відновити.\n\nЗ питань конфіденційності пишіть на hello@fireflyteam.org. Також можна звернутися до @mucorius на github.com/mucorius/crazybite/issues. Звернення на GitHub публічні. Не зазначайте особистих даних. На використання Google Play і GitHub поширюються політики конфіденційності цих сервісів.",
 		"opt_visual_effects": "Візуальні ефекти",
 		"opt_visual_effects_desc": "Хвилі, вогонь, частинки та атмосфера",
 		"state_on": "УВІМК",
 		"state_off": "ВИМК",
-		"ach_first_title": "Перший улов",
-		"ach_first_desc": "Зловіть свою першу рибу",
-		"ach_night_title": "Нічний рибалка",
-		"ach_night_desc": "Зловіть 10 риб уночі",
-		"ach_trophy_title": "Трофейна здобич",
-		"ach_trophy_desc": "Зловіть трофей будь-якого виду",
-		"ach_master_title": "Майстер водойми",
-		"ach_master_desc": "Знайдіть секретну рибу на кожній водоймі",
 		"game_placeholder_title": "Тут буде сама гра",
 		"game_placeholder_sub": "Перша локація риболовлі",
 		"btn_back_menu": "← Назад у меню",
@@ -123,11 +124,8 @@ const STRINGS := {
 		"species": "Види риб",
 		"my_tackle": "Мої снасті",
 		"spot_coming_soon": "Геймплей риболовлі на цій водоймі додамо наступним кроком!",
-		"pearls_shop_hint": "Поповнення перлин скоро буде доступне",
 		"tab_coming_soon": "Цей розділ скоро з'явиться",
-		"home_coming_soon": "Ваш Дім рибалки скоро відкриється!",
 		"btn_exit_to_title": "← Вийти на головний екран",
-		"nav_home": "Дім",
 		"nav_market": "Ринок",
 		"nav_shop": "Магазин",
 		"nav_tackle": "Снасті",
@@ -149,7 +147,7 @@ const STRINGS := {
 		"btn_start": "START GAME",
 		"btn_masters": "Achievements",
 		"btn_options": "Settings",
-		"sheet_masters_title": "Personal Achievements",
+		"sheet_masters_title": "Achievements",
 		"sheet_options_title": "Game Settings",
 		"opt_language": "Language",
 		"opt_music": "Music",
@@ -157,20 +155,16 @@ const STRINGS := {
 		"opt_sfx": "Sound Effects",
 		"opt_left_handed": "Left-handed mode",
 		"opt_left_handed_desc": "Cast, strike and reel on the left",
+		"opt_fps": "Show FPS",
+		"opt_fps_desc": "Show frames per second in the upper left corner",
 		"opt_float_lens": "Float Magnifier",
 		"opt_float_lens_desc": "Show a close-up of the float after casting",
+		"privacy_title": "Privacy policy",
+		"privacy_text": "Crazy Bite! runs offline. The game does not require an account, collect or transmit personal data, or share your information with other parties. It has no ads or analytics services.\n\nThe game reads your device language to choose the initial language. It stores settings, tackle names, catches and progress in the app’s private storage so you can resume playing. These records stay on your device until you clear the app’s storage in Android settings or uninstall it. Clearing storage permanently erases your progress.\n\nFor privacy questions, email hello@fireflyteam.org. You can also reach @mucorius at github.com/mucorius/crazybite/issues. GitHub posts are public. Please leave out personal details. Google Play and GitHub handle your use of their services under their own privacy policies.",
 		"opt_visual_effects": "Visual Effects",
 		"opt_visual_effects_desc": "Water, fire, particles & ambience",
 		"state_on": "ON",
 		"state_off": "OFF",
-		"ach_first_title": "First Catch",
-		"ach_first_desc": "Land your first fish",
-		"ach_night_title": "Night Angler",
-		"ach_night_desc": "Catch 10 fish at night",
-		"ach_trophy_title": "Trophy Catch",
-		"ach_trophy_desc": "Land a trophy of any species",
-		"ach_master_title": "Lake Master",
-		"ach_master_desc": "Discover the secret fish at each location",
 		"game_placeholder_title": "Gameplay Starts Here",
 		"game_placeholder_sub": "First fishing location",
 		"btn_back_menu": "← Back to Menu",
@@ -197,11 +191,8 @@ const STRINGS := {
 		"species": "Fish species",
 		"my_tackle": "My tackle",
 		"spot_coming_soon": "Fishing gameplay for this spot is coming next!",
-		"pearls_shop_hint": "Pearl store coming soon",
 		"tab_coming_soon": "This section is coming soon",
-		"home_coming_soon": "Your Angler's Home is coming soon!",
 		"btn_exit_to_title": "← Back to Title Screen",
-		"nav_home": "Home",
 		"nav_market": "Market",
 		"nav_shop": "Shop",
 		"nav_tackle": "Tackle",
@@ -229,7 +220,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# Monotonic time keeps the clock independent of FPS, time_scale and device time.
-	_tick_clock(Time.get_ticks_msec())
+	var now := Time.get_ticks_msec()
+	_tick_clock(now)
+	if show_fps and now - _fps_last >= 500:
+		_fps_last = now
+		_fps_label.text = "%d FPS" % roundi(Engine.get_frames_per_second())
 
 
 func _tick_clock(now_ms: int) -> void:
@@ -304,6 +299,29 @@ func set_left_handed(enabled: bool) -> void:
 	save_settings()
 
 
+func set_show_fps(enabled: bool) -> void:
+	_display_fps(enabled)
+	save_settings()
+
+
+func _display_fps(enabled: bool) -> void:
+	show_fps = enabled
+	if enabled and not _fps_label:
+		var overlay := CanvasLayer.new()
+		overlay.layer = 90
+		add_child(overlay)
+		_fps_label = Label.new()
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fps_label.add_theme_font_override("font", UITheme.create_bold_font())
+		_fps_label.add_theme_font_size_override("font_size", 28)
+		_fps_label.add_theme_stylebox_override("normal", UITheme.make_panel_style(Color("10212bd4"), Color.TRANSPARENT, 15, 0, 12, 4))
+		overlay.add_child(_fps_label)
+		_fps_label.position = Vector2(32., 165.)
+	if _fps_label:
+		_fps_label.visible = enabled
+		_fps_label.text = "%d FPS" % roundi(Engine.get_frames_per_second())
+
+
 func set_float_lens_enabled(enabled: bool) -> void:
 	float_lens_enabled = enabled
 	save_settings()
@@ -369,9 +387,25 @@ func set_language(lang: String) -> void:
 	language_changed.emit(language)
 
 
-func record_catch(water: String, id: String, grams: int, secret: bool) -> Dictionary:
+func claim_achievement(key: String) -> bool:
+	if not achievements.available(self,key): return false
+	var reward: int = achievements.GOALS[key][1]
+	if pearls > MAX_BALANCE - reward: return false
+	achievements.claimed.append(key)
+	pearls += reward
+	if _write_settings() != OK:
+		achievements.claimed.erase(key)
+		pearls -= reward
+		return false
+	settings_changed.emit()
+	return true
+
+
+func record_catch(water: String, id: String, grams: int, secret: bool, distance_m := 0) -> Dictionary:
 	if grams <= 0 or id not in journal.WATERS.get(water,[]): return {}
 	secret = secret and Economy.SECRETS[water].id == id
+	var pending := achievements.ready(self)
+	achievements.landed(water,id,grams,distance_m)
 	var first := journal.record(water,id)
 	var gained := Economy.catch_xp(id,grams,secret,first)
 	var previous := level
@@ -385,7 +419,9 @@ func record_catch(water: String, id: String, grams: int, secret: bool) -> Dictio
 	bonus = mini(bonus,MAX_BALANCE-gold)
 	gold += bonus
 	save_settings()
-	return {"first":first,"gained":gained,"bonus":bonus,"leveled":level>previous}
+	var unlocked := achievements.ready(self)
+	for key in pending: unlocked.erase(key)
+	return {"first":first,"gained":gained,"bonus":bonus,"leveled":level>previous,"unlocked":unlocked}
 
 
 func sale_total(index: int = -1) -> int:
@@ -500,13 +536,14 @@ func save_settings() -> void:
 	settings_changed.emit()
 
 
-func _write_settings() -> void:
+func _write_settings() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("general", "language", language)
 	cfg.set_value("audio", "music_volume", music_volume)
 	cfg.set_value("audio", "ambience_volume", ambience_volume)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("graphics", "visual_effects_enabled", visual_effects_enabled)
+	cfg.set_value("graphics", "show_fps", show_fps)
 	cfg.set_value("controls", "left_handed", left_handed)
 	cfg.set_value("fishing", "float_lens_enabled", float_lens_enabled)
 	cfg.set_value("fishing", "keepnet", keepnet)
@@ -536,13 +573,18 @@ func _write_settings() -> void:
 	cfg.set_value("tackle", "depth_dm", tackle.depth_dm)
 	cfg.set_value("tackle", "distance_m", tackle.distance_m)
 	cfg.set_value("player", "pearls", pearls)
+	achievements.store(cfg)
 	cfg.set_value("clock", "game_ms", _game_ms)
 	cfg.set_value("weather", "seed", _forecast.seed_value)
 	if OS.is_debug_build():
 		cfg.set_value("debug", "enabled", debug_enabled)
 		cfg.set_value("debug", "game_offset_ms", _debug_offset_ms)
 		cfg.set_value("debug", "weather", debug_weather)
-	cfg.save(SETTINGS_PATH)
+	# Replace the save only after the balance and its claim flags are both written.
+	var tmp := SETTINGS_PATH + ".tmp"
+	var status := cfg.save(tmp)
+	if status != OK: return status
+	return DirAccess.rename_absolute(tmp, SETTINGS_PATH)
 
 
 func format_number(n: int) -> String:
@@ -582,6 +624,7 @@ func load_settings() -> void:
 	ambience_volume = float(cfg.get_value("audio", "ambience_volume", music_volume))
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", 90.0))
 	visual_effects_enabled = bool(cfg.get_value("graphics", "visual_effects_enabled", true))
+	_display_fps(bool(cfg.get_value("graphics", "show_fps", false)))
 	left_handed = bool(cfg.get_value("controls", "left_handed", false))
 	float_lens_enabled = bool(cfg.get_value("fishing", "float_lens_enabled", true))
 	journal.restore(cfg)
@@ -597,4 +640,5 @@ func load_settings() -> void:
 	if known is Array:
 		for water in Economy.SECRETS:
 			if water in known: secrets.append(water)
-	pearls = int(cfg.get_value("player", "pearls", pearls))
+	pearls = clampi(int(cfg.get_value("player", "pearls", 0)),0,MAX_BALANCE)
+	achievements.restore(cfg,keepnet)

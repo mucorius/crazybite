@@ -12,7 +12,7 @@ var _tip: Vector2
 var _curve := preload("res://scripts/rod_bend.gd").new()
 var _engage := 0.
 var _tip_slope: Vector2
-var _body_share := 0.
+const BODY_SHARE := .16
 var _length: float
 var _roll: float
 var _roller: Vector2
@@ -23,6 +23,7 @@ var _reel_scale := 1.
 var _fractions := PackedFloat32Array()
 var _points := PackedVector2Array()
 var _edges := PackedVector2Array()
+var _profile := PackedVector3Array()
 
 
 func _ready() -> void:
@@ -50,10 +51,13 @@ func configure(bolo: bool, rod_length: float, reel_id: String) -> void:
 	var span := 3456. if bolo else 4288.
 	_fractions.clear()
 	_edges.resize(SEGMENTS+1)
+	_profile.resize(SEGMENTS+1)
 	var coords := PackedVector2Array()
 	for i in SEGMENTS+1:
 		var t := float(i)/SEGMENTS
-		_fractions.append(_fraction((t*span-136.)/_length))
+		var u := _fraction((t*span-136.)/_length)
+		_fractions.append(u)
+		_profile[i] = _section(u)
 		# Only the reel needs the full image height. A wide transparent
 		# margin folds over the tip on tight turns, hiding entire quads.
 		var px := t*texture.get_width()
@@ -88,10 +92,9 @@ func pose(base: Vector2, tip: Vector2, bow: Vector2, time: float, strain: float,
 	_engage = engage
 	# Keep the original free cast and transition into the loaded plane
 	# when the angler raises the rod at the strike.
-	_body_share = .16
 	var camber := bow*.30
 	_tip = tip-camber
-	_tip_slope = camber/((1.-GRIP_END)*lerpf(.20,1./3.,_body_share))
+	_tip_slope = camber/((1.-GRIP_END)*lerpf(.20,1./3.,BODY_SHARE))
 	var axis := _tip-_butt
 	var demand := (.51*absf(axis.cross(_tip_slope))-axis.dot(_tip_slope))/maxf(1.,axis.length_squared())
 	if demand>.84:
@@ -99,13 +102,20 @@ func pose(base: Vector2, tip: Vector2, bow: Vector2, time: float, strain: float,
 	if engage>0.:
 		var angle := .085+.89*strain
 		if texture==WHIP:
-			angle = .10+.98*strain+.47*strain*smoothstep(.22,.72,strain)
+			# The long, soft whip loads earlier. Keep the unloaded angle unchanged.
+			angle = .10+1.16*strain+.48*strain*smoothstep(.18,.69,strain)
 		_curve.solve(extent,base,tip,entry,distance_m,angle,0.,1.)
 	_roll = 1.39+.015*sin(time*1.52)
 	for i in _fractions.size():
 		var u := _fractions[i]
-		var point := _center(u)
-		var n := _normal(u)
+		var section := _profile[i]
+		var point := _butt.lerp(_tip,u) + _tip_slope*section.x
+		var tangent := (axis + _tip_slope*section.y).normalized()
+		if engage > 0.:
+			var field := _curve.field(u)
+			point = point.lerp(Vector2(field.x,field.y),engage)
+			tangent = tangent.lerp(Vector2(field.z,field.w),engage).normalized()
+		var n := tangent.orthogonal() * (_roll*section.z)
 		_points[i*2] = point+n*_edges[i].x
 		_points[i*2+1] = point+n*_edges[i].y
 	polygon = _points
@@ -119,25 +129,27 @@ func pose(base: Vector2, tip: Vector2, bow: Vector2, time: float, strain: float,
 # Slopes t^4 and t^2 share the same tip tangent. The section beyond
 # the guide is a straight extension, so the tip fitting stays rigid.
 const GRIP_END := .36
+func _section(u: float) -> Vector3:
+	var t := clampf((u-GRIP_END)/(1.-GRIP_END),0.,1.)
+	var area := t*t*t*lerpf(t*t*.20,1./3.,BODY_SHARE)
+	var slope := t*t*lerpf(t*t,1.,BODY_SHARE)
+	return Vector3((1.-GRIP_END)*area+maxf(0.,u-1.),slope,1.-.41*smoothstep(.22,1.,u))
+
+
 func _center(u: float) -> Vector2:
-	var point := _butt.lerp(_tip,u)
-	if u>GRIP_END:
-		var t := minf(1.,(u-GRIP_END)/(1.-GRIP_END))
-		var area := t*t*t*lerpf(t*t*.20,1./3.,_body_share)
-		point += _tip_slope*((1.-GRIP_END)*area+maxf(0.,u-1.))
+	var point := _butt.lerp(_tip,u)+_tip_slope*_section(u).x
 	if _engage==0.: return point
 	var field := _curve.field(u)
 	return point.lerp(Vector2(field.x,field.y),_engage)
 
 
 func _normal(u: float) -> Vector2:
-	var t := clampf((u-GRIP_END)/(1.-GRIP_END),0.,1.)
-	var slope := t*t*lerpf(t*t,1.,_body_share)
-	var axis := (_tip-_butt+_tip_slope*slope).normalized()
+	var section := _section(u)
+	var axis := (_tip-_butt+_tip_slope*section.y).normalized()
 	if _engage>0.:
 		var field := _curve.field(u)
 		axis = axis.lerp(Vector2(field.z,field.w),_engage).normalized()
-	return axis.rotated(-PI*.5)*_roll*(1.-.41*smoothstep(.22,1.,u))
+	return axis.orthogonal()*(_roll*section.z)
 
 
 func _project(p: Vector2, z := 0.) -> Vector2:

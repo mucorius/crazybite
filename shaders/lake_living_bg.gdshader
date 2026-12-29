@@ -22,11 +22,9 @@ float noise(vec2 p) {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// Fast 2-octave FBM tuned for mobile GPUs (smooth 60-120 FPS)
+uniform sampler2D mist_lut : filter_linear, repeat_enable;
 float fbm2(vec2 p) {
-	float v = 0.62 * noise(p);
-	v += 0.38 * noise(p * 2.07 + vec2(13.1, 7.7));
-	return v;
+	return texture(mist_lut, p / 16.0).g;
 }
 
 float soft_ellipse(vec2 uv, vec2 center, vec2 radius) {
@@ -131,7 +129,7 @@ void fragment() {
 				float wisp_a = fbm2(vec2(uv.x * 5.2 - t * 0.115, uv.y * 19.0 + t * 0.028));
 				float wisp_b = fbm2(vec2(uv.x * 9.5 - t * 0.055 + wisp_a * 1.15, uv.y * 28.0 - t * 0.018));
 				float fog_density = smoothstep(0.34, 0.72, wisp_a * 0.60 + wisp_b * 0.40);
-				float center_warm = exp(-pow((uv.x - 0.50) * 2.8, 2.0));
+				float center_warm = exp(-((uv.x - 0.50) * (uv.x - 0.50) * 7.84));
 				vec3 mist_col = mix(vec3(0.72, 0.81, 0.90), vec3(0.86, 0.80, 0.80), center_warm * 0.55);
 				col.rgb = mix(col.rgb, mist_col, fog_density * mist_zone * mist_strength);
 			}

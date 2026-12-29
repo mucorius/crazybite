@@ -53,7 +53,10 @@ func shop_and_equip():
 	for id in ["feeder","reel5000","pe12","leader10","cage50","bell","bucket","feed_bream","livebait","landing_large","lead60","worm"]:
 		var attr = g.ITEMS[id]
 		var balance = loc.gold
-		await press(shop,attr.slot)
+		var slot = g.ITEMS[id].slot
+		var method := 3 if slot in shop.EXTRAS else 2
+		if shop._method != method: await press(shop,"method_"+str(method))
+		await press(shop,slot)
 		await press(shop,id)
 		if shop._dialog: await press(shop._dialog,"buy")
 		assert(g.has_item(id) and loc.gold==balance-attr.price)

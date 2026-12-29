@@ -141,6 +141,14 @@ func groundbait_hit(distance_m: int) -> void:
 	_play_effect(_ground_hit, .64 / (1. + .052 * distance_m))
 
 
+func studio_bubbles(landing: bool) -> void:
+	# Two short water cues follow the fish, through the normal SFX volume.
+	if landing:
+		_play_effect(_splash, .43, 1.13)
+	else:
+		_play_effect(_dip, .47, 1.1)
+
+
 func float_dip(distance_m: int, heavy_float: bool) -> void:
 	_play_effect(_dip, .40/(1.+distance_m*.026), .81 if heavy_float else .94)
 

@@ -12,7 +12,11 @@ uniform float night;
 uniform float clock;
 uniform float impact_age;
 #ifdef MAGNIFY
+#ifdef SCENERY
+uniform sampler2D scene : source_color, filter_linear, repeat_disable;
+#else
 uniform sampler2D scene : hint_screen_texture, filter_linear, repeat_disable;
+#endif
 uniform vec2 focus;
 uniform vec2 screen_span;
 uniform vec2 line_dir;

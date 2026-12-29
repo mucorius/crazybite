@@ -40,7 +40,10 @@ func _run():
 	await press(shop,"method_2")
 	var link := "leader_wels5" if "wide" in OS.get_cmdline_user_args() else "leader_wels"
 	for id in ["wels","reel10000","pe40",link,"lead150","livebait","fork","bell","landing_large"]:
-		await press(shop,g.ITEMS[id].slot)
+		var slot = g.ITEMS[id].slot
+		var method := 3 if slot in shop.EXTRAS else 2
+		if shop._method != method: await press(shop,"method_"+str(method))
+		await press(shop,slot)
 		if id == link:
 			var before=loc.gold
 			await press(shop,"inspect_"+link)
