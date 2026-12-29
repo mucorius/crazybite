@@ -22,11 +22,13 @@
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/gameplay-dnipro.png" alt="Dnipro River Fishing" width="31%" />
+  <img src="docs/screenshots/gameplay-tisza.png" alt="Tisza River Float Fishing" width="23%" />
   &nbsp;
-  <img src="docs/screenshots/gameplay-fight.png" alt="Fish Fight & Drag Control" width="31%" />
+  <img src="docs/screenshots/gameplay-fight.png" alt="Dnipro River Fish Fight & Drag Control" width="23%" />
   &nbsp;
-  <img src="docs/screenshots/shop-groundbait.png" alt="Tackle & Groundbait Shop" width="31%" />
+  <img src="docs/screenshots/gameplay-catch.png" alt="Trophy Wels Catfish Catch" width="23%" />
+  &nbsp;
+  <img src="docs/screenshots/shop-groundbait.png" alt="Tackle & Groundbait Shop" width="23%" />
 </p>
 
 ---
