@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 96 96">
+ <defs>
+  <linearGradient id="brass" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#fff5c3"/><stop offset=".18" stop-color="#f8c56d"/><stop offset=".39" stop-color="#b0652d"/><stop offset=".63" stop-color="#ffe599"/><stop offset="1" stop-color="#b87835"/>
+  </linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#204d62"/><stop offset=".7" stop-color="#112b3d"/><stop offset="1" stop-color="#0b1c29"/>
+  </linearGradient>
+ </defs>
+ <path d="M48 94C43 84 11 67 11 41a37 37 0 0 1 74 0C85 67 53 84 48 94Z" fill="#192225" opacity=".52"/>
+ <path d="M48 91C40 78 12 65 12 39a36 36 0 1 1 72 0C84 65 56 78 48 91Z" fill="url(#brass)" stroke="#4b2b18" stroke-width="3"/>
+ <circle cx="48" cy="39" r="30.5" fill="url(#sea)" stroke="#844215" stroke-width="2"/>
+ <circle cx="48" cy="39" r="29" fill="none" stroke="#ffe8aa" stroke-width="1.5"/>
+ <g transform="rotate(-16 48 39)">
+  <path d="M34 38Q39 33 46 31L42 25Q51 25 57 31Q65 32 71 39Q65 46 56 47L48 52L48 47Q41 46 34 41L25 47L27 39L25 31Z" fill="#ffda85"/>
+  <path d="M37 39Q48 31 56 33Q51 35 50 38L45 37L43 40Z" fill="#fff3c0"/>
+  <circle cx="62" cy="37" r="2.15" fill="#183748"/>
+  <path d="M57 35Q53 41 58 44" fill="none" stroke="#603b21" stroke-width="1.7"/>
+ </g>
+ <path d="M33 55q5 3 10 0q5 3 10 0q5 3 10 0" fill="none" stroke="#72cddd" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
