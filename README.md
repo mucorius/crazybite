@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/mucorius/crazybite@ac50718/docs/trailer/just-five-minutes.mp4"><strong>▶ Watch with sound</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/mucorius/crazybite/raw/refs/heads/main/docs/trailer/just-five-minutes.mp4">Download MP4</a>
+  <a href="https://github.com/mucorius/crazybite/releases/latest/download/Crazy-Bite.apk"><img src="docs/android/download.svg" width="306" alt="Download the latest Crazy Bite! APK for Android"></a><br>
+  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases">All releases</a></sub>
 </p>
 
 # Crazy Bite!
@@ -57,7 +57,7 @@ git clone https://github.com/mucorius/crazybite.git
 godot --editor --path crazybite
 ```
 
-Once the assets finish importing, press **F5**. On desktop, click and drag to play with the mouse. The project includes export presets for Android, iOS and macOS.
+Once the assets finish importing, press **F5**. On desktop, click and drag to play with the mouse. Ready-to-install builds are currently available for Android only.
 
 <details>
 <summary><strong>Inside the simulation</strong></summary>
