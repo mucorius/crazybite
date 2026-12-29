@@ -88,7 +88,7 @@
 1. Install **Godot 4** (4.x with Mobile renderer support).
 2. Clone this repository:
    ```bash
-   git clone https://github.com/mucorius/crazy-bite.git
+   git clone https://github.com/mucorius/crazybite.git
    ```
 3. Open `project.godot` in the Godot Editor.
 4. Press **F5** (or click **Run Project**) to launch the game in portrait preview mode (`506×900` window override).
