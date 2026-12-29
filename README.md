@@ -2,7 +2,7 @@
   <img src="assets/ui/app_icon.png" alt="Crazy Bite! Logo" width="160" />
 </p>
 
-<h1 align="center">🎣 Crazy Bite! (Дурію від прикормки!)</h1>
+<h1 align="center">🎣 Crazy Bite!</h1>
 
 <p align="center">
   <strong>Atmospheric 2.5D/3D mobile fishing simulator built with Godot 4</strong><br />
@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Language-GDScript-355570?style=for-the-badge" alt="GDScript" />
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS-2ea44f?style=for-the-badge" alt="Platforms" />
   <img src="https://img.shields.io/badge/Version-0.51-f59e0b?style=for-the-badge" alt="Version 0.51" />
-  <img src="https://img.shields.io/badge/Languages-UK%20%7C%20EN-blue?style=for-the-badge" alt="Languages" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20UK-blue?style=for-the-badge" alt="Languages" />
 </p>
 
 ---
@@ -36,13 +36,13 @@
 - **🎣 Realistic Fishing Mechanics**
   - **Float fishing** (Bolognese & pole setups) with adjustable depth, realistic bite signatures, and drift physics on river currents.
   - **Feeder & bottom fishing** with interchangeable quiver tips (`1.5 oz`, `2 oz`, `3 oz`), feeder cages, running leads, and heavy catfish rigs (`Wels 300`).
-  - **Dynamic fish fights** featuring live rod bend physics, reel drag (`фрикціон`) tuning, line tension gauge, and landing net (`підсак`).
+  - **Dynamic fish fights** featuring live rod bend physics, reel drag tuning, line tension gauge, and landing net.
 - **🥣 Interactive Groundbait System**
   - Mix dry groundbait blends (*Bream*, *Carp*, *Universal*) with water by hand in a bucket, form bait balls, and cast them onto your spot to create active feeding clouds.
 - **🗺️ Iconic Waters & Depth Charts**
-  - **Dnipro River (Річка Дніпро)** — calm banks, drop-offs, and deep catfish pools.
-  - **Tisza River (Річка Тиса)** — fast mountain currents for trout, grayling, chub, barbel, and nase.
-  - **Lake Svitiaz (Озеро Світязь)** — clear lake shelves and nocturnal bites for tench, eel, and brown bullhead.
+  - **Dnipro River** — calm banks, drop-offs, and deep catfish pools.
+  - **Tisza River** — fast mountain currents for trout, grayling, chub, barbel, and nase.
+  - **Lake Svitiaz** — clear lake shelves and nocturnal bites for tench, eel, and brown bullhead.
   - Unlockable **bathymetric depth charts** in the journal to read bottom relief and locate fish.
 - **🌦️ Dynamic Time & Weather**
   - Full 24-hour day/night cycle with twilight transitions, dynamic lighting, rain shaders, and procedural ambient soundscapes.
@@ -50,7 +50,7 @@
   - Custom rod setups & presets, hooks, lines, reels, baits (worm, maggot, bread, dough, corn, live bait), keepnets, landing nets, and scales.
   - **Field Journal** with species catalog, catch records, and habitat hints.
 - **🌍 Localization**
-  - Full **Ukrainian (`uk`)** and **English (`en`)** interface support.
+  - Full **English (`en`)** and **Ukrainian (`uk`)** interface support.
 
 ---
 
