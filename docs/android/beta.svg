@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="70" viewBox="0 0 352 70" role="img" aria-labelledby="title">
+  <title id="title">Request beta access</title>
+  <defs>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#ffe4a8"/>
+      <stop offset="1" stop-color="#966332"/>
+    </linearGradient>
+    <linearGradient id="amber" x2="0" y2="1">
+      <stop stop-color="#ffe5aa"/>
+      <stop offset=".46" stop-color="#ffc563"/>
+      <stop offset="1" stop-color="#ee942c"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="350" height="68" rx="34" fill="#38251a" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="6" y="6" width="340" height="58" rx="29" fill="url(#amber)" stroke="#ffda91" stroke-width="1.5"/>
+  <g stroke="#3b2411" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="26" y="25" width="28" height="20" rx="3"/>
+    <path d="m27 27 13 10 13-10M28 43l8-8m8 0 8 8"/>
+    <path d="M296 35h24m-9-9 9 9-9 9"/>
+  </g>
+  <text x="174" y="42" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="bold" fill="#37200f" text-anchor="middle">Request beta access</text>
+</svg>

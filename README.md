@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/mucorius/crazybite@ac50718/docs/trailer/just-five-minutes.mp4">
+  <a href="https://www.youtube.com/watch?v=LVH6I98z--8">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/trailer/cover.webp">
       <img src="docs/trailer/teaser.webp" width="100%" alt="Crazy Bite! Watch Just 5 Minutes, the 33-second gameplay trailer">
@@ -8,8 +8,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mucorius/crazybite/releases/latest/download/Crazy-Bite.apk"><img src="docs/android/download.svg" width="306" alt="Download the latest Crazy Bite! APK for Android"></a><br>
-  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases">All releases</a></sub>
+  <strong>Android closed beta · Sign-ups are open</strong><br>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdITccxfLG71fAkkfXonlB09ydoZGm-xTe9U0ecgZO_WetdPw/viewform"><img src="docs/android/beta.svg" width="306" alt="Request beta access"></a><br>
+  Enter the email you use for Google Play. FireFly Team adds testers manually.<br>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLSdITccxfLG71fAkkfXonlB09ydoZGm-xTe9U0ecgZO_WetdPw/viewform">Подати заявку на бета-тест</a> · <a href="docs/privacy.md">Privacy</a>
+</p>
+
+<p align="center">
+  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases/latest/download/Crazy-Bite.apk">Download the public APK</a> &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases">All releases</a></sub>
 </p>
 
 # Crazy Bite!
@@ -29,12 +35,12 @@ Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float,
 | **Dnipro River** | Cast a feeder with Carp mix to the shelf at 26 m. At night, rig the Wels 300 with live bait for catfish in the deep pool at 54 m. |
 
 <p align="center">
-  <a href="docs/screenshots/shop-groundbait.png"><img src="docs/screenshots/shop-groundbait.png" width="42%" alt="Choosing groundbait and a mixing bucket in the tackle shop"></a>
+  <a href="docs/screenshots/shop-accessories.png"><img src="docs/screenshots/shop-accessories.png" width="42%" alt="The mixing bucket in the Accessories section of the tackle shop"></a>
   &nbsp;
   <a href="docs/screenshots/gameplay-tisza.png"><img src="docs/screenshots/gameplay-tisza.png" width="42%" alt="Watching the float drift down the Tisza with a worm on the hook"></a>
 </p>
 
-Buy a bucket at the tackle shop, mix groundbait with water by hand and throw a few balls over your spot. While the cloud spreads, watch the float.
+In the beta, pick up a mixing bucket under **Shop → Gear → Accessories**. Mix groundbait with water by hand and throw a few balls over your spot. While the cloud spreads, watch the float.
 
 ## When the line goes slack
 
