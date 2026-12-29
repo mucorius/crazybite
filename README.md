@@ -1,102 +1,73 @@
 <p align="center">
-  <img src="assets/ui/app_icon.png" alt="Crazy Bite! Logo" width="160" />
-</p>
-
-<h1 align="center">🎣 Crazy Bite!</h1>
-
-<p align="center">
-  <strong>Atmospheric 2.5D/3D mobile fishing simulator built with Godot 4</strong><br />
-  Float, feeder &amp; heavy bottom fishing across iconic Ukrainian waters.
+  <a href="https://cdn.jsdelivr.net/gh/mucorius/crazybite@ac50718/docs/trailer/just-five-minutes.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/trailer/cover.webp">
+      <img src="docs/trailer/teaser.webp" width="100%" alt="Crazy Bite! Watch Just 5 Minutes, the 33-second gameplay trailer">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Engine-Godot%204-478CBF?style=for-the-badge&logo=godot-engine&logoColor=white" alt="Godot 4" />
-  <img src="https://img.shields.io/badge/Language-GDScript-355570?style=for-the-badge" alt="GDScript" />
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS-2ea44f?style=for-the-badge" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Version-0.51-f59e0b?style=for-the-badge" alt="Version 0.51" />
-  <img src="https://img.shields.io/badge/Languages-EN%20%7C%20UK-blue?style=for-the-badge" alt="Languages" />
+  <a href="https://cdn.jsdelivr.net/gh/mucorius/crazybite@ac50718/docs/trailer/just-five-minutes.mp4"><strong>▶ Watch with sound</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/mucorius/crazybite/raw/refs/heads/main/docs/trailer/just-five-minutes.mp4">Download MP4</a>
 </p>
 
----
+# Crazy Bite!
 
-## 📸 Screenshots
+**How big a fish can you catch with a 20 g bleak?**
 
-<p align="center">
-  <img src="docs/screenshots/gameplay-tisza.png" alt="Tisza River Float Fishing" width="23%" />
-  &nbsp;
-  <img src="docs/screenshots/gameplay-fight.png" alt="Dnipro River Fish Fight & Drag Control" width="23%" />
-  &nbsp;
-  <img src="docs/screenshots/gameplay-catch.png" alt="Trophy Wels Catfish Catch" width="23%" />
-  &nbsp;
-  <img src="docs/screenshots/shop-groundbait.png" alt="Tackle & Groundbait Shop" width="23%" />
-</p>
+At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourteen hours later, you’re on the Dnipro, the bite alarm is ringing and the reel is screaming. So much for “just five minutes.”
 
----
+Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
-## ✨ Features
+## Where would you cast?
 
-- **🎣 Realistic Fishing Mechanics**
-  - **Float fishing** (Bolognese & pole setups) with adjustable depth, realistic bite signatures, and drift physics on river currents.
-  - **Feeder & bottom fishing** with interchangeable quiver tips (`1.5 oz`, `2 oz`, `3 oz`), feeder cages, running leads, and heavy catfish rigs (`Wels 300`).
-  - **Dynamic fish fights** featuring live rod bend physics, reel drag tuning, line tension gauge, and landing net.
-- **🥣 Interactive Groundbait System**
-  - Mix dry groundbait blends (*Bream*, *Carp*, *Universal*) with water by hand in a bucket, form bait balls, and cast them onto your spot to create active feeding clouds.
-- **🗺️ Iconic Waters & Depth Charts**
-  - **Dnipro River** — calm banks, drop-offs, and deep catfish pools.
-  - **Tisza River** — fast mountain currents for trout, grayling, chub, barbel, and nase.
-  - **Lake Svitiaz** — clear lake shelves and nocturnal bites for tench, eel, and brown bullhead.
-  - Unlockable **bathymetric depth charts** in the journal to read bottom relief and locate fish.
-- **🌦️ Dynamic Time & Weather**
-  - Full 24-hour day/night cycle with twilight transitions, dynamic lighting, rain shaders, and procedural ambient soundscapes.
-- **🛒 Tackle Shop & Progression**
-  - Custom rod setups & presets, hooks, lines, reels, baits (worm, maggot, bread, dough, corn, live bait), keepnets, landing nets, and scales.
-  - **Field Journal** with species catalog, catch records, and habitat hints.
-- **🌍 Localization**
-  - Full **English (`en`)** and **Ukrainian (`uk`)** interface support.
-
----
-
-## 🐟 Waters & Species
-
-| Water | Notable Species |
+| Water | A tip from the field journal |
 | :--- | :--- |
-| **Dnipro River** | European perch, Common carp, Common bream, Wels catfish, Roach, Bleak, Crucian carp, Zander |
-| **Tisza River** | Brown trout, European grayling, European chub, Common barbel, Common nase |
-| **Lake Svitiaz** | Northern pike, Tench, European eel, Brown bullhead, Perch, Bream, Roach, Bleak, Crucian carp |
+| **Lake Svitiaz** | Try sweetcorn on the bottom 12 m out for tench. After dark, fish a worm past the first drop for eel. |
+| **Tisza River** | For brown trout, drift a worm at mid-depth where fast water meets slow. Try a maggot below the riffle for grayling. |
+| **Dnipro River** | Cast a feeder with Carp mix to the shelf at 26 m. At night, rig the Wels 300 with live bait for catfish in the deep pool at 54 m. |
 
----
+<p align="center">
+  <a href="docs/screenshots/shop-groundbait.png"><img src="docs/screenshots/shop-groundbait.png" width="42%" alt="Choosing groundbait and a mixing bucket in the tackle shop"></a>
+  &nbsp;
+  <a href="docs/screenshots/gameplay-tisza.png"><img src="docs/screenshots/gameplay-tisza.png" width="42%" alt="Watching the float drift down the Tisza with a worm on the hook"></a>
+</p>
 
-## 🛠️ Tech Stack & Project Structure
+Buy a bucket at the tackle shop, mix groundbait with water by hand and throw a few balls over your spot. While the cloud spreads, watch the float.
 
-- **Engine:** Godot 4 (Mobile renderer, Jolt Physics)
-- **Target Resolution:** `1080×1920` (portrait mobile)
-- **Scripts:** Pure GDScript (`scripts/`)
+## When the line goes slack
 
-```text
-.
-├── assets/         # Artwork, tackle sprites, backgrounds, UI, audio & maps
-├── docs/           # Screenshots and documentation
-├── scenes/         # Godot scene files (main.tscn, fishing locations)
-├── scripts/        # Game logic, physics, rigs, fish catalog, economy & UI
-├── shaders/        # Water, rain, lighting, and visual effect shaders
-├── tools/          # Helper scripts and asset tools
-└── project.godot   # Godot 4 project configuration
+A sudden slack line can mean a bream has picked up your bait and turned towards you. **Strike.** Watch the rod tip follow the fish. If the tension climbs into the red, ease off the drag and let the fish run. Reel in as it tires, then slide the net under it.
+
+<p align="center">
+  <a href="docs/screenshots/gameplay-fight.png"><img src="docs/screenshots/gameplay-fight.png" width="42%" alt="The tension gauge calls for less pressure with 13.3 metres of line out"></a>
+  &nbsp;
+  <a href="docs/screenshots/gameplay-catch.png"><img src="docs/screenshots/gameplay-catch.png" width="42%" alt="A 13.587 kg Wels catfish enters the journal as a trophy"></a>
+</p>
+
+**Listen to the drag.** Each click was recorded from a real fishing reel. When a fish runs, the clicks get closer together without going up in pitch.
+
+## Run the game
+
+Use [Godot 4.8](https://godotengine.org/download/) with the Mobile renderer.
+
+```sh
+git clone https://github.com/mucorius/crazybite.git
+godot --editor --path crazybite
 ```
 
+Once the assets finish importing, press **F5**. On desktop, click and drag to play with the mouse. The project includes export presets for Android, iOS and macOS.
+
+<details>
+<summary><strong>Inside the simulation</strong></summary>
+
+- [River current](scripts/tisza_current.gd) and [float bites](scripts/float_bites.gd)
+- [Line tension](scripts/line_fight.gd), [rod bend](scripts/rod_bend.gd) and [reel audio](scripts/drag_clicks.gd)
+- [Species and habitat notes](scripts/fish_catalog.gd) and [depth charts](scripts/depth_chart.gd)
+
+</details>
+
 ---
 
-## 🚀 Running Locally
-
-1. Install **Godot 4** (4.x with Mobile renderer support).
-2. Clone this repository:
-   ```bash
-   git clone https://github.com/mucorius/crazybite.git
-   ```
-3. Open `project.godot` in the Godot Editor.
-4. Press **F5** (or click **Run Project**) to launch the game in portrait preview mode (`506×900` window override).
-
----
-
-<p align="center">
-  Made with ❤️ by <a href="https://github.com/mucorius">@mucorius</a>
-</p>
+<p align="center">Made by <a href="https://github.com/mucorius">@mucorius</a> &nbsp; · &nbsp; <em>Дурію від прикормки!</em></p>
