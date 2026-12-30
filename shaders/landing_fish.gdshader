@@ -7,6 +7,9 @@ uniform float phase;
 uniform float beat;
 uniform float submerged;
 uniform float resting;
+// View-space water plane for the short leap and roll during a fight.
+uniform float waterline = -4000.;
+varying float above_water;
 uniform bool on_hook = false;
 uniform vec2 hook_px;
 uniform vec2 frame_px;
@@ -35,6 +38,7 @@ void vertex() {
 	NORMAL.xz = turn*NORMAL.xz;
 	flank = NORMAL.y;
 	normal_view = MODELVIEW_NORMAL_MATRIX*NORMAL;
+	above_water = (MODELVIEW_MATRIX * vec4(VERTEX,1.)).y - waterline;
 	if (on_hook) {
 		// The leader holds the lip. The tail still articulates in depth.
 		float r = .61 + sin(phase*.5)*.24;
@@ -51,6 +55,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (above_water < 0.) discard;
 	vec4 tex = texture(skin,UV);
 	if (UV.x<0.) {
 		float ray = -1.-UV.x;

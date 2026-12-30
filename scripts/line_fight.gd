@@ -42,11 +42,13 @@ var _power: float
 var _strength := 1.
 var _overload := 0.
 var _age := 0.
-var _phase: float
+const FishRuns := preload("res://scripts/fish_runs.gd")
+var runs: FishRuns
+var hooked_at: int
 var _pickup := 0.
 
 
-func _init(id: String, weight: int, metres: float, gear: Gear) -> void:
+func _init(id: String, weight: int, metres: float, gear: Gear, individual_seed := -1) -> void:
 	species = id
 	grams = weight
 	distance = metres
@@ -69,7 +71,8 @@ func _init(id: String, weight: int, metres: float, gear: Gear) -> void:
 		_limit = minf(_limit, Gear.ITEMS[gear.equipped.leader].load)
 		_limit = minf(_limit, Gear.ITEMS[gear.equipped.reel].drag)
 	_power = pow(grams / 1000., .72) / _limit
-	_phase = fmod(grams * .71, TAU)
+	hooked_at = roundi(metres)
+	runs = FishRuns.new(id,metres,individual_seed)
 
 
 func line_load() -> float:
@@ -157,23 +160,23 @@ func _update_slack(dt: float, force: float, brake: float) -> void:
 
 func _step(dt: float) -> void:
 	_age += dt
-	# Vary the duration and intensity of runs. A tired fish runs less hard.
-	var cycle := _age*1.72 + _phase + .58*sin(_age*1.28+_phase)
-	var run := smoothstep(-.4,.94,sin(cycle))
-	var force := (.06 + _power*(.58 + .75*run)) * _strength
-	sway = sin(cycle*.61)*(.24+.76*run)*_strength
+	runs.advance(dt,distance,_strength)
+	var run := runs.run
+	var force := .06*_strength + _power*runs.pressure
+	sway = runs.sway
 	var load := force + pull*(.18+.34*minf(1.,_power)*(.42+.58*run))
 	# A slipping clutch pays out line even when the handle is moving.
 	var brake := .08 + .127*drag if reel else INF
 	var slip := maxf(0.,force - brake)
 	payout_speed = minf(slip*2.,1.95)
-	# A slipping spool still transmits part of the surge through the blank.
-	var stress := minf(load,brake) + .13*clampf(load-brake,0.,.86)
+	# Let a correctly set clutch absorb a long run when the angler lets go.
+	# Cranking against a slipping spool still loads the weakest link.
+	var stress := minf(load,brake) + lerpf(.03,.13,pull)*clampf(load-brake,0.,.86)
 	tension = lerpf(tension,stress,1.-exp(-dt*7.))
 	# Load slows the handle. Each completed turn still winds the same length.
 	var effort := (.26+.74*pull) / (1. + .83*force) if pull > 0. else 0.
 	if reel:
-		var turns := dt * Gear.HANDLE_RPS * effort
+		var turns := dt * Gear.HANDLE_RPS * effort * runs.purchase
 		handle_turns += turns
 		var wound := turns * _pickup
 		# When the clutch slips, the spool gives line back even as we wind.
@@ -182,7 +185,7 @@ func _step(dt: float) -> void:
 		distance += dt*payout_speed - wound
 	else:
 		distance -= dt*1.35*effort
-	_strength = maxf(.18,_strength - dt*(.024+.046*run)*clampf(tension*2.,.12,1.))
+	_strength = maxf(.18,_strength - dt*runs.fatigue*(.024+.046*run)*clampf(tension*2.,.12,1.))
 	_overload = maxf(0., _overload + dt*((1.+(tension-1.)*3.) if tension >= 1. else -1.65))
 	_update_slack(dt,force,brake)
 	if _overload >= .78:

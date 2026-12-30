@@ -132,6 +132,10 @@ func splash(distance_m: int, weight: float) -> void:
 	_play_effect(_splash, (.58 + .08 * weight) / (1. + distance_m * .042), 1.08 - .065 * weight)
 
 
+func fish_splash(distance_m: float) -> void:
+	_play_effect(_ground_hit,.42/(1.+.05*distance_m),1.12)
+
+
 func throw_groundbait() -> void:
 	_play_effect(_throw, .17)
 

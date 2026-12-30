@@ -26,9 +26,11 @@ At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourt
 
 Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
-## New in Android 0.56
+## New in Android 0.57
 
-After the fish splashes down, the FireFly Team logo and waves now fade together into the lakeside menu. The white box around the logo is gone, including when visual effects are off.
+**Keep a little line in reserve.** A carp can make a second run within a few metres of the bank. Wels pull hard, settle on the bottom and pull again. A tired bream can roll onto its side, while a trout may leap clear of the water. All 15 catchable species have their own rhythm, and even two fish of the same size can fight differently.
+
+Watch for bubbles over the groundbait, a ring of ripples or a few fry skipping ahead of a predator. Wait for the float to dip or the rod tip to move before you strike.
 
 Already in the beta? [Update through Google Play](https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite).
 
@@ -36,7 +38,7 @@ Already in the beta? [Update through Google Play](https://play.google.com/store/
 
 Tap the trophy on the [map](docs/screenshots/map.png) to see [12 achievements](docs/screenshots/achievements.png) and claim pearls. Try **Trophy hat** by landing three fish within 8 m of the shore at Lake Svitiaz.
 
-The whip now bends more as a fish pulls. Your float can land a little to either side of the mark while the chosen distance and depth stay the same. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, bring the empty hook back and cast again.
+The whip bends more as a fish pulls. Your float can land a little to either side of the mark while the chosen distance and depth stay the same. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, bring the empty hook back and cast again.
 
 Map dragging is smoother, and water and rain take less time to render. To check performance on your phone, turn on **Settings → Show FPS**.
 
@@ -51,17 +53,19 @@ Map dragging is smoother, and water and rain take less time to render. To check 
 <p align="center">
   <a href="docs/screenshots/shop-accessories.png"><img src="docs/screenshots/shop-accessories.png" width="42%" alt="The mixing bucket in the Accessories section of the tackle shop"></a>
   &nbsp;
-  <a href="docs/screenshots/gameplay-tisza.png"><img src="docs/screenshots/gameplay-tisza.png" width="42%" alt="Watching the float drift down the Tisza with a worm on the hook"></a>
+  <a href="docs/screenshots/gameplay-tisza.png"><img src="docs/screenshots/gameplay-tisza.png" width="42%" alt="The float on the Tisza and a timer showing how long the school will keep feeding"></a>
 </p>
 
-In the beta, pick up a mixing bucket under **Shop → Gear → Accessories**. Mix groundbait with water by hand and throw a few balls over your spot. While the cloud spreads, watch the float.
+Pick up a bucket under **Shop → Gear → Accessories**. Mix groundbait with water and start with a small helping. The little fish tend to arrive first. Leave the spot to settle and bigger fish are more likely to move in. A small top-up keeps the school feeding. Throw in too much and the bite slows down.
+
+The same applies when you fish a feeder. If a fish weighing at least 1 kg gets away, the school scatters for up to 18 seconds. When the caption turns orange, the timer shows how long to wait before the spot recovers.
 
 ## When the line goes slack
 
 A sudden slack line can mean a bream has picked up your bait and turned towards you. **Strike.** Watch the rod tip follow the fish. If the tension climbs into the red, ease off the drag and let the fish run. Reel in as it tires, then slide the net under it.
 
 <p align="center">
-  <a href="docs/screenshots/gameplay-fight.png"><img src="docs/screenshots/gameplay-fight.png" width="42%" alt="The tension gauge calls for less pressure with 13.3 metres of line out"></a>
+  <a href="docs/screenshots/gameplay-fight.png"><img src="docs/screenshots/gameplay-fight.png" width="42%" alt="A hooked brown trout leaps beside the float during a run on the Tisza"></a>
   &nbsp;
   <a href="docs/screenshots/gameplay-catch.png"><img src="docs/screenshots/gameplay-catch.png" width="42%" alt="A 13.587 kg Wels catfish enters the journal as a trophy"></a>
 </p>

@@ -6,6 +6,7 @@ const Gear := preload("res://scripts/tackle.gd")
 const Art := preload("res://scripts/tackle_art.gd")
 const Rig := preload("res://scripts/float_rig.gd")
 
+const Bites := preload("res://scripts/float_bites.gd")
 const Bottom := preload("res://scripts/feeder_water.gd")
 const Bed := preload("res://scripts/fishing_depth.gd")
 
@@ -20,11 +21,13 @@ var _bell: Button
 var _tip_buttons: Array[Button] = []
 var _flow_note: Label
 var _tip_note: Label
+var _life := preload("res://scripts/surface_life.gd").new()
 var _clouds := preload("res://scripts/feed_clouds.gd").new()
 var _throw := preload("res://scripts/feed_throw.gd").new()
 var _feed_status: Label
 var _fed_metres := -1
 var _fed_seconds := -1
+var _fed_stage := -1
 var _readout := -1
 var _retrieval_speedup := false
 var _popup: ColorRect
@@ -41,6 +44,7 @@ var _hint := Label.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_life)
 	add_child(_clouds)
 	add_child(rig)
 	add_child(_throw)
@@ -54,9 +58,15 @@ func _ready() -> void:
 	for button in [_stand,_bell]:
 		button.add_theme_constant_override("icon_max_width",68)
 		button.size = Vector2(328,111)
-	_feed_status = _label(self,"",28,GOLD,true)
-	_feed_status.add_theme_constant_override("outline_size",7)
-	_feed_status.add_theme_color_override("font_outline_color",NAVY)
+	_life.obstacles.assign([_feed,_stand,_bell])
+	_feed_status = _label(self,"",30,Color.WHITE,true)
+	_feed_status.size.x = 320.
+	_feed_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_life.obstacles.append(_feed_status)
+	var backdrop := UITheme.make_panel_style(Color("122431c4"),Color("eac89266"),28,2,9,7)
+	backdrop.shadow_size = 5
+	_feed_status.add_theme_stylebox_override("normal",backdrop)
+	_feed_status.add_theme_constant_override("line_spacing",0)
 	_action = _button(self,"",_act,false,null,48)
 	_action.name = "cast_action"
 	_action.size = Vector2(462,144)
@@ -84,6 +94,7 @@ func _ready() -> void:
 	_depth.size = Vector2(224,166)
 	_depth.add_theme_constant_override("line_spacing",12)
 	_depth.draw.connect(_ruler)
+	_life.obstacles.append(_depth)
 	add_child(_fight_ui)
 	_fight_ui.request_net.connect(_offer_net)
 	_fight_ui.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -298,24 +309,41 @@ func _refresh() -> void:
 	controls_changed.emit()
 
 
+func _school_text(stage: int) -> String:
+	match stage:
+		Bites.School.FEEDING: return _t("Зграя годується","School feeding")
+		Bites.School.FADING: return _t("Час підгодувати","Top up soon")
+		Bites.School.FULL: return _t("Забагато корму","Overfed")
+		Bites.School.STARTLED: return _t("Риба злякалася","School scattered")
+	return _t("Риба підходить","Fish gathering")
+
+
 func _process(delta: float) -> void:
 	if not visible: return
 	_feed.disabled = _throw.is_processing()
-	_clouds.refresh(rig.bites.spots,water,size,delta)
+	var quiet := rig.phase not in [Rig.Phase.HELD,Rig.Phase.AFLOAT] or not rig.bites.species.is_empty() \
+		or _feed.disabled or is_instance_valid(_popup)
+	_life.refresh(delta,water,size,rig._bob,quiet)
+	_clouds.refresh(rig.bites.spots,water,size,delta,not quiet)
 	var point := rig.distance_m
 	if Loc.tackle.is_feeder() and rig.phase == Rig.Phase.AFLOAT: point = rig.feeder.bottom_distance
 	var spot := rig.bites.active_spot(point)
 	_feed_status.visible = (can_edit() or rig.phase == Rig.Phase.AFLOAT) and spot != null
 	if _feed_status.visible:
-		var seconds := ceili(spot.remaining)
-		if _fed_metres != spot.metres or _fed_seconds != seconds:
+		var seconds := spot.seconds_left()
+		var stage := spot.stage()
+		if _fed_metres != spot.metres or _fed_seconds != seconds or _fed_stage != stage:
+			_fed_stage = stage
 			_fed_metres = spot.metres
 			_fed_seconds = seconds
 			var near := maxi(Bed.MIN_RANGE,spot.metres-rig.bites.FEED_RADIUS)
 			var far := mini(Bed.max_cast(water),spot.metres+rig.bites.FEED_RADIUS)
 			var window := "%d–%s" % [near,_metres(far)]
-			_feed_status.text = _t("Корм","Fed") + " · " + window + " · " + str(seconds) + _t(" с"," s")
-		_feed_status.modulate = GOLD if spot.strength(point)>0. else CREAM
+			_feed_status.text = _school_text(stage)+"\n"+window+" · "+str(seconds)+_t(" с"," s")
+		var warning := stage in [Bites.School.STARTLED,Bites.School.FULL]
+		var tint := Color("ffa986") if warning else (GOLD if spot.strength(point)>0. else CREAM)
+		if _feed_status.get_theme_color("font_color") != tint:
+			_feed_status.add_theme_color_override("font_color",tint)
 	if rig.phase == Rig.Phase.AFLOAT and rig.bites.bait_taken: return
 	if Loc.tackle.is_feeder():
 		_bottom_readout()
@@ -720,6 +748,8 @@ func _feed_pressed() -> void:
 		_image(body,Art.feed("ball"),0,210).modulate = item.color
 		_label(body,_t(item.label[0],item.label[1])+"  ×"+str(gear.balls),40,GOLD,true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_label(body,_t("Закиньте снасть і натисніть «Кинути».","Cast your rig, then tap Throw."),32,CREAM)
+		_label(body,_t("Спершу підходить дрібнота. Дайте зграї час і підгодовуйте потроху. Зайвий корм послаблює клювання.",
+			"Small fish arrive first. Give the school time and top up a little at a time. Too much feed slows the bite."),32,MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		return
 	_image(body,Art.feed("bucket"),0,185)
 	var available := false

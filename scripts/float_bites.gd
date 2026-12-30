@@ -39,12 +39,55 @@ var bait_taken := false
 const FEED_SECONDS := 90.
 const WHITE_FISH := ["carp","bream","crucian","tench","roach","bleak","barbel","chub","nase"]
 const FEED_RADIUS := 5
+const SPOOK_SECONDS := 18.
+const CLEAR_G_PER_SECOND := 6.
+const FULL_AT_G := 540.
+const HEAVY_FISH := ["carp","bream","tench","barbel"]
+enum School { GATHERING, FEEDING, FADING, FULL, STARTLED }
+var _weight_curve := 1.7
 
 class FeedSpot:
 	var mix: String
 	var metres: int
 	var remaining := FEED_SECONDS
 	var concentration := 1.
+	# Age of the shoal is independent of the last cloud of fresh particles.
+	var school_age := 0.
+	var uneaten_g := 0.
+	var alarm := 0.
+
+	func age(delta: float) -> void:
+		remaining -= delta
+		school_age += maxf(0.,delta-alarm)
+		alarm = maxf(0.,alarm-delta)
+		uneaten_g = maxf(0.,uneaten_g-CLEAR_G_PER_SECOND*delta)
+
+	func maturity() -> float:
+		return smoothstep(8.,42.,school_age)
+
+	func fullness() -> float:
+		# Three hand-thrown balls or repeated modest cage loads are safe.
+		return smoothstep(505.,680.,uneaten_g)
+
+	func disturbance() -> float:
+		return maxf(.88*smoothstep(0.,6.,alarm),.76*fullness())
+
+	func stage() -> School:
+		if alarm > 0.: return School.STARTLED
+		if uneaten_g > FULL_AT_G: return School.FULL
+		if remaining < 20.: return School.FADING
+		return School.FEEDING if maturity() >= .5 else School.GATHERING
+
+	# A warning counts down to recovery. For a healthy spot, display
+	# how long the feed will last instead.
+	func seconds_left() -> int:
+		if alarm > 0.: return ceili(minf(remaining,alarm))
+		if uneaten_g > FULL_AT_G:
+			return ceili(minf(remaining,(uneaten_g-FULL_AT_G)/CLEAR_G_PER_SECOND))
+		return ceili(remaining)
+
+	func activity() -> float:
+		return concentration*smoothstep(4.,16.,school_age)*smoothstep(0.,18.,remaining)*(1.-disturbance())
 
 	func _init(id: String, distance: int) -> void:
 		mix = id
@@ -64,19 +107,31 @@ func feed(id: String, distance: int, grams := 167) -> void:
 	if id not in Gear.MIXES or grams <= 0: return
 	var fresh := FeedSpot.new(id,distance)
 	# A compact charge beside the hook is effective in small portions.
-	# Top-ups at the same mark build concentration without stacking odds.
+	# Switching mix or missing the mark by a metre doesn't reset the school.
 	fresh.concentration = minf(1.,sqrt(grams/75.))
+	var previous: FeedSpot
 	for spot in spots:
-		if spot.metres == distance and spot.mix == id:
+		var offset := absi(spot.metres-distance)
+		if offset <= 2:
+			fresh.school_age = maxf(fresh.school_age,spot.school_age)
+			fresh.uneaten_g = maxf(fresh.uneaten_g,spot.uneaten_g)
+			fresh.alarm = maxf(fresh.alarm,spot.alarm)
+		if offset == 0 and spot.mix == id:
 			fresh.concentration = minf(1.,fresh.concentration + spot.strength(distance)*.72)
-			spots.erase(spot)
-			break
+			previous = spot
+	fresh.uneaten_g += grams
+	if previous: spots.erase(previous)
 	spots.append(fresh)
+
+
+func scatter(distance: int) -> void:
+	for spot in spots:
+		if spot.strength(distance) > 0.: spot.alarm = SPOOK_SECONDS
 
 
 func age_spots(delta: float) -> void:
 	for i in range(spots.size()-1,-1,-1):
-		spots[i].remaining -= delta
+		spots[i].age(delta)
 		if spots[i].remaining <= 0.: spots.remove_at(i)
 
 
@@ -240,17 +295,28 @@ static func _apply_feed(result: Dictionary, feeds: Array[FeedSpot], distance: in
 	for id in result: total += result[id]
 	if total >= MAX_CHANCE:
 		for id in result: result[id] *= MAX_CHANCE / total
-		return result
+		total = MAX_CHANCE
 	if feeds.is_empty(): return result
+	var disturbance := 0.
+	for spot in feeds:
+		var proximity := 1.-smoothstep(2.,FEED_RADIUS+1.,absf(spot.metres-distance))
+		disturbance = maxf(disturbance,spot.disturbance()*proximity)
 	var extra := {}
 	var added := 0.
 	for id in result:
 		if id not in WHITE_FISH: continue
 		var bonus := 0.
 		for spot in feeds:
-			bonus = maxf(bonus,spot.strength(distance)*_attraction(id,spot.mix,gap))
+			var arriving := spot.maturity()
+			var school := lerpf(1.38,.80,arriving)
+			if id in HEAVY_FISH: school = lerpf(.46,1.42,arriving)
+			bonus = maxf(bonus,spot.strength(distance)*_attraction(id,spot.mix,gap)*school)
 		if bonus <= 0.: continue
-		extra[id] = bonus * result[id]
+		# Scattering and excess food can reduce even the baseline bite
+		# rate. Perch, wels and other non-targets keep their exact odds.
+		total -= result[id]*disturbance
+		result[id] *= 1.-disturbance
+		extra[id] = bonus * result[id]*(1.-disturbance)
 		added += extra[id]
 	if added > 0.:
 		var factor := minf(1.,(MAX_CHANCE-total)/added)
@@ -258,7 +324,22 @@ static func _apply_feed(result: Dictionary, feeds: Array[FeedSpot], distance: in
 	return result
 
 
+func _size_curve(id: String, distance: int, gap: int) -> float:
+	# A fresh cloud mostly draws small fish. Snapshot the distribution on
+	# the take so topping up during the strike window cannot change the fish.
+	var best := 0.
+	var curve := 1.7
+	for spot in spots:
+		var power := spot.strength(distance)*_attraction(id,spot.mix,gap)
+		if power <= best: continue
+		best = power
+		var amount := spot.strength(distance)*(1.-spot.disturbance())
+		curve = lerpf(1.7,lerpf(2.55,1.12,spot.maturity()),amount)
+	return curve
+
+
 func reset() -> void:
+	_weight_curve = 1.7
 	bait_taken = false
 	species = ""
 	remaining = rng.randf_range(4., INTERVAL)
@@ -288,6 +369,8 @@ func update(delta: float, water: String, distance: int) -> void:
 			species = id
 			elapsed = 0.
 			bottom_bite = Loc.tackle.is_feeder()
+			var gap := 0 if bottom_bite else maxi(0,Bed.bottom(water,distance)-Loc.tackle.depth_dm)
+			_weight_curve = _size_curve(id,distance,gap)
 			drop_back = bottom_bite and rng.randf() < (.42 if id in ["bream","roach"] else .15)
 			window = (3.15 if id=="catfish" else 2.75) if bottom_bite else (1.75 if id == "bleak" else 2.45)
 			break
@@ -315,4 +398,4 @@ func tip_tug() -> float:
 func weight(heavy := false) -> int:
 	var bounds: Array = Bottom.SPECIES[species].grams if bottom_bite else SPECIES[species].grams
 	if bottom_bite and heavy and species=="catfish": bounds = Bottom.TROPHY_WELS
-	return roundi(lerpf(bounds[0],bounds[1],pow(rng.randf(),1.7)))
+	return roundi(lerpf(bounds[0],bounds[1],pow(rng.randf(),_weight_curve)))

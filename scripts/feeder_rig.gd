@@ -348,7 +348,7 @@ func pose(rig, dt: float) -> void:
 		slack = lerpf(1.6+free_line*75.+12.*(1.-smoothstep(.0,.32,strain)),7.,lift)
 		roll += .022*sin(_time*3.1)*(1.-lift)
 	_spring(load_bend,signal_angle,dt)
-	model.pose(ext,butt,tip,_body,_flex,roll,flying,cast or rig._catch.visible,
+	model.pose(ext,butt,tip,_body,_flex,roll,flying,cast or (retrieve and rig._catch.visible),
 			line_end-Vector2(lag_px,0.),range_m,immersion)
 	_rear = butt
 	model.position_rest(smoothstep(0.,1.,_post),stand_butt,stand_tip,stake_floor)
@@ -356,7 +356,7 @@ func pose(rig, dt: float) -> void:
 	_slack = slack
 	_angle = lead_angle
 	_zoom = 1.
-	_landing = rig._catch.visible
+	_landing = retrieve and rig._catch.visible
 	var hanging := model.tip()+Vector2.DOWN.rotated(lead_angle)*ext.y*.183
 	if cast:
 		# The body of the feeder lags the forward stroke and follows a

@@ -251,6 +251,9 @@ func _process(delta: float) -> void:
 			Soundscape.reel_drag(fight.payout_speed * fight.clicks_per_metre)
 		if _bolo: _wind(fight.handle_turns, delta)
 		if fight.state != Fight.State.ACTIVE:
+			_catch.hide()
+			if fight.needs_net() and fight.state in [Fight.State.ESCAPED,Fight.State.BROKEN]:
+				bites.scatter(fight.hooked_at)
 			if fight.state == Fight.State.BROKEN:
 				Loc.tackle.lose_hook()
 				Loc.save_settings()
@@ -275,6 +278,7 @@ func _process(delta: float) -> void:
 			_change(Phase.HELD)
 			if fight: finished.emit()
 	_update_pose(delta)
+	if phase == Phase.FIGHTING: _catch.show_run(fight,_bob,extent.x)
 
 
 var _tip: Vector2
@@ -438,7 +442,7 @@ func _update_pose(delta := 0.) -> void:
 		_hook_angle = lerpf(_hook_angle,.0,smoothstep(.78,1.,flight))
 	_hook_zoom = perspective
 	_hook_pos = _keel + Vector2.DOWN.rotated(_hook_angle)*drop*perspective*(1.-flight*.6)
-	if _catch.visible:
+	if phase == Phase.RETRIEVING and _catch.visible:
 		_hook_pos = _catch.animate(_age,extent,_hook_pos,_keel)
 		if fight.needs_net():
 			# Follow the hook eye as the fish settles into the basket.
@@ -468,7 +472,9 @@ func _update_pose(delta := 0.) -> void:
 		var ratio := _shown_scale / LENS_SCALE
 		var centre := _bob - Vector2(0,26).lerp(Vector2(-15,0), _resting) * ratio
 		var radius := Vector2.ONE * (101. * ratio + 5.)
-		_copy.rect = Rect2(centre-radius, 2.*radius)
+		# The back buffer uses render pixels even when the 2D game canvas
+		# is stretched. A logical rectangle misses the float on small screens.
+		_copy.rect = (get_viewport().get_final_transform() * Rect2(centre-radius,2.*radius)).grow(2.)
 	if _lens.visible:
 		var direction := (_tip_eye() - _bob + SAG * (_slack * PI)).normalized()
 		_lens.material.set_shader_parameter("line_dir", direction)

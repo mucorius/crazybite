@@ -3,6 +3,8 @@ extends Node2D
 const Catalog := preload("res://scripts/fish_catalog.gd")
 const Gear := preload("res://scripts/tackle.gd")
 const Fight := preload("res://scripts/line_fight.gd")
+const Marks := preload("res://scripts/water_marks.gd")
+const Runs := preload("res://scripts/fish_runs.gd")
 const HOOK_DURATION := 2.85
 const NET_DURATION := 2.22
 const FRAME := Vector2i(1080,960)
@@ -35,6 +37,11 @@ var _length: float
 var _bottom: float
 var duration: float
 var _wake: Vector2
+var _revealing := false
+var _leap := false
+var _lip_pixel: Vector2
+var _entry: Vector2
+var _exit: Vector2
 
 
 func _ready() -> void:
@@ -71,13 +78,7 @@ func _toggle_render() -> void:
 	if not visible: _view.size = Vector2i(2,2)
 
 
-func prepare(f: Fight, water_point: Vector2) -> void:
-	_water = water_point
-	_big = f.needs_net()
-	_surface = _water
-	duration = NET_DURATION if _big else HOOK_DURATION
-	_view.size = FRAME if _big else Vector2i(456,704)
-	_camera.size = _view.size.y
+func _skin(f: Fight) -> void:
 	var item: Dictionary = Catalog.SPECIES[f.species]
 	# The first opaque pixels on a catfish are whiskers, ahead of the jaw.
 	_lip = Vector3(.044 if f.species=="catfish" else .025,LIP_Y[f.species],0.)
@@ -85,6 +86,73 @@ func prepare(f: Fight, water_point: Vector2) -> void:
 	_fish.mesh = load("res://assets/landing/%s.res" % f.species)
 	_flank.set_shader_parameter("tint",Loc.Economy.tint(f.species,f.secret))
 	_flank.set_shader_parameter("skin",load("res://assets/journal/%s.png" % item.get("atlas","dnipro")))
+
+
+# Reuse the catch mesh in a small viewport behind the rod. The leader
+# starts at the float/cage and ends at the jaw as the fish turns in the air.
+func show_run(f: Fight, point: Vector2, width: float) -> void:
+	var t := f.runs.surface_time
+	if t < 0.: return
+	var leap := f.species == "trout"
+	var span := Runs.AIR_TIME if leap else Runs.ROLL_TIME
+	if not Loc.visual_effects_enabled or t > span+.72:
+		if visible: hide()
+		return
+	if not visible:
+		_skin(f)
+		_revealing = true
+		_leap = leap
+		show_behind_parent = true
+		_net.hide()
+		_hook.hide()
+		_view.size = Vector2i(228,212)
+		_camera.size = _view.size.y
+		_length = clampf((115.+51.*sqrt(f.grams*.001))*10./(8.+f.distance),43.,164.)
+		# The leader reaches out past the float. Keep the two splash points
+		# fixed in the water while the angler takes up line.
+		var dir := f.runs.surface_side
+		var travel := _length*(.92 if leap else .39)
+		var center := width*(.65 if dir > 0. else .328)
+		var start := move_toward(point.x,center-dir*travel*.5,1.30*_length)
+		_entry = Vector2(start,point.y-.32*_length)
+		_exit = _entry+Vector2(dir*travel,.11*_length)
+		_time = 0.
+		show()
+	var u := clampf(t/span,0.,1.)
+	var side := f.runs.surface_side
+	var height := _length*(.96*4.*u*(1.-u)-.17) if leap else -_length*(.21-.265*sin(PI*u))
+	var pitch := side*lerpf(.95,-1.03,u) if leap else .05*sin(TAU*u)
+	var bank := .35*sin(TAU*u) if leap else 1.25*sin(PI*u)
+	var turn := _camera.basis*Basis(Vector3.BACK,pitch)*Basis(Vector3.UP,PI if side>0. else 0.)*Basis(Vector3.RIGHT,bank)
+	_fish.basis = turn.scaled(Vector3.ONE*_length)
+	_fish.position = -_fish.basis.x*.46
+	_surface = point
+	_canvas.position = _entry.lerp(_exit,u) - Vector2(0.,height)
+	_canvas.modulate.a = smoothstep(0.,.10,u)*(1.-smoothstep(.88,1.,u))
+	_lip_pixel = _project(_fish.position+_fish.basis*_lip)
+	_flank.set_shader_parameter("phase",t*21.)
+	_flank.set_shader_parameter("beat",1.24 if leap else .45)
+	_flank.set_shader_parameter("waterline",-height)
+	_flank.set_shader_parameter("resting",0. if leap else .73)
+	_flank.set_shader_parameter("submerged",.03 if leap else .48)
+	if leap and _time < span and t >= span: Soundscape.fish_splash(f.distance)
+	_time = t
+	modulate = Color.WHITE.lerp(Color("8498b7"),Loc.night_factor)
+	queue_redraw()
+
+
+func prepare(f: Fight, water_point: Vector2) -> void:
+	_revealing = false
+	show_behind_parent = false
+	_hook.show()
+	_flank.set_shader_parameter("waterline",-4000.)
+	_water = water_point
+	_big = f.needs_net()
+	_surface = _water
+	duration = NET_DURATION if _big else HOOK_DURATION
+	_view.size = FRAME if _big else Vector2i(456,704)
+	_camera.size = _view.size.y
+	_skin(f)
 	_net.visible = _big
 	if _big:
 		_net.mesh = load("res://assets/landing/%s.res" % f.net_id)
@@ -190,6 +258,16 @@ func _project(p: Vector3) -> Vector2:
 
 
 func _draw() -> void:
+	if _revealing:
+		var after := _time-(Runs.AIR_TIME if _leap else Runs.ROLL_TIME)
+		Marks.ripple(self,_entry,_time/1.1,_length*.83,.69)
+		if _leap:
+			if _lip_pixel.y < _surface.y:
+				draw_line(_surface,_lip_pixel,Color(.93,.94,.81,.65*_canvas.modulate.a),1.6,true)
+			Marks.spray(self,_entry,_time/.44,_length*.61,.78)
+			Marks.spray(self,_exit,after/.49,_length*.85,1.)
+		Marks.ripple(self,_exit,after/.72,_length,.82)
+		return
 	if _big and _time>.55 and _time<1.53:
 		var foam := smoothstep(.55,.82,_time)*(1.-smoothstep(1.02,1.53,_time))
 		draw_set_transform(_wake,0.,Vector2(1.,.32))
