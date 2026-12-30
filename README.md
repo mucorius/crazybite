@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; Google Play closed beta</sub>
+  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; Already in the beta? <a href="https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite">Open in Google Play</a></sub>
 </p>
 
 # Crazy Bite!
@@ -26,21 +26,11 @@ At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourt
 
 Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
-## New in Android 0.58
-
-**Keep a little line in reserve.** A few metres from the bank, a carp’s back can break the surface as it makes one last run. A wels digs in on the bottom between pulls. A tired bream rolls onto its side. When a trout leaps, the float lifts with the line and splashes back down. All 15 catchable species have their own rhythm, and even two fish of the same size can fight differently.
-
-Watch for bubbles over the groundbait, a ring of ripples or a few fry skipping ahead of a predator. Wait for the float to dip or the rod tip to move before you strike.
-
-Already in the beta? [Update through Google Play](https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite).
-
 ## On the water
 
 Tap the trophy on the [map](docs/screenshots/map.png) to see [12 achievements](docs/screenshots/achievements.png) and claim pearls. Try **Trophy hat** by landing three fish within 8 m of the shore at Lake Svitiaz.
 
 The whip bends more as a fish pulls. Your float can land a little to either side of the mark while the chosen distance and depth stay the same. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, bring the empty hook back and cast again.
-
-Map dragging is smoother, and water and rain take less time to render. To check performance on your phone, turn on **Settings → Show FPS**.
 
 ## Three waters, three moods
 
