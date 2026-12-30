@@ -26,7 +26,13 @@ At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourt
 
 Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
-## New in Android 0.55
+## New in Android 0.56
+
+After the fish splashes down, the FireFly Team logo and waves now fade together into the lakeside menu. The white box around the logo is gone, including when visual effects are off.
+
+If you installed Crazy Bite through Google Play, [update it there](https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite) to keep your progress.
+
+## On the water
 
 Tap the trophy on the [map](docs/screenshots/map.png) to see [12 achievements](docs/screenshots/achievements.png) and claim pearls. Try **Trophy hat** by landing three fish within 8 m of the shore at Lake Svitiaz.
 
