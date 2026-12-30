@@ -26,9 +26,9 @@ At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourt
 
 Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
-## New in Android 0.57
+## New in Android 0.58
 
-**Keep a little line in reserve.** A carp can make a second run within a few metres of the bank. Wels pull hard, settle on the bottom and pull again. A tired bream can roll onto its side, while a trout may leap clear of the water. All 15 catchable species have their own rhythm, and even two fish of the same size can fight differently.
+**Keep a little line in reserve.** A few metres from the bank, a carp’s back can break the surface as it makes one last run. A wels digs in on the bottom between pulls. A tired bream rolls onto its side. When a trout leaps, the float lifts with the line and splashes back down. All 15 catchable species have their own rhythm, and even two fish of the same size can fight differently.
 
 Watch for bubbles over the groundbait, a ring of ripples or a few fry skipping ahead of a predator. Wait for the float to dip or the rod tip to move before you strike.
 
@@ -65,7 +65,7 @@ The same applies when you fish a feeder. If a fish weighing at least 1 kg gets a
 A sudden slack line can mean a bream has picked up your bait and turned towards you. **Strike.** Watch the rod tip follow the fish. If the tension climbs into the red, ease off the drag and let the fish run. Reel in as it tires, then slide the net under it.
 
 <p align="center">
-  <a href="docs/screenshots/gameplay-fight.png"><img src="docs/screenshots/gameplay-fight.png" width="42%" alt="A hooked brown trout leaps beside the float during a run on the Tisza"></a>
+  <a href="docs/screenshots/gameplay-fight.png"><img src="docs/screenshots/gameplay-fight.png" width="42%" alt="A brown trout clears the Tisza, pulling the float into the air on a taut line"></a>
   &nbsp;
   <a href="docs/screenshots/gameplay-catch.png"><img src="docs/screenshots/gameplay-catch.png" width="42%" alt="A 13.587 kg Wels catfish enters the journal as a trophy"></a>
 </p>

@@ -62,7 +62,7 @@ func run_fish(id: String, grams: int, state: int, label: String):
 		f.pull=.28
 		rig._process(1./60.)
 	assert(rig._catch.visible and rig._catch._revealing)
-	if g.is_feeder(): assert(not rig.feeder._landing)
+	if g.is_feeder(): assert(not rig.feeder._landing and rig._air_pull==0.)
 	await snap(label)
 	assert(rig._catch._canvas.modulate.a>.85)
 	if state==f.State.SCOOPING:
@@ -83,6 +83,80 @@ func run_fish(id: String, grams: int, state: int, label: String):
 		var alarm = rig.bites.active_spot(8).alarm
 		assert((alarm>0.)==(grams>=1000))
 	print("FIGHT PASS  ",label," state ",state)
+
+
+# Exercise both sides of the blank. Use the actual guide, not the
+# unloaded target, to check collinearity through the projected keel.
+func jump_paths():
+	var checked := 0
+	var max_error := 0.
+	for rod in ["whip","bolo"]:
+		assert(g.equip(rod))
+		if rod=="bolo": assert(g.equip("reel3000"))
+		for shape in ["pear","stick"]:
+			assert(g.equip(shape))
+			rig.configure()
+			for fps in [24,60,120]:
+				for side in [-1.,1.]:
+					var f = rig.Fight.new("trout",710,6.,g,6)
+					f.runs._jump_at = .85
+					f.runs._side = side
+					f.runs._until_turn = 1.
+					rig.fight = f
+					rig._change(rig.Phase.FIGHTING)
+					var high := 0.
+					var before := 0.
+					var aligned := 0
+					for i in 2*fps:
+						rig._process(1./fps)
+						var t: float = f.runs.surface_time
+						if t<0.:
+							before = rig._bob.y
+							continue
+						assert(rig._bob.is_finite())
+						if t>.15 and t<.46:
+							var eye: Vector2 = rig._tip_eye()
+							var lip: Vector2 = rig._catch.jaw()
+							var axis := eye.direction_to(lip)
+							var error := absf(axis.cross(rig._keel-eye))
+							max_error = maxf(max_error,error)
+							assert(error<.05 and absf(axis.cross(rig._bob-eye))<.05)
+							assert((lip-rig._keel).dot(axis)>0. and (rig._keel-rig._bob).dot(axis)>0.)
+							assert(rig._wet==0. and rig._hook_pos==lip)
+							high = maxf(high,before-rig._bob.y)
+							aligned += 1
+						if t>.6 and t<.74:
+							var end: Vector2 = rig._catch.exposed_end(rig._keel)
+							assert(end.y <= maxf(rig._keel.y,rig._catch._exit.y)+.001)
+					assert(aligned > fps*.25 and high>75.)
+					assert(f.runs.surface_side==side and rig._wet==1. and rig._air_pull==0.)
+					rig._catch.hide()
+					rig.fight = null
+					rig._change(rig.Phase.HELD)
+					checked += 1
+	print("LEADER PASS  ",checked," jumps, largest offset from guide to jaw ",max_error," px")
+
+
+func carp_pass():
+	for side in [-1.,1.]:
+		var f = rig.Fight.new("carp",1800,14.,g,1)
+		f.distance = 3.9
+		f.runs._last_run_at = 4.
+		f.runs._side = -side
+		f._strength = .29
+		rig.fight = f
+		rig._change(rig.Phase.FIGHTING)
+		for i in 38: rig._process(1./60.)
+		assert(rig._catch.visible and rig._catch._carp)
+		assert(rig._catch._flank.get_shader_parameter("waterline")>0.)
+		assert(rig._wet==1. and rig._air_pull==0.)
+		assert((rig._catch._exit.x-rig._catch._entry.x)*side > 0.)
+		await snap("carp-"+("left" if side<0. else "right"))
+		for i in 95: rig._process(1./60.)
+		assert(not rig._catch.visible)
+		rig.fight = null
+		rig._change(rig.Phase.HELD)
+	print("CARP PASS  single dorsal pass both directions with float in water")
 
 
 func _run():
@@ -146,10 +220,12 @@ func _run():
 		elif water=="svitiaz":
 			await run_fish("bream",1680,rig.Fight.State.SCOOPING,"roll")
 		elif water=="dnipro":
+			await carp_pass()
 			await run_fish("bream",1180,rig.Fight.State.ESCAPED,"scattered")
 			g.switch_method(true)
 			for id in ["feeder","reel5000","pe12","leader10","cage50"]: assert(g.equip(id))
 		else:
+			jump_paths()
 			await run_fish("trout",940,rig.Fight.State.ESCAPED,"float-leap")
 	await drain_audio()
 	quit()

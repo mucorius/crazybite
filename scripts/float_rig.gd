@@ -278,7 +278,6 @@ func _process(delta: float) -> void:
 			_change(Phase.HELD)
 			if fight: finished.emit()
 	_update_pose(delta)
-	if phase == Phase.FIGHTING: _catch.show_run(fight,_bob,extent.x)
 
 
 var _tip: Vector2
@@ -287,6 +286,7 @@ var _hook_pos: Vector2
 var _swing: float
 var _bend: float
 var _wet: float
+var _air_pull := 0.
 var _slack: float
 var _resting := 0.
 
@@ -303,8 +303,10 @@ func _flex_tip(force: float, delta: float) -> void:
 
 
 func _update_pose(delta := 0.) -> void:
+	_air_pull = 0.
 	if Loc.tackle.is_feeder():
 		feeder.pose(self,delta)
+		if phase == Phase.FIGHTING: _catch.show_run(fight,_bob,extent.x)
 		return
 	var h := extent.y
 	var w := extent.x
@@ -450,19 +452,42 @@ func _update_pose(delta := 0.) -> void:
 			_keel = _bob + Art.KEEL.rotated(angle)*_shown_scale
 			_wet = 1.-smoothstep(.1,.55,_age)
 	_slack = 1.5+fight.slack*64. if phase == Phase.FIGHTING else 8. + arc*60. + reach*6.
-	var bend_entry := _bob
+	# Resolve the fish first. When a trout clears the surface, the force
+	# on the blank now comes from its mouth, not the old water contact.
+	var anchor := _bob
+	if phase == Phase.FIGHTING:
+		_catch.show_run(fight,_bob,w)
+		_air_pull = _catch.line_lift()*(1.-smoothstep(.10,.82,fight.slack))
+		if _air_pull > 0.:
+			_hook_pos = _catch.jaw()
+			anchor = _bob.lerp(_hook_pos,_air_pull)
+	var bend_entry := anchor
 	if fight and phase in [Phase.FIGHTING,Phase.RETRIEVING]:
-		var side := fight.follow_line((_bob.x-_tip.x)/w,delta)*w*flight
+		var side := fight.follow_line((anchor.x-_tip.x)/w,delta)*w*flight
 		bend_entry.x -= fight.line_lag*w*engage
 		var grip_offset := .052 if _bolo else .115
 		_base = _base.lerp(Vector2(w*(bearing+grip_offset)+.14*side,h*(.874+.018*strain)),engage)
-		var clearance := maxf(0.,_bob.y-_tip.y)
+		var clearance := maxf(0.,anchor.y-_tip.y)
 		# With a flexible whip the upper blank follows more of the pull.
 		var follow := .74 - (.48 if _bolo else .65)*strain
 		_tip += Vector2(follow*side,minf(.12*h,.28*clearance)*strain)*engage
 	_bow = (_tip-_base).normalized().rotated(-PI*.5)*_bend*2.35
 	_model.pose(_base,_tip,_bow,_t,strain,extent,bend_entry,range_m,engage)
 	_tip = _model._center(1.)
+	if _air_pull > 0.:
+		# Project the fixed distance from hook to keel along the taut line.
+		# Use the actual guide after flex, so both strands and the float
+		# share one axis even on the more flexible whip.
+		var to_rod := _tip_eye()-_hook_pos
+		var axis := to_rod.normalized()
+		var leader := minf(drop*perspective,to_rod.length()*.54)
+		var suspended := _hook_pos + axis*(leader+Art.KEEL.y*_shown_scale)
+		_bob = _bob.lerp(suspended,_air_pull)
+		angle = lerp_angle(angle,Vector2.UP.angle_to(axis),_air_pull)
+		_keel = _bob + Art.KEEL.rotated(angle)*_shown_scale
+		_wet = 1.-_air_pull
+		dip *= _wet
+		_slack *= _wet
 	_view.position = _bob - _view.size*.5
 	_lens.visible = Loc.float_lens_enabled and zoom > 0.
 	_copy.visible = _lens.visible and not scenery
@@ -527,6 +552,9 @@ func _draw() -> void:
 		var loose := sin(31.*age)*exp(-age*4.)
 		var tail := Vector2.DOWN.rotated(_hook_angle+loose*1.6)*54.*_hook_zoom
 		_thread(_keel,_keel+tail,5.+loose*13.,1.-_wet)
+	elif _air_pull > 0.:
+		var end := _catch.exposed_end(entry)
+		if entry.distance_squared_to(end)>1.: _thread(entry,end,_slack*.14,_air_pull)
 	elif _wet < 1.:
 		_thread(_keel,_hook_pos,4.,1.-_wet)
 		if not _catch.visible:

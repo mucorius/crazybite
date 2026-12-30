@@ -22,6 +22,7 @@ const RHYTHM := {
 
 const AIR_TIME := .57
 const ROLL_TIME := 1.24
+const CARP_TIME := 1.32
 var run := 0.
 var sway := 0.
 var fatigue: float
@@ -98,7 +99,11 @@ func advance(dt: float, metres: float, stamina: float) -> void:
 		_running = true
 		_target = 1.
 		_heading = -_side
-		_until_turn = 1.32*_pace
+		_until_turn = CARP_TIME*_pace
+		# During the reserve run the dorsal fin cuts the surface once.
+		if metres > 2.:
+			surface_side = _heading
+			surface_time = 0.
 	# Start the turn below the surface so the fish clears the reel and
 	# the line already points along the leap at take-off.
 	if _jump_at > 0. and surface_side == 0. and _time >= _jump_at-.42:
@@ -125,7 +130,7 @@ func advance(dt: float, metres: float, stamina: float) -> void:
 	match _id:
 		"carp":
 			if _last_run:
-				var surge := smoothstep(.0,.32,1.32*_pace-_until_turn)*smoothstep(0.,.42,_until_turn)
+				var surge := smoothstep(.0,.32,CARP_TIME*_pace-_until_turn)*smoothstep(0.,.42,_until_turn)
 				power += maxf(0.,.66-power)*surge
 			pressure += .09*run
 		"catfish":

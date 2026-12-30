@@ -56,11 +56,12 @@ func _run() -> void:
 			bream.advance(1./60.,4.,.37)
 			if i==36:
 				assert(sprint.pressure>.68 and sprint._last_run)
+				assert(sprint.surface_time>0. and sprint.surface_side==sprint._heading)
 				assert(bream.pressure<.34 and bream.surface_time>0.)
 		assert(not sprint._last_run)
 		sprint.advance(.015,9.,.22)
 		sprint.advance(.015,3.,.22)
-		assert(not sprint._last_run)
+		assert(not sprint._last_run and sprint.surface_time>Runs.CARP_TIME)
 		var hold := Fight.new("carp",2500,15.,g,fish)
 		var hard := Fight.new("carp",2500,15.,g,fish)
 		hard.pull = 1.

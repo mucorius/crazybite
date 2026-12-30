@@ -39,6 +39,8 @@ var duration: float
 var _wake: Vector2
 var _revealing := false
 var _leap := false
+var _carp := false
+var _run_span := 0.
 var _lip_pixel: Vector2
 var _entry: Vector2
 var _exit: Vector2
@@ -88,13 +90,33 @@ func _skin(f: Fight) -> void:
 	_flank.set_shader_parameter("skin",load("res://assets/journal/%s.png" % item.get("atlas","dnipro")))
 
 
-# Reuse the catch mesh in a small viewport behind the rod. The leader
-# starts at the float/cage and ends at the jaw as the fish turns in the air.
+# The weight of the shot carries the float through the splash for a
+# fraction of a second. Only the light float rig comes out of the water.
+func line_lift() -> float:
+	if not visible or not _revealing or not _leap: return 0.
+	return smoothstep(0.,.135,_time)*(1.-smoothstep(Runs.AIR_TIME-.09,Runs.AIR_TIME+.23,_time))
+
+
+func jaw() -> Vector2:
+	return _lip_pixel
+
+
+# Clip the leader at the same moving waterline that hides the trout's
+# head. The shot and float may still be in the air as the fish dives.
+func exposed_end(from: Vector2) -> Vector2:
+	var plane := lerpf(_entry.y,_exit.y,minf(_time/_run_span,1.))
+	if _lip_pixel.y <= plane: return _lip_pixel
+	if from.y >= plane: return from
+	return from.lerp(_lip_pixel,(plane-from.y)/(_lip_pixel.y-from.y))
+
+
+# Reuse the catch mesh in a small viewport behind the rod.
 func show_run(f: Fight, point: Vector2, width: float) -> void:
 	var t := f.runs.surface_time
 	if t < 0.: return
 	var leap := f.species == "trout"
-	var span := Runs.AIR_TIME if leap else Runs.ROLL_TIME
+	var carp := f.species == "carp"
+	var span := Runs.AIR_TIME if leap else (Runs.CARP_TIME if carp else Runs.ROLL_TIME)
 	if not Loc.visual_effects_enabled or t > span+.72:
 		if visible: hide()
 		return
@@ -102,6 +124,8 @@ func show_run(f: Fight, point: Vector2, width: float) -> void:
 		_skin(f)
 		_revealing = true
 		_leap = leap
+		_carp = carp
+		_run_span = span
 		show_behind_parent = true
 		_net.hide()
 		_hook.hide()
@@ -111,9 +135,13 @@ func show_run(f: Fight, point: Vector2, width: float) -> void:
 		# The leader reaches out past the float. Keep the two splash points
 		# fixed in the water while the angler takes up line.
 		var dir := f.runs.surface_side
-		var travel := _length*(.92 if leap else .39)
+		var travel := _length*(.92 if leap else (.65 if carp else .39))
 		var center := width*(.65 if dir > 0. else .328)
-		var start := move_toward(point.x,center-dir*travel*.5,1.30*_length)
+		var start := center-dir*travel*.5
+		if carp:
+			# Cut across open water clear of the centre of the blank.
+			start += dir*width*.016
+		else: start = move_toward(point.x,start,1.30*_length)
 		_entry = Vector2(start,point.y-.32*_length)
 		_exit = _entry+Vector2(dir*travel,.11*_length)
 		_time = 0.
@@ -123,6 +151,12 @@ func show_run(f: Fight, point: Vector2, width: float) -> void:
 	var height := _length*(.96*4.*u*(1.-u)-.17) if leap else -_length*(.21-.265*sin(PI*u))
 	var pitch := side*lerpf(.95,-1.03,u) if leap else .05*sin(TAU*u)
 	var bank := .35*sin(TAU*u) if leap else 1.25*sin(PI*u)
+	if carp:
+		# The body stays upright. Only the arch of the back and the dorsal
+		# fin cross the water plane as the head dips and the tail follows.
+		height = -_length*(.285-.207*sin(PI*u))
+		pitch = side*lerpf(.22,-.27,u)
+		bank = .36+.11*sin(TAU*u)
 	var turn := _camera.basis*Basis(Vector3.BACK,pitch)*Basis(Vector3.UP,PI if side>0. else 0.)*Basis(Vector3.RIGHT,bank)
 	_fish.basis = turn.scaled(Vector3.ONE*_length)
 	_fish.position = -_fish.basis.x*.46
@@ -131,10 +165,10 @@ func show_run(f: Fight, point: Vector2, width: float) -> void:
 	_canvas.modulate.a = smoothstep(0.,.10,u)*(1.-smoothstep(.88,1.,u))
 	_lip_pixel = _project(_fish.position+_fish.basis*_lip)
 	_flank.set_shader_parameter("phase",t*21.)
-	_flank.set_shader_parameter("beat",1.24 if leap else .45)
+	_flank.set_shader_parameter("beat",1.24 if leap else (.92 if carp else .45))
 	_flank.set_shader_parameter("waterline",-height)
 	_flank.set_shader_parameter("resting",0. if leap else .73)
-	_flank.set_shader_parameter("submerged",.03 if leap else .48)
+	_flank.set_shader_parameter("submerged",.03 if leap else (.18 if carp else .48))
 	if leap and _time < span and t >= span: Soundscape.fish_splash(f.distance)
 	_time = t
 	modulate = Color.WHITE.lerp(Color("8498b7"),Loc.night_factor)
@@ -259,13 +293,32 @@ func _project(p: Vector3) -> Vector2:
 
 func _draw() -> void:
 	if _revealing:
-		var after := _time-(Runs.AIR_TIME if _leap else Runs.ROLL_TIME)
+		var after := _time-_run_span
 		Marks.ripple(self,_entry,_time/1.1,_length*.83,.69)
 		if _leap:
-			if _lip_pixel.y < _surface.y:
+			if Loc.tackle.is_feeder() and _lip_pixel.y < _surface.y:
 				draw_line(_surface,_lip_pixel,Color(.93,.94,.81,.65*_canvas.modulate.a),1.6,true)
 			Marks.spray(self,_entry,_time/.44,_length*.61,.78)
 			Marks.spray(self,_exit,after/.49,_length*.85,1.)
+		elif _carp:
+			var u := clampf(_time/_run_span,0.,1.)
+			var ahead := _entry.lerp(_exit,u)
+			var direction := signf(_exit.x-_entry.x)
+			var crest := smoothstep(.08,.38,u)*(1.-smoothstep(.59,.89,u))
+			# Curl the bow wave out from the shoulders and let two short
+			# creases trail the back. A little dark water breaks the glare.
+			for side in [-1.,1.]:
+				var wake := PackedVector2Array()
+				for i in 12:
+					var v := i/11.
+					var x := direction*(.28-.78*v)
+					var y: float = side*(.12*sqrt(v)+.012*v*sin(8.*v+13.*_time))
+					wake.append(ahead+Vector2(x,y)*_length)
+				draw_polyline(wake,Color(.055,.105,.127,.37*crest),4.,true)
+				for i in 3:
+					var offset := Vector2(0.,-1.-i*.5)
+					draw_line(wake[i*4]+offset,wake[i*4+3]+offset,Color(.92,.96,.93,(.67-.18*i)*crest),2.,true)
+			Marks.ripple(self,_entry,(_time-.29)/1.19,_length*.74,.78)
 		Marks.ripple(self,_exit,after/.72,_length,.82)
 		return
 	if _big and _time>.55 and _time<1.53:
