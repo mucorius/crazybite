@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases/latest/download/Crazy-Bite.apk">Download the public APK</a> &nbsp; · &nbsp; <a href="https://github.com/mucorius/crazybite/releases">All releases</a></sub>
+  <sub>Android 10+ (ARM64) &nbsp; · &nbsp; Google Play closed beta</sub>
 </p>
 
 # Crazy Bite!
@@ -30,7 +30,7 @@ Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float,
 
 After the fish splashes down, the FireFly Team logo and waves now fade together into the lakeside menu. The white box around the logo is gone, including when visual effects are off.
 
-If you installed Crazy Bite through Google Play, [update it there](https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite) to keep your progress.
+Already in the beta? [Update through Google Play](https://play.google.com/store/apps/details?id=org.fireflyteam.crazybite).
 
 ## On the water
 
@@ -77,7 +77,7 @@ git clone https://github.com/mucorius/crazybite.git
 godot --editor --path crazybite
 ```
 
-Once the assets finish importing, press **F5**. On desktop, click and drag to play with the mouse. Ready-to-install builds are currently available for Android only.
+Once the assets finish importing, press **F5**. On desktop, click and drag to play with the mouse. Ready-to-install Android builds are available through the [Google Play closed beta](https://docs.google.com/forms/d/e/1FAIpQLSdITccxfLG71fAkkfXonlB09ydoZGm-xTe9U0ecgZO_WetdPw/viewform).
 
 <details>
 <summary><strong>Inside the simulation</strong></summary>
