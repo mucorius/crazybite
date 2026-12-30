@@ -40,13 +40,13 @@ The whip now bends more as a fish pulls. Your float can land a little to either 
 
 Map dragging is smoother, and water and rain take less time to render. To check performance on your phone, turn on **Settings → Show FPS**.
 
-## Where would you cast?
+## Three waters, three moods
 
-| Water | A tip from the field journal |
+| Water | Character & inhabitants |
 | :--- | :--- |
-| **Lake Svitiaz** | Try sweetcorn on the bottom 12 m out for tench. After dark, fish a worm past the first drop for eel. |
-| **Tisza River** | For brown trout, drift a worm at mid-depth where fast water meets slow. Try a maggot below the riffle for grayling. |
-| **Dnipro River** | Cast a feeder with Carp mix to the shelf at 26 m. At night, rig the Wels 300 with live bait for catfish in the deep pool at 54 m. |
+| **Lake Svitiaz** | Still, clear lake stepping down from calm nearshore shallows into deep drop-offs. Bleak, roach, crucian carp and tench keep to quiet water, perch patrol the ledges by day, bream graze the deeper slopes, and brown bullhead and secretive eel come alive along the bottom after dark. |
+| **Tisza River** | Fast mountain river of stony riffles, gravel bars and a swift main current. Built for current-loving fish: brown trout ambush along the seam between fast and slow water, grayling take drifting food below the riffles, chub lurk on the edge of the flow, nase hug stony shallows, and powerful barbel feed tight to the bed in the deepest runs. |
+| **Dnipro River** | Broad lowland river with steep drops, wide feeding shelves and deep channel pools. Surface and nearshore waters hold bleak, roach, crucian carp and perch; heavy common carp and bream roam the deeper shelves and slopes; and after nightfall, massive Wels catfish prowl the deep holes. |
 
 <p align="center">
   <a href="docs/screenshots/shop-accessories.png"><img src="docs/screenshots/shop-accessories.png" width="42%" alt="The mixing bucket in the Accessories section of the tackle shop"></a>
