@@ -479,7 +479,7 @@ func _result() -> void:
 			return
 		f.State.BROKEN:
 			title = _t("Волосінь обірвалася", "Line snapped")
-			message = _t("Гачок втрачено. Оберіть запасний або безкоштовний стартовий комплект у «Моїх снастях».", "Hook lost. Choose a spare or the free starter kit in My tackle.")
+			message = _t("Гачок втрачено. Оберіть запасний або візьміть гачки №16 за 0 монет у магазині в розділі «Спорядження → Гачки».", "Hook lost. Choose a spare or get size 16 hooks for 0 gold in the shop under Gear → Hooks.")
 			if Loc.tackle.is_feeder():
 				var n := Loc.tackle.quantity(Loc.tackle.equipped.get("leader",""))
 				message = _t("Повідець із гачком втрачено. Оберіть інший у «Моїх снастях».","Hooklength lost. Select another one in My tackle.")

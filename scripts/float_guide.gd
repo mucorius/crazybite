@@ -22,8 +22,8 @@ func _drag_lesson(scene: String) -> Dictionary:
 func _lessons() -> Array:
 	return [
 		_lesson(_t("Перша риболовля", "Your first trip"),
-			_t("Почніть на Дніпрі. У «Моїх снастях» є безкоштовний комплект із маховою вудкою та гачком №16. Його можна зібрати знову. На рівні %d відкриється Світязь, а на рівні %d — Тиса.",
-			"Start on the Dnipro. In My tackle you can equip the free starter kit with a whip pole and a size 16 hook as often as you need. Lake Svitiaz opens at level %d and the Tisza at level %d.") % [Loc.Economy.WATER_LEVELS.svitiaz, Loc.Economy.WATER_LEVELS.tisza], "shore",0,[[248,232,146,127]]),
+			_t("Почніть на Дніпрі. Махова вудка й білий поплавець уже у вас. Гачки №16 та хліб у магазині коштують 0 монет. На рівні %d відкриється Світязь, а на рівні %d — Тиса.",
+			"Start on the Dnipro. You already own a whip pole and a white float. Size 16 hooks and bread cost 0 gold in the shop. Lake Svitiaz opens at level %d and the Tisza at level %d.") % [Loc.Economy.WATER_LEVELS.svitiaz, Loc.Economy.WATER_LEVELS.tisza], "shore",0,[[248,232,146,127]]),
 		_lesson(_t("Наживка на гачку", "Bait the hook"),
 			_t("Почніть із хліба. Він уже на гачку й ніколи не закінчується. Натисніть кнопку наживки, щоб вибрати іншу. Для кукурудзи візьміть гачок №12, 10, 8 або 6.",
 			"Bread is already selected and never runs out. Tap the bait button to switch to another bait. For sweetcorn use a size 12, 10, 8 or 6 hook."), "shore",630,[[263,717,120,853]]),

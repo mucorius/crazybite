@@ -30,7 +30,7 @@ Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float,
 
 ## On the water
 
-Start on the **Dnipro** with a [free starter kit](docs/screenshots/starter-kit.png). Cast 7 m and set the drop to 0.4 m to try for bleak. Bread lasts forever and only attracts small roach and bleak. If you run out of hooks or gold, open **My tackle** and equip the kit again.
+Start on the **Dnipro** with your [whip pole](docs/screenshots/shop-rods.png) and [white stick float](docs/screenshots/shop-floats.png) already [rigged](docs/screenshots/tackle.png). Cast 7 m and set the drop to 0.4 m to try for bleak. [Bread](docs/screenshots/shop-bait.png) costs 0 gold, lasts forever and only attracts small roach and bleak. Under **Shop → Gear → Hooks**, you can [refill your size 16 hooks](docs/screenshots/shop-hooks.png) to 14 for 0 gold.
 
 Watch the [whip pole bend](docs/screenshots/whip.png) as a crucian carp pulls. A 350 g fish will flex the tip, while a kilo fish brings much more of the rod into play. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, retrieve and cast again.
 

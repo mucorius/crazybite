@@ -783,28 +783,8 @@ msgid "Build rig"
 msgstr "Montieren"
 
 #: scripts/tackle_menu.gd
-msgid "Starter kit"
-msgstr "Startset"
-
-#: scripts/tackle_menu.gd
-msgid "Whip pole, line, float, #16 hooks and unlimited bread"
-msgstr "Stipprute, Schnur, Pose, Haken Gr. 16 und unbegrenzt Brot"
-
-#: scripts/tackle_menu.gd
-msgid "Equipped"
-msgstr "Angelegt"
-
-#: scripts/tackle_menu.gd
-msgid "Free"
-msgstr "Gratis"
-
-#: scripts/tackle_menu.gd
-msgid "A 5 m whip pole, 0.14 mm line, a stick float and #16 hooks. You can equip this kit again for free."
-msgstr "5 m Stipprute, 0,14 mm Schnur, Stabpose und Haken der Größe 16. Du kannst dieses Set jederzeit kostenlos neu anlegen."
-
-#: scripts/tackle_menu.gd
-msgid "Bread never runs out. Use it for small roach and bleak on the Dnipro and Lake Svitiaz."
-msgstr "Brot geht nie aus. Am Dnipro und am Switjas-See fängst du damit kleine Rotaugen und Ukeleien."
+msgid "Purchased"
+msgstr "Gekauft"
 
 #: scripts/tackle_menu.gd scripts/float_fishing.gd scripts/float_guide.gd
 msgid "Done"
@@ -813,10 +793,6 @@ msgstr "Fertig"
 #: scripts/tackle_menu.gd scripts/market_menu.gd
 msgid "Cancel"
 msgstr "Abbrechen"
-
-#: scripts/tackle_menu.gd
-msgid "Equip kit"
-msgstr "Set anlegen"
 
 #: scripts/tackle_menu.gd
 msgid "Fish of 1 kg or more need a landing net. Tap the glowing net when the fish is near shore."
@@ -937,10 +913,6 @@ msgstr "Max. Last"
 #: scripts/tackle_menu.gd
 msgid "Mono"
 msgstr "Mono"
-
-#: scripts/tackle_menu.gd
-msgid "Free  ∞"
-msgstr "Gratis  ∞"
 
 #: scripts/tackle_menu.gd
 msgid "Choose"
@@ -1311,8 +1283,8 @@ msgid "Line snapped"
 msgstr "Schnur gerissen"
 
 #: scripts/float_fishing.gd
-msgid "Hook lost. Choose a spare or the free starter kit in My tackle."
-msgstr "Haken verloren. Wähle unter „Mein Gerät“ einen Ersatzhaken oder das kostenlose Startset."
+msgid "Hook lost. Choose a spare or get size 16 hooks for 0 gold in the shop under Gear → Hooks."
+msgstr "Haken verloren. Wähle einen Ersatzhaken oder hol dir im Laden unter Ausrüstung → Haken neue Haken der Größe 16 für 0 Gold."
 
 #: scripts/float_fishing.gd
 msgid "Hooklength lost. Select another one in My tackle."
@@ -2063,8 +2035,8 @@ msgid "Your first trip"
 msgstr "Dein erster Angelausflug"
 
 #: scripts/float_guide.gd
-msgid "Start on the Dnipro. In My tackle you can equip the free starter kit with a whip pole and a size 16 hook as often as you need. Lake Svitiaz opens at level %d and the Tisza at level %d."
-msgstr "Beginne am Dnipro. Unter „Mein Gerät“ kannst du das kostenlose Startset mit Stipprute und Haken der Größe 16 beliebig oft anlegen. Der Switjas-See öffnet ab Stufe %d, die Theiß ab Stufe %d."
+msgid "Start on the Dnipro. You already own a whip pole and a white float. Size 16 hooks and bread cost 0 gold in the shop. Lake Svitiaz opens at level %d and the Tisza at level %d."
+msgstr "Beginne am Dnipro. Du hast bereits eine Stipprute und eine weiße Pose. Haken der Größe 16 und Brot kosten im Laden 0 Gold. Ab Stufe %d kannst du am Switjas-See angeln, ab Stufe %d an der Theiß."
 
 #: scripts/float_guide.gd
 msgid "Bait the hook"
