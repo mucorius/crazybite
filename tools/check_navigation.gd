@@ -96,7 +96,9 @@ func _run():
 	await back()
 	assert(not current_scene._map_menu)
 	print("TACKLE PASS  four map buttons, hooks and tied leaders in Gear, assemble and restore float rig")
-	current_scene._enter_fishing_scene("res://scenes/fishing_dnipro.tscn")
+	current_scene._on_spot_tapped("dnipro")
+	await frames(18)
+	await press(current_scene._sheet_body, "fish_here")
 	await scene_changed
 	await frames(20)
 	ui = current_scene._fishing

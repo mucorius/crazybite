@@ -102,8 +102,9 @@ func pose(base: Vector2, tip: Vector2, bow: Vector2, time: float, strain: float,
 	if engage>0.:
 		var angle := .085+.89*strain
 		if texture==WHIP:
-			# The long, soft whip loads earlier. Keep the unloaded angle unchanged.
-			angle = .10+1.16*strain+.48*strain*smoothstep(.18,.69,strain)
+			# The tip yields readily, then the stiffer lower sections take
+			# more of the load. Leave some travel for a trophy's last run.
+			angle = .10 + strain*(1.75-.55*strain)
 		_curve.solve(extent,base,tip,entry,distance_m,angle,0.,1.)
 	_roll = 1.39+.015*sin(time*1.52)
 	for i in _fractions.size():

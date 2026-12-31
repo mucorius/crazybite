@@ -86,12 +86,12 @@ func bite(lose: bool):
 
 func miss(id: String, last := false):
 	if last: g.stock[id] = 1
-	var before = g.quantity(id)
+	var expected = g.quantity(id) - (0 if id == g.BREAD else 1)
 	cast(id)
 	bite(true)
 	rig._process(.04)
 	assert(rig.bites.bait_taken and not rig.bites.hooked())
-	assert(not g.bait_mounted and g.quantity(id)==before-1)
+	assert(not g.bait_mounted and g.quantity(id)==expected)
 	assert(ui._hint.visible and ui._hint.text in ["Наживку з’їдено!", "Bait eaten!"])
 	assert(ui._bait.icon==null)
 	assert((rig.feeder._bait if g.is_feeder() else rig._shown_bait)=="")
@@ -99,11 +99,11 @@ func miss(id: String, last := false):
 		rig._process(1.)
 		ui._process(1.)
 		assert(rig.bites.species.is_empty() and not rig.bites.hooked())
-		assert(g.quantity(id)==before-1 and ui._hint.visible)
+		assert(g.quantity(id)==expected and ui._hint.visible)
 	await snapshot("miss-"+g.equipped.rod+"-"+id)
 	retrieve()
 	loc.load_settings()
-	assert(g.quantity(id)==before-1 and not g.bait_mounted)
+	assert(g.quantity(id)==expected and not g.bait_mounted)
 	if last:
 		assert(g.bait_id=="")
 		ui._act()

@@ -17,6 +17,7 @@ const GOALS := {
 	"hundred": [100, 8, "Сотий улов", "One hundred", "Спіймайте 100 риб.", "Land 100 fish."],
 	"secrets": [3, 12, "Таємниці глибин", "Secrets of the deep", "Знайдіть секретну рибу на кожній водоймі.", "Discover the secret fish in each water."],
 }
+# Only these species have a dedicated reward. The journal tracks every species.
 const TROPHY_SPECIES := ["carp","trout","catfish"]
 var claimed: Array[String] = []
 var species: Array[String] = []
@@ -60,7 +61,7 @@ func ready(player) -> Array[String]:
 
 
 func add_trophy(id: String, grams: int) -> void:
-	if id in TROPHY_SPECIES and id not in species and Economy.trophy(id,grams):
+	if id in Economy.FISH and id not in species and Economy.trophy(id,grams):
 		species.append(id)
 
 
@@ -86,9 +87,9 @@ func restore(cfg: ConfigFile, keepnet: Array) -> void:
 	if rewards is Array:
 		for key in GOALS:
 			if key in rewards: claimed.append(key)
-	if records is Array:
-		for key in TROPHY_SPECIES:
-			if key in records: species.append(key)
+	for key in Economy.FISH:
+		if (records is Array and key in records) or (key in TROPHY_SPECIES and key in claimed):
+			species.append(key)
 	# Old saves already track totals, discoveries and secret fish. A kept
 	# trophy is also evidence of the species, even before this update.
 	for entry in keepnet: add_trophy(entry.species,entry.grams)

@@ -107,7 +107,7 @@ const STRINGS := {
 		"country_britain": "Велика Британія",
 		"map_europe_title": "Карта Європи",
 		"map_back_europe": "← Європа",
-		"map_spots_3": "3 водойми",
+		"map_spots_open": "Відкрито %d з %d",
 		"map_locked_badge": "Закрито",
 		"map_locked_hint": "Локація поки закрита — скоро відкриється!",
 		"map_tap_to_explore": "Натисніть, щоб відкрити водойми",
@@ -121,6 +121,8 @@ const STRINGS := {
 		"spot_dnipro_region": "Центральна Україна • Головне русло",
 		"spot_dnipro_desc": "Широке русло, затоки й глибокі бровки.",
 		"btn_fish_here": "ЛОВИТИ ТУТ",
+		"water_level": "Рівень %d",
+		"water_unlock": "Відкриється на %d-му рівні",
 		"species": "Види риб",
 		"my_tackle": "Мої снасті",
 		"spot_coming_soon": "Геймплей риболовлі на цій водоймі додамо наступним кроком!",
@@ -174,7 +176,7 @@ const STRINGS := {
 		"country_britain": "Great Britain",
 		"map_europe_title": "Europe Map",
 		"map_back_europe": "← Europe",
-		"map_spots_3": "3 spots",
+		"map_spots_open": "%d of %d open",
 		"map_locked_badge": "Locked",
 		"map_locked_hint": "Region is locked — coming soon!",
 		"map_tap_to_explore": "Tap to explore fishing spots",
@@ -188,6 +190,8 @@ const STRINGS := {
 		"spot_dnipro_region": "Central Ukraine • Main channel",
 		"spot_dnipro_desc": "Wide channels, bays, and deep ledges.",
 		"btn_fish_here": "FISH HERE",
+		"water_level": "Level %d",
+		"water_unlock": "Unlocks at level %d",
 		"species": "Fish species",
 		"my_tackle": "My tackle",
 		"spot_coming_soon": "Fishing gameplay for this spot is coming next!",
@@ -206,13 +210,7 @@ func _ready() -> void:
 	get_window().close_requested.connect(request_exit)
 	language = _detect_default_language()
 	if not FileAccess.file_exists(SETTINGS_PATH):
-		# A complete rig for every location even if all the initial gold is spent.
-		for id in ["whip","mono14","stick","hook16","maggot"]:
-			tackle.add_item(id)
-			if id != "maggot": tackle.equip(id)
-		tackle.select_bait("maggot")
-		tackle.depth_dm = 4
-		tackle.distance_m = 7
+		tackle.equip_starter()
 	load_settings()
 	_last_tick_ms = Time.get_ticks_msec()
 	_refresh_clock()
@@ -401,23 +399,34 @@ func claim_achievement(key: String) -> bool:
 	return true
 
 
+func can_fish_at(water: String) -> bool:
+	return water in Economy.WATER_LEVELS and level >= Economy.WATER_LEVELS[water]
+
+
+func _grant_xp(gained: int) -> int:
+	var previous := level
+	xp += gained
+	var bonus := 0
+	for n in range(previous + 1, level + 1): bonus += Economy.level_bonus(n)
+	bonus = mini(bonus, MAX_BALANCE - gold)
+	gold += bonus
+	return bonus
+
+
 func record_catch(water: String, id: String, grams: int, secret: bool, distance_m := 0) -> Dictionary:
 	if grams <= 0 or id not in journal.WATERS.get(water,[]): return {}
 	secret = secret and Economy.SECRETS[water].id == id
 	var pending := achievements.ready(self)
 	achievements.landed(water,id,grams,distance_m)
 	var first := journal.record(water,id)
+	journal.update_best(id, grams)
 	var gained := Economy.catch_xp(id,grams,secret,first)
 	var previous := level
-	xp += gained
+	var bonus := _grant_xp(gained)
 	catches += 1
 	if is_night(): night_catches += 1
 	if Economy.trophy(id,grams): trophies += 1
 	if secret and water not in secrets: secrets.append(water)
-	var bonus := 0
-	for n in range(previous+1,level+1): bonus += Economy.level_bonus(n)
-	bonus = mini(bonus,MAX_BALANCE-gold)
-	gold += bonus
 	save_settings()
 	var unlocked := achievements.ready(self)
 	for key in pending: unlocked.erase(key)
@@ -443,26 +452,6 @@ func sell(index: int, quoted: int) -> bool:
 	return true
 
 
-func can_claim_hook() -> bool:
-	return gold < Tackle.ITEMS.hook16.price and not tackle.has_item("hook16") and keepnet.is_empty()
-
-
-func claim_hook() -> void:
-	if not can_claim_hook(): return
-	tackle.stock["hook16"] = 1
-	save_settings()
-
-
-func can_claim_bread() -> bool:
-	return gold < Tackle.ITEMS.bread.price and tackle.out_of_bait() and keepnet.is_empty()
-
-
-func claim_bread() -> void:
-	if not can_claim_bread(): return
-	tackle.stock["bread"] = 1
-	save_settings()
-
-
 func kept_grams() -> int:
 	var grams := 0
 	for fish in keepnet: grams += fish.grams
@@ -477,10 +466,18 @@ func keep_fish(id: String, grams: int, secret := false) -> bool:
 	return true
 
 
-func release_fish(index: int) -> void:
-	if index >= 0 and index < keepnet.size():
-		keepnet.remove_at(index)
-		save_settings()
+func release_catch(id: String, grams: int, secret: bool) -> int:
+	if id not in Economy.FISH or grams <= 0: return 0
+	var bonus := _grant_xp(Economy.release_xp(id, grams, secret))
+	save_settings()
+	return bonus
+
+
+func release_fish(index: int) -> int:
+	if index < 0 or index >= keepnet.size(): return 0
+	var fish := keepnet[index]
+	keepnet.remove_at(index)
+	return release_catch(fish.species, fish.grams, fish.secret)
 
 
 func keep_as_bait(index: int) -> bool:
@@ -519,7 +516,9 @@ func choose_keepnet(id: String) -> bool:
 
 
 func buy_tackle(id: String) -> bool:
-	if not Tackle.ITEMS.has(id) or id in tackle.owned:
+	if not Tackle.ITEMS.has(id) or id in tackle.owned or id == Tackle.BREAD:
+		return false
+	if id == "hook16" and tackle.quantity(id) >= Tackle.pack_size(id):
 		return false
 	var price: int = Tackle.ITEMS[id].price
 	if price > gold:
@@ -554,6 +553,7 @@ func _write_settings() -> Error:
 	cfg.set_value("player", "trophies", trophies)
 	cfg.set_value("journal", "secrets", secrets)
 	cfg.set_value("journal", "discoveries", journal.discoveries)
+	cfg.set_value("journal", "best_grams", journal.best_grams)
 	cfg.set_value("tackle", "rigs", tackle.rigs)
 	cfg.set_value("tackle", "rig_names", tackle.rig_names)
 	cfg.set_value("tackle", "active_net", tackle.active_net)
@@ -642,3 +642,9 @@ func load_settings() -> void:
 			if water in known: secrets.append(water)
 	pearls = clampi(int(cfg.get_value("player", "pearls", 0)),0,MAX_BALANCE)
 	achievements.restore(cfg,keepnet)
+	# Pre-record profiles still contain exact weights for kept fish and
+	# caught (not purchased) live bait. Never guess a weight from a trophy.
+	for fish in keepnet: journal.update_best(fish.species, fish.grams)
+	for grams in tackle.bleak_weights:
+		journal.update_best("bleak", grams)
+		achievements.add_trophy("bleak", grams)

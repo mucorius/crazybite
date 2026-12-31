@@ -74,6 +74,30 @@ func check_side(side: float):
 	assert(side*(rig._bob.x-eye().x)>0., "eye passed the water entry")
 
 
+# Check the angle the player actually sees. A large turn in depth alone
+# used to leave the whip almost straight when the fish was directly ahead.
+func check_whip():
+	rig.extent = Vector2(1080,2340)
+	rig.water = "svitiaz"
+	rig.distance_m = 7
+	rig.phase = rig.Phase.FIGHTING
+	rig._age = 2.
+	rig._t = 1.
+	var turns := []
+	for sample in [[50,.20],[350,.38],[1000,.64]]:
+		rig.fight = rig.Fight.new("crucian",sample[0],7.,g,4)
+		rig.fight.tension = sample[1]
+		settle(0.,60)
+		turns.append(rad_to_deg(absf(arc_turn())))
+		check_sections()
+	assert(turns[0] < 12. and turns[1] > 20. and turns[2] > 44.)
+	assert(turns[2] > turns[1] + 15.)
+	rig.fight.slack = 1.
+	settle(0.,60)
+	assert(rad_to_deg(absf(arc_turn())) < 8.)
+	print("WHIP PASS  50 / 350 / 1000 g, visible turns ", turns)
+
+
 func check_weights(dist):
 	rig.phase=rig.Phase.FIGHTING
 	rig._age=2.
@@ -146,6 +170,7 @@ func _run():
 		rig.phase=rig.Phase.HELD
 		rig.fight=null
 		rig.configure()
+		if kit[0] == "whip": check_whip()
 		if not g.is_feeder():
 			var fractions=rig._model._fractions
 			for i in fractions.size()-1: assert(fractions[i]<fractions[i+1])

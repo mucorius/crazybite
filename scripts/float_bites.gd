@@ -11,20 +11,20 @@ const MAX_CHANCE := 85.
 # Relative game chances per interval, not survey statistics. Species without
 # a float presentation use their own method tables.
 const SPECIES := {
-	"crucian": {"bait":{"worm":26,"maggot":18,"bread":21,"dough":30,"corn":19}, "hooks":["hook12","hook16","hook10"], "grams":[75,1250]},
+	"crucian": {"bait":{"worm":26,"maggot":18,"dough":30,"corn":19}, "hooks":["hook12","hook16","hook10"], "grams":[75,1250]},
 	"bleak": {"bait":{"maggot":64,"bread":32,"dough":30}, "hooks":["hook16"], "grams":[12,65]},
 	"roach": {"bait":{"worm":12,"maggot":32,"bread":30,"dough":22,"corn":11}, "hooks":["hook16","hook12"], "grams":[55,530]},
 	"perch": {"bait":{"worm":32,"maggot":14}, "hooks":["hook12","hook10","hook8","hook16"], "grams":[80,950]},
-	"bream": {"bait":{"worm":25,"maggot":23,"bread":10,"dough":14,"corn":22}, "hooks":["hook12","hook10","hook16"], "grams":[240,2200]},
-	"carp": {"bait":{"worm":8,"maggot":4,"bread":12,"dough":18,"corn":26}, "hooks":["hook8","hook10","hook12","hook6"], "grams":[550,3500]},
-	"tench": {"bait":{"worm":25,"maggot":21,"bread":6,"dough":9,"corn":24}, "hooks":["hook12","hook10","hook8"], "grams":[290,1900]},
+	"bream": {"bait":{"worm":25,"maggot":23,"dough":14,"corn":22}, "hooks":["hook12","hook10","hook16"], "grams":[240,2200]},
+	"carp": {"bait":{"worm":8,"maggot":4,"dough":18,"corn":26}, "hooks":["hook8","hook10","hook12","hook6"], "grams":[550,3500]},
+	"tench": {"bait":{"worm":25,"maggot":21,"dough":9,"corn":24}, "hooks":["hook12","hook10","hook8"], "grams":[290,1900]},
 	"eel": {"bait":{"worm":19}, "hooks":["hook8","hook10"], "grams":[220,1350]},
 	"bullhead": {"bait":{"worm":34,"maggot":12}, "hooks":["hook10","hook12","hook8"], "grams":[55,650]},
 	"trout": {"bait":{"worm":23,"maggot":14}, "hooks":["hook10","hook12","hook8","hook16"], "grams":[150,1250]},
 	"grayling": {"bait":{"worm":15,"maggot":30}, "hooks":["hook16","hook12"], "grams":[100,700]},
-	"chub": {"bait":{"worm":18,"maggot":13,"bread":28,"dough":12,"corn":9}, "hooks":["hook10","hook8","hook12","hook16"], "grams":[210,1800]},
+	"chub": {"bait":{"worm":18,"maggot":13,"dough":12,"corn":9}, "hooks":["hook10","hook8","hook12","hook16"], "grams":[210,1800]},
 	"barbel": {"bait":{"worm":19,"maggot":10,"dough":5,"corn":15}, "hooks":["hook8","hook10","hook12"], "grams":[400,2700]},
-	"nase": {"bait":{"worm":20,"maggot":26,"bread":8,"dough":7}, "hooks":["hook12","hook10","hook16"], "grams":[140,900]},
+	"nase": {"bait":{"worm":20,"maggot":26,"dough":7}, "hooks":["hook12","hook10","hook16"], "grams":[140,900]},
 }
 const HOOK_FACTORS := [1., .8, .48, .32]
 
@@ -44,7 +44,9 @@ const CLEAR_G_PER_SECOND := 6.
 const FULL_AT_G := 540.
 const HEAVY_FISH := ["carp","bream","tench","barbel"]
 enum School { GATHERING, FEEDING, FADING, FULL, STARTLED }
+const BREAD_LIMIT_G := {"bleak": 45, "roach": 220}
 var _weight_curve := 1.7
+var _weight_limit := 0
 
 class FeedSpot:
 	var mix: String
@@ -206,7 +208,7 @@ static func _habitat(id: String, x: float, bed: int, slope: int, night: bool) ->
 
 # Relative position separates surface swimmers from drifters even on a
 # shallow bar. Bottom feeders instead respond to clearance in decimetres.
-static func _layer(id: String, depth: int, gap: int, bait: String) -> float:
+static func _layer(id: String, depth: int, gap: int) -> float:
 	var level := float(depth) / (depth + gap)
 	var off_bed := smoothstep(0.,3.,gap)
 	match id:
@@ -231,7 +233,6 @@ static func _layer(id: String, depth: int, gap: int, bait: String) -> float:
 		"perch":
 			return smoothstep(.19,.62,level) * (1.-.32*smoothstep(.86,1.,level))
 		"chub":
-			if bait == "bread": return 1.-.88*smoothstep(.3,.96,level)
 			return (.36+.64*smoothstep(.1,.55,level)) * (1.-.48*smoothstep(.78,1.,level))
 		"trout":
 			return (.46+.54*smoothstep(.14,.55,level)) * (1.-.92*smoothstep(.76,1.,level))
@@ -271,7 +272,7 @@ static func chances(water: String, gear: Gear, distance: int, night: bool, feeds
 		var p: float = fish.bait.get(gear.bait_id,0) * HOOK_FACTORS[rank]
 		if p <= 0.: continue
 		p *= _habitat(id,x,bottom,slope,night)
-		p *= _layer(id,depth,gap,gear.bait_id)
+		p *= _layer(id,depth,gap)
 		if id == "carp" and gear.equipped.rod == "whip": p *= .45
 		if id == "bullhead":
 			if not night: p *= .30
@@ -340,6 +341,7 @@ func _size_curve(id: String, distance: int, gap: int) -> float:
 
 func reset() -> void:
 	_weight_curve = 1.7
+	_weight_limit = 0
 	bait_taken = false
 	species = ""
 	remaining = rng.randf_range(4., INTERVAL)
@@ -371,6 +373,7 @@ func update(delta: float, water: String, distance: int) -> void:
 			bottom_bite = Loc.tackle.is_feeder()
 			var gap := 0 if bottom_bite else maxi(0,Bed.bottom(water,distance)-Loc.tackle.depth_dm)
 			_weight_curve = _size_curve(id,distance,gap)
+			_weight_limit = BREAD_LIMIT_G[id] if Loc.tackle.bait_id == Gear.BREAD else 0
 			drop_back = bottom_bite and rng.randf() < (.42 if id in ["bream","roach"] else .15)
 			window = (3.15 if id=="catfish" else 2.75) if bottom_bite else (1.75 if id == "bleak" else 2.45)
 			break
@@ -398,4 +401,5 @@ func tip_tug() -> float:
 func weight(heavy := false) -> int:
 	var bounds: Array = Bottom.SPECIES[species].grams if bottom_bite else SPECIES[species].grams
 	if bottom_bite and heavy and species=="catfish": bounds = Bottom.TROPHY_WELS
-	return roundi(lerpf(bounds[0],bounds[1],pow(rng.randf(),_weight_curve)))
+	var upper: int = _weight_limit if _weight_limit else bounds[1]
+	return roundi(lerpf(bounds[0],upper,pow(rng.randf(),_weight_curve)))

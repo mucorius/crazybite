@@ -68,8 +68,8 @@ const SPECIES := {
 		"uk": "Головень", "en": "European chub", "latin": "Squalius cephalus",
 		"mark": ["Широка голова, великий рот і срібляста луска з темною облямівкою.",
 			"A broad head, a large mouth and silver scales with dark edges."],
-		"spot": ["Чатує на краю струменя. Удень пустіть хліб за течією біля поверхні або покладіть черв’яка на дно.",
-			"Waits on the edge of the current. By day, drift bread near the surface or fish a worm on the bed."],
+		"spot": ["Чатує на краю струменя. Удень пустіть опариша за течією впівводи або покладіть черв’яка на дно.",
+			"Waits on the edge of the current. By day, drift a maggot at mid-depth or fish a worm on the bed."],
 		"atlas": "tisza", "bounds": Rect2(25, 663, 985, 318)
 	},
 	"barbel": {
@@ -124,8 +124,8 @@ const SPECIES := {
 		"uk": "Плітка", "en": "Common roach", "latin": "Rutilus rutilus",
 		"mark": ["Сріблясті боки, червонуваті очі й помаранчево-червоні нижні плавці.",
 			"Silvery sides, reddish eyes and orange-red lower fins."],
-		"spot": ["Шукає корм на мілководді. Удень спробуйте опариша в нижній половині води або хліб біля дна.",
-			"Feeds over shallow shelves. By day, try a maggot below mid-depth or bread near the bottom."],
+		"spot": ["Шукає корм на мілководді. Удень спробуйте опариша в нижній половині води або черв’яка біля дна.",
+			"Feeds over shallow shelves. By day, try a maggot below mid-depth or a worm near the bottom."],
 		"atlas": "roach_bleak", "bounds": Rect2(42, 84, 1178, 526)
 	},
 	"bleak": {
@@ -147,15 +147,24 @@ const SPECIES := {
 }
 
 var discoveries := {}
+# One personal best per species across all waters, in whole grams.
+var best_grams: Dictionary[String, int] = {}
 
 
 func known(water: String, id: String) -> bool:
 	if not water.is_empty():
 		return id in discoveries.get(water, [])
+	# A retained catch in a legacy profile may have no location attached.
+	if id in best_grams: return true
 	for ids in discoveries.values():
 		if id in ids:
 			return true
 	return false
+
+
+func update_best(id: String, grams: int) -> void:
+	if id in SPECIES and grams > best_grams.get(id, 0):
+		best_grams[id] = grams
 
 
 func record(water: String, id: String) -> bool:
@@ -168,6 +177,12 @@ func record(water: String, id: String) -> bool:
 
 
 func restore(cfg: ConfigFile) -> void:
+	best_grams.clear()
+	var records = cfg.get_value("journal", "best_grams", {})
+	if records is Dictionary:
+		for id in SPECIES:
+			var grams = records.get(id)
+			if grams is int: update_best(id, grams)
 	discoveries.clear()
 	var saved = cfg.get_value("journal", "discoveries", {})
 	if saved is Dictionary:
@@ -189,4 +204,3 @@ const CUTS := [
 	[Vector2(0, 1296), Vector2(1024, 1296)],
 	[Vector2(0, 1536), Vector2(1024, 1536)]
 ]
-

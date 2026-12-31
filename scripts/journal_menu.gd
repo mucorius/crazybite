@@ -217,7 +217,47 @@ func _entry(parent: Node, index: int) -> void:
 		return
 	_label(text, _t(item.uk, item.en), 39, INK, true)
 	_label(text, item.latin, 31, BRONZE)
+	_personal_best(text, id, true)
 	_label(row, "›", 58, BRONZE, true)
+
+
+class TrophyStar extends Control:
+	func _draw() -> void:
+		var points := PackedVector2Array()
+		var centre := size * 0.5
+		for i in 10:
+			var radius := 0.45 if i % 2 == 0 else 0.22
+			points.append(centre + Vector2.UP.rotated(i * PI / 5.0) * size.x * radius)
+		draw_colored_polygon(points, Color("f5ac30"))
+		for i in range(0, 10, 2):
+			draw_colored_polygon([centre, points[i], points[(i+9)%10]], Color("ffe28a"))
+		points.append(points[0])
+		draw_polyline(points, Color("864911"), 3.0, true)
+
+
+func _personal_best(parent: Node, id: String, compact := false) -> void:
+	# Preview can reveal the picture, never a record in an undiscovered entry.
+	if not Loc.journal.known(water, id): return
+	var grams: int = Loc.journal.best_grams.get(id, 0)
+	var trophy := id in Loc.achievements.species or Loc.Economy.trophy(id, grams)
+	if not trophy and grams == 0: return
+	var row := _box(parent, true, 10)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	if compact: row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	if trophy:
+		var star := TrophyStar.new()
+		star.name = "trophy_star"
+		var side := 36 if compact else 46
+		star.custom_minimum_size = Vector2(side, side)
+		star.size_flags_vertical = SIZE_SHRINK_CENTER
+		star.mouse_filter = MOUSE_FILTER_IGNORE
+		row.add_child(star)
+	var text := _t("Трофей", "Trophy")
+	# Older saves can prove a trophy without its exact weight. Don't label
+	# a smaller fish as the personal best in that case.
+	if grams > 0 and (not trophy or Loc.Economy.trophy(id, grams)):
+		text = _t("Мій рекорд", "Personal best") + "  ·  " + _exact_weight(grams)
+	_label(row, text, 30 if compact else 36, INK, true).name = "personal_best"
 
 
 func _mystery(parent: Node, place: String) -> void:
@@ -256,6 +296,7 @@ func _detail(parent: Node, item: Dictionary) -> void:
 	elif _catchable(id):
 		_label(parent, _t("Спіймайте рибу, щоб відкрити назву", "Catch this fish to reveal its name"), 32, BRONZE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fish(parent, _index, 0, 312)
+	_personal_best(parent, id)
 	_label(parent, _habitat_names(id), 33, INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for field in ["mark", "spot"]:
 		_rule(parent)

@@ -17,6 +17,7 @@ func _run():
 		loc.language = language
 		for place in ["","dnipro","tisza","svitiaz"]:
 			loc.journal.discoveries.clear()
+			loc.journal.best_grams.clear()
 			loc.secrets.clear()
 			var book = Book.new()
 			book.water = place
@@ -26,7 +27,9 @@ func _run():
 				if unlocked:
 					for water in book.Catalog.WATERS:
 						for id in book.Catalog.WATERS[water]:
-							if book._catchable(id): loc.journal.record(water,id)
+							if not book._catchable(id): continue
+							loc.journal.record(water,id)
+							loc.journal.update_best(id, loc.Economy.FISH[id][1])
 						loc.secrets.append(water)
 					book._render()
 					await frames(5)
@@ -40,6 +43,9 @@ func _run():
 					assert(book._page.size.x<=book.size.x and book._page.size.y<=book.size.y)
 					var scroll = book._scroll.get_v_scroll_bar()
 					assert(scroll.max_value<=scroll.page+1.)
+					var recorded = unlocked and id in loc.Economy.FISH and book._catchable(id)
+					assert((book._page.find_child("personal_best",true,false) != null) == recorded)
+					assert((book._page.find_child("trophy_star",true,false) != null) == recorded)
 					if not unlocked:
 						assert(loc.journal.discoveries.is_empty())
 						for lbl in book._page.find_children("*","Label",true,false):

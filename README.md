@@ -22,23 +22,27 @@
 
 **How big a fish can you catch with a 20 g bleak?**
 
-At dawn on Lake Svitiaz, you decide to keep your first catch as live bait. Fourteen hours later, you’re on the Dnipro, the bite alarm is ringing and the reel is screaming. So much for “just five minutes.”
+At dawn on the Dnipro you save a tiny bleak for live bait. Fourteen hours later you’re still on the same bank, the bite alarm is ringing and the reel is screaming. So much for “just five minutes.”
 
 Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
 
 ## On the water
 
-Tap the trophy on the [map](docs/screenshots/map.png) to see [12 achievements](docs/screenshots/achievements.png) and claim pearls. Try **Trophy hat** by landing three fish within 8 m of the shore at Lake Svitiaz.
+Start on the **Dnipro** with a [free starter kit](docs/screenshots/starter-kit.png). Cast 7 m and set the drop to 0.4 m to try for bleak. Bread lasts forever and only attracts small roach and bleak. If you run out of hooks or gold, open **My tackle** and equip the kit again.
 
-The whip bends more as a fish pulls. Your float can land a little to either side of the mark while the chosen distance and depth stay the same. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, bring the empty hook back and cast again.
+Watch the [whip pole bend](docs/screenshots/whip.png) as a crucian carp pulls. A 350 g fish will flex the tip, while a kilo fish brings much more of the rod into play. Miss a strike and the fish may take your bait. If you see **Bait eaten!**, retrieve and cast again.
+
+Release a fish straight away or from the keepnet for **10% extra catch XP** (rounded, at least 1 XP). Your [journal](docs/screenshots/journal.png) remembers the heaviest fish of each species even if you let it go. A gold star means you’ve landed a trophy of that species.
+
+Tap the trophy on the [map](docs/screenshots/map.png) to see [12 achievements](docs/screenshots/achievements.png) and claim pearls. Try **Trophy hat** by landing three fish within 8 m of shore on Lake Svitiaz.
 
 ## Three waters, three moods
 
-| Water | Character & inhabitants |
-| :--- | :--- |
-| **Lake Svitiaz** | Still, clear lake stepping down from calm nearshore shallows into deep drop-offs. Bleak, roach, crucian carp and tench keep to quiet water, perch patrol the ledges by day, bream graze the deeper slopes, and brown bullhead and secretive eel come alive along the bottom after dark. |
-| **Tisza River** | Fast mountain river of stony riffles, gravel bars and a swift main current. Built for current-loving fish: brown trout ambush along the seam between fast and slow water, grayling take drifting food below the riffles, chub lurk on the edge of the flow, nase hug stony shallows, and powerful barbel feed tight to the bed in the deepest runs. |
-| **Dnipro River** | Broad lowland river with steep drops, wide feeding shelves and deep channel pools. Surface and nearshore waters hold bleak, roach, crucian carp and perch; heavy common carp and bream roam the deeper shelves and slopes; and after nightfall, massive Wels catfish prowl the deep holes. |
+| Water | Opens at | Character & inhabitants |
+| :--- | :--- | :--- |
+| **Dnipro River** | Level 1 | Bleak and roach feed in the shallows of this broad lowland river. Look for carp and bream on the shelves and slopes. After dark, try the deep channel for Wels catfish. |
+| **Lake Svitiaz** | Level 7 | Clear shallows give way to steep drop-offs. Crucian carp and tench favour the quiet margins. Perch patrol the ledges by day, while brown bullhead and eel feed on the bottom at night. |
+| **Tisza River** | Level 14 | A fast mountain river with gravel bars and stony riffles. Trout and chub wait where currents meet, grayling feed below the riffles, nase hug the shallows and barbel hold deep in the current. |
 
 <p align="center">
   <a href="docs/screenshots/shop-accessories.png"><img src="docs/screenshots/shop-accessories.png" width="42%" alt="The mixing bucket in the Accessories section of the tackle shop"></a>

@@ -44,12 +44,12 @@ func _check_stock() -> void:
 	cfg.set_value("tackle","bait","worm")
 	g.restore(cfg)
 	assert(g.ready_to_fish() and g.quantity("hook12") == 13)
-	assert(g.bait_mounted and g.quantity("worm") == 10 and g.quantity("bread") == 10)
+	assert(g.bait_mounted and g.quantity("worm") == 10 and g.quantity("bread") == 1)
 	assert(not g.select_bait("maggot") and g.select_bait("worm") and g.quantity("worm") == 10)
 	for id in ["bread","worm","bread","worm","bread"]: assert(g.select_bait(id))
-	assert(g.quantity("worm") == 7 and g.quantity("bread") == 8)
-	assert(g.begin_cast() and g.quantity("bread") == 7)
-	assert(g.select_bait("worm") and g.quantity("bread") == 7)
+	assert(g.quantity("worm") == 7 and g.quantity("bread") == 1)
+	assert(g.begin_cast() and g.quantity("bread") == 1)
+	assert(g.select_bait("worm") and g.quantity("bread") == 1)
 	for i in 7:
 		assert(g.begin_cast())
 		g.discard_mounted_bait()
@@ -62,7 +62,7 @@ func _check_stock() -> void:
 		assert(g.ready_to_fish() and g.quantity("hook16") == 14-i)
 		g.lose_hook()
 	assert(not g.ready_to_fish() and not g.has_item("hook16"))
-	assert(g.select_bait("bread") and not g.begin_cast() and g.quantity("bread") == 7)
+	assert(g.select_bait("bread") and not g.begin_cast() and g.quantity("bread") == 1)
 	g.add_item("hook16")
 	g.use_rig(0)
 	assert(g.ready_to_fish() and g.quantity("hook16") == 14)
@@ -70,11 +70,11 @@ func _check_stock() -> void:
 		var n := g.quantity(id)
 		g.add_item(id)
 		g.add_item(id)
-		assert(g.quantity(id) == n + 20)
+		assert(g.quantity(id) == (1 if id == Gear.BREAD else n + 20))
 	for id in Gear.hook_ids():
 		var n := g.quantity(id)
 		g.add_item(id)
-		assert(g.quantity(id) == n + Gear.ITEMS[id].pack)
+		assert(g.quantity(id) == (n if id == "hook16" else n + Gear.ITEMS[id].pack))
 
 
 func _check_packs() -> void:
@@ -86,6 +86,11 @@ func _check_packs() -> void:
 	assert(g.quantity("hook10") == 60)
 	for id in Gear.BAITS:
 		for i in 4: g.add_item(id)
+		if id == Gear.BREAD:
+			assert(g.select_bait(id) and id not in g.stock)
+			for i in 200:
+				assert(g.begin_cast() and not g.bait_mounted and g.quantity(id) == 1)
+			continue
 		assert(g.quantity(id) == 40 and g.select_bait(id))
 		var durable: bool = id in ["worm","maggot","corn"]
 		for i in 5: assert(g.begin_cast())

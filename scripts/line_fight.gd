@@ -58,7 +58,10 @@ func _init(id: String, weight: int, metres: float, gear: Gear, individual_seed :
 	# scale a pull by the hooked mass relative to this particular blank.
 	# Saturation keeps a trophy fish from folding a light rod back on itself.
 	var relative := grams*.001/float(rod.load)
-	_mass_response = .12+.88*relative/(.40+relative)
+	# The fixed-line pole starts working at a much smaller fraction of its
+	# rating. This is compliance only, independent of the line-break model.
+	var half_load := .12 if gear.equipped.rod == "whip" else .40
+	_mass_response = .12+.88*relative/(half_load+relative)
 	# Light quiver tips react faster than the solid Wels tip or a long pole.
 	_tip_response = 19. if reel else 15.
 	if gear.is_feeder():
@@ -82,7 +85,8 @@ func line_load() -> float:
 
 func bend_load() -> float:
 	if state!=State.ACTIVE: return 0.
-	return _mass_response*pow(clampf(tension,0.,1.15),.78)*(1.-smoothstep(.0,1.,slack))
+	var load := pow(clampf(tension,0.,1.15), .78 if reel else .55)
+	return _mass_response*load*(1.-smoothstep(.0,1.,slack))
 
 
 # Filter the hand response so a change of state cannot teleport the grip.

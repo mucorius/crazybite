@@ -40,8 +40,16 @@ func _run():
 			var btn = ui._popup.find_child(id,true,false)
 			assert(btn and ui._popup.get_global_rect().encloses(btn.get_global_rect()))
 		assert(ui.handle_back() and ui._popup.visible)
-		await press(ui._popup,"release_catch")
-		assert(not is_instance_valid(ui._popup))
+		var release = ui._popup.find_child("release_catch",true,false)
+		var gain = loc.Economy.release_xp("bleak",80,false)
+		assert("+%d XP" % gain in release.text)
+		var before = loc.xp
+		release.pressed.emit()
+		release.pressed.emit()
+		await frames(3)
+		assert(not is_instance_valid(ui._popup) and loc.xp == before + gain)
+		loc.load_settings()
+		assert(loc.journal.best_grams.bleak == 80 and loc.xp == before + gain)
 		rig.fight = null
 		print("CATCH CARD PASS  ",lang," hat, trophy, level, scales hint and three choices")
 	loc.request_exit()

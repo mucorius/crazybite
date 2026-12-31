@@ -7,17 +7,17 @@ const Bed := preload("res://scripts/fishing_depth.gd")
 const Catalog := preload("res://scripts/fish_catalog.gd")
 const SPECIES := {
 	"roach":{"bait":{"maggot":30,"worm":14,"bread":21,"dough":22,"corn":11}, "hooks":[12,10,8], "grams":[90,720]},
-	"crucian":{"bait":{"maggot":16,"worm":22,"bread":18,"dough":27,"corn":19}, "hooks":[12,10,8,6], "grams":[100,1750]},
+	"crucian":{"bait":{"maggot":16,"worm":22,"dough":27,"corn":19}, "hooks":[12,10,8,6], "grams":[100,1750]},
 	"perch":{"bait":{"maggot":12,"worm":28}, "hooks":[10,8,12,6], "grams":[110,1150]},
-	"bream":{"bait":{"maggot":25,"worm":26,"bread":10,"dough":13,"corn":22}, "hooks":[10,8,12,6], "grams":[340,3500]},
-	"carp":{"bait":{"maggot":6,"worm":11,"bread":10,"dough":18,"corn":32}, "hooks":[6,4,8,2], "grams":[750,7400]},
+	"bream":{"bait":{"maggot":25,"worm":26,"dough":13,"corn":22}, "hooks":[10,8,12,6], "grams":[340,3500]},
+	"carp":{"bait":{"maggot":6,"worm":11,"dough":18,"corn":32}, "hooks":[6,4,8,2], "grams":[750,7400]},
 	"tench":{"bait":{"maggot":22,"worm":25,"dough":9,"corn":22}, "hooks":[8,10,12,6], "grams":[310,2100]},
 	"eel":{"bait":{"worm":24}, "hooks":[6,8,4,10], "grams":[300,2200]},
 	"bullhead":{"bait":{"worm":30,"maggot":15}, "hooks":[10,12,8], "grams":[80,750]},
 	"trout":{"bait":{"worm":15,"maggot":10}, "hooks":[10,8,12], "grams":[200,1450]},
-	"chub":{"bait":{"worm":22,"maggot":13,"bread":16,"dough":8,"corn":10}, "hooks":[8,10,6,12], "grams":[230,2100]},
+	"chub":{"bait":{"worm":22,"maggot":13,"dough":8,"corn":10}, "hooks":[8,10,6,12], "grams":[230,2100]},
 	"barbel":{"bait":{"worm":24,"maggot":11,"dough":6,"corn":20}, "hooks":[6,8,4,10], "grams":[550,3800]},
-	"nase":{"bait":{"worm":14,"maggot":19,"bread":7,"dough":6}, "hooks":[12,10,8], "grams":[180,1050]},
+	"nase":{"bait":{"worm":14,"maggot":19,"dough":6}, "hooks":[12,10,8], "grams":[180,1050]},
 	"catfish":{"bait":{"livebait":36,"worm":11}, "hooks":["2/0",2,"4/0","5/0"], "grams":[2300,14500]}
 }
 # A larger offering on a dedicated heavy link can interest larger wels.

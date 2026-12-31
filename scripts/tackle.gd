@@ -2,7 +2,11 @@ extends RefCounted
 
 # Equipment and saved rigs reference inventory by stable ID.
 const SLOTS := ["rod", "reel", "line", "float", "hook"]
-const BAITS := ["worm", "maggot", "bread", "dough", "corn"]
+const BREAD := "bread"
+const BAITS := ["worm", "maggot", BREAD, "dough", "corn"]
+const STARTER := ["whip", "mono14", "stick", "hook16"]
+const STARTER_DEPTH_DM := 4
+const STARTER_RANGE_M := 7
 const BOTTOM_SLOTS := ["rod","reel","line","leader","terminal"]
 const ALL_SLOTS := SLOTS + ["leader","terminal"]
 const TIPS := [1.5, 2., 3.] # oz, tip stiffness only, not the rod test
@@ -64,10 +68,10 @@ const ITEMS := {
 	"landing_large": {"slot":"landing", "price":720},
 	"worm": {"slot":"bait", "price":8, "sprite":8, "label":["Черв’як","Worm"]},
 	"maggot": {"slot":"bait", "price":6, "sprite":9, "label":["Опариш","Maggot"]},
-	"bread": {"slot":"bait", "price":3, "sprite":10, "label":["Хліб","Bread"]},
+	"bread": {"slot":"bait", "price":0, "sprite":10, "label":["Хліб","Bread"]},
 	"dough": {"slot":"bait", "price":6, "sprite":11, "label":["Тісто","Dough"]},
 	"corn": {"slot":"bait", "price":12, "sprite":12, "label":["Кукурудза","Sweetcorn"]},
-	"whip": {"slot":"rod", "price":75, "length_m":5, "sprite":6, "load":3.0, "reel":false, "lines":{"mono":[14,18]}},
+	"whip": {"slot":"rod", "price":0, "length_m":5, "sprite":6, "load":3.0, "reel":false, "lines":{"mono":[14,18]}},
 	"bolo": {"slot":"rod", "price":280, "length_m":4, "sprite":7, "load":5.0, "reel":true, "lines":{"mono":[14,22], "braid":[8,10]}},
 	# Full-spool cm/handle turn, mean of Shimano Sienna and Daiwa 23 Ninja LT.
 	# Standard gearing only (1000, 2000, C3000/3000-C, 4000/4000-C).
@@ -76,14 +80,14 @@ const ITEMS := {
 	"reel3000": {"slot":"reel", "price":420, "size":3000, "pickup_cm":75.5, "scale":1.24},
 	"reel4000": {"slot":"reel", "price":720, "size":4000, "pickup_cm":82., "scale":1.31},
 	# Diameters in hundredths of a millimetre.
-	"mono14": {"slot":"line", "price":9, "sprite":1, "type":"mono", "diameter":14, "load":1.8},
+	"mono14": {"slot":"line", "price":0, "sprite":1, "type":"mono", "diameter":14, "load":1.8},
 	"mono18": {"slot":"line", "price":22, "sprite":1, "type":"mono", "diameter":18, "load":2.8},
 	"mono22": {"slot":"line", "price":45, "sprite":1, "type":"mono", "diameter":22, "load":4.0},
 	"braid08": {"slot":"line", "price":80, "sprite":2, "type":"braid", "diameter":8, "load":3.2},
 	"braid10": {"slot":"line", "price":130, "sprite":2, "type":"braid", "diameter":10, "load":4.5},
-	"stick": {"slot":"float", "price":10, "sprite":3, "weight":1.0},
+	"stick": {"slot":"float", "price":0, "sprite":3, "weight":1.0},
 	"pear": {"slot":"float", "price":23, "sprite":4, "weight":2.5},
-	"hook16": {"slot":"hook", "pack":14, "price":4, "sprite":5, "size":16, "height_px":15.},
+	"hook16": {"slot":"hook", "pack":14, "price":0, "sprite":5, "size":16, "height_px":15.},
 	"hook12": {"slot":"hook", "pack":13, "price":5, "sprite":5, "size":12, "height_px":19.},
 	"hook10": {"slot":"hook", "pack":12, "price":7, "sprite":5, "size":10, "height_px":23.},
 	"hook8": {"slot":"hook", "pack":10, "price":10, "sprite":5, "size":8, "height_px":28.},
@@ -243,10 +247,13 @@ func take_ball() -> String:
 
 
 static func pack_size(id: String) -> int:
+	if id == BREAD: return 0
 	return BAIT_PACK if id in BAITS else ITEMS[id].get("pack", 0)
 
 
 func quantity(id: String) -> int:
+	# Bread always has one portion ready, without a finite stock to save.
+	if id == BREAD: return 1
 	return stock.get(id, 0)
 
 
@@ -255,8 +262,12 @@ func has_item(id: String) -> bool:
 
 
 func add_item(id: String) -> void:
+	if id == BREAD: return
 	var pack := pack_size(id)
-	if pack > 0:
+	if id == "hook16":
+		# Refill one free pack. Keep any larger stock bought in older versions.
+		stock[id] = maxi(pack, quantity(id))
+	elif pack > 0:
 		stock[id] = quantity(id) + pack
 	elif id not in owned:
 		owned.append(id)
@@ -279,7 +290,7 @@ func discard_mounted_bait() -> void:
 		if bleak_weights.has(grams):
 			bleak_weights[grams] -= 1
 			if bleak_weights[grams] <= 0: bleak_weights.erase(grams)
-	stock[bait_id] -= 1
+	if bait_id != BREAD: stock[bait_id] -= 1
 	# Keep the bait type for the current cast, even on the last piece.
 	bait_mounted = false
 
@@ -294,16 +305,28 @@ func begin_cast() -> bool:
 		if mix_grams == 0: empty_bucket()
 	bait_mounted = true
 	# Soft baits wash off. Others last until hooked, stolen or removed.
-	if bait_id in ["bread", "dough"]:
+	if bait_id in [BREAD, "dough"]:
 		discard_mounted_bait()
 	return true
 
 
-func out_of_bait() -> bool:
-	for id in BAITS:
-		if quantity(id) > 0: return false
-	return true
+func starter_ready() -> bool:
+	if bait_id != BREAD or depth_dm != STARTER_DEPTH_DM or distance_m != STARTER_RANGE_M: return false
+	for id in STARTER:
+		if equipped.get(ITEMS[id].slot) != id: return false
+	return quantity("hook16") >= pack_size("hook16")
 
+
+func equip_starter() -> void:
+	switch_method(false)
+	for id in STARTER:
+		add_item(id)
+		equip(id)
+	# Put the previous bait away with the old rig, without charging a cast.
+	bait_mounted = false
+	select_bait(BREAD)
+	depth_dm = STARTER_DEPTH_DM
+	distance_m = STARTER_RANGE_M
 
 
 static func hook_ids() -> Array[String]:
@@ -478,6 +501,8 @@ func _load_slots(value: Variant, template := false) -> void:
 
 func restore(cfg: ConfigFile) -> void:
 	owned.assign(["net5"])
+	for id in STARTER:
+		if pack_size(id) == 0: add_item(id)
 	stock.clear()
 	var legacy := not cfg.has_section_key("tackle", "stock")
 	var amounts = cfg.get_value("tackle", "stock", {})

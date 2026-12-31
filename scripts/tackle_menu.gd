@@ -168,6 +168,8 @@ func _detail(id: String) -> String:
 		"landing": return _t("Для риби легшої за 10 кг","For fish under 10 kg") if id=="landing_small" else _t("Для риби будь-якої ваги","For fish of any weight")
 		"scale": return _t("Точна вага кожної риби","Weigh every fish to the gram")
 		"bait", "hook":
+			if id == Tackle.BREAD:
+				return _t("Дрібна плітка й верховодка\nСвітязь і Дніпро", "Small roach and bleak\nLake Svitiaz and the Dnipro")
 			if id in ["hook2", "hook_half"]:
 				return _t("Лише для донки", "Bottom tackle only") + "  ×" + str(Loc.tackle.quantity(id))
 			var stock := _t("У запасі %d", "Stock %d") % Loc.tackle.quantity(id)
@@ -297,21 +299,60 @@ func _header() -> void:
 			tab.size_flags_horizontal = SIZE_EXPAND_FILL
 
 
-func _claim_hook() -> void:
-	Loc.claim_hook()
-	_render(true)
+func _starter_card(parent: Node) -> void:
+	var row := _box(_panel(parent, Color("133b39"), Color("52907b"), 24, 16), true, 16)
+	_item_image(row, Tackle.BREAD, 112, 108)
+	var info := _box(row, false, 4)
+	_label(info, _t("Стартовий комплект", "Starter kit"), 37, CREAM, true)
+	var hint := _t("Махова вудка, волосінь, поплавець, гачки №16 і хліб",
+		"Whip pole, line, float, #16 hooks and unlimited bread")
+	_label(info, hint, 30, MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var ready := Loc.tackle.starter_ready()
+	var caption := _t("Споряджено", "Equipped") if ready else _t("Безкоштовно", "Free")
+	var button := _button(row, caption, _show_starter, not ready, null, 31)
+	button.name = "starter_kit"
+	button.custom_minimum_size.x = 202
 
 
-func _claim_bread() -> void:
-	Loc.claim_bread()
-	_render(true)
+func _show_starter() -> void:
+	if is_instance_valid(_dialog): return
+	var body := _modal()
+	body.custom_minimum_size.x = 806
+	_label(body, _t("Стартовий комплект", "Starter kit"), 46, CREAM, true)
+	_rod_preview(body, "whip")
+	var items := _box(body, true, 32)
+	for id in ["mono14", "stick", "hook16", Tackle.BREAD]:
+		_item_image(items, id, 150, 182)
+	var tip := _t("Махова вудка 5 м, волосінь 0,14 мм, поплавець і гачки №16. Комплект можна зібрати знову безкоштовно.",
+		"A 5 m whip pole, 0.14 mm line, a stick float and #16 hooks. You can equip this kit again for free.")
+	_label(body, tip, 34, CREAM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var water := _t("Хліб не закінчується. Ловіть на нього дрібну плітку й верховодку на Дніпрі та Світязі.",
+		"Bread never runs out. Use it for small roach and bleak on the Dnipro and Lake Svitiaz.")
+	_label(body, water, 32, MINT).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := _box(body, true, 18)
+	if Loc.tackle.starter_ready():
+		_button(actions, _t("Готово", "Done"), go_back, true).size_flags_horizontal = SIZE_EXPAND_FILL
+		return
+	_button(actions, _t("Скасувати", "Cancel"), go_back)
+	var equip := _button(actions, _t("Спорядити", "Equip kit"), _equip_starter, true)
+	equip.name = "equip_starter"
+	equip.size_flags_horizontal = SIZE_EXPAND_FILL
+
+
+func _equip_starter() -> void:
+	if not is_instance_valid(_dialog): return
+	Loc.tackle.equip_starter()
+	Loc.save_settings()
+	_method = 0
+	_slot = "rod"
+	_warehouse = false
+	go_back()
+	_render()
 
 
 func _catalog(list: Node) -> void:
-	if _slot == "bait" and mode == Mode.SHOP and Loc.can_claim_bread():
-		_button(list,_t("Шматочок хліба • безкоштовно","Free piece of bread"),_claim_bread,true).name = "spare_bread"
-	if _slot == "hook" and mode == Mode.SHOP and Loc.can_claim_hook():
-		_button(list,_t("Запасний гачок №16 • безкоштовно","Free spare hook • size 16"),_claim_hook,true).name = "spare_hook"
+	if mode == Mode.SHOP and _method == 0 and _slot == "rod":
+		_starter_card(list)
 	if _slot == "landing":
 		var info := _panel(list)
 		var hint := _t("Для риби від 1 кг потрібен підсак. Коли кнопка засвітиться, натисніть її біля берега.","Fish of 1 kg or more need a landing net. Tap the glowing net when the fish is near shore.")
@@ -470,11 +511,15 @@ func _product(parent: Node, id: String) -> void:
 	var info := _box(row, false, 4)
 	_label(info, _title(id), 42 if item.slot == "rod" else 36, CREAM, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(info, _detail(id), 30, GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if not _building() and _can_restock(id):
-		var buy := _button(row, str(item.price), _buy_pack.bind(id), true, COIN, 38)
+	if id == Tackle.BREAD:
+		_label(row, _t("Безкоштовно  ∞", "Free  ∞"), 31, MINT, true)
+	elif not _building() and _can_restock(id):
+		var free: bool = item.price == 0
+		var price := _t("Безкоштовно", "Free") if free else str(item.price)
+		var buy := _button(row, price, _buy_pack.bind(id), true, null if free else COIN, 31 if free else 38)
 		buy.custom_minimum_size.x = 204
 		buy.name = id
-		buy.disabled = Loc.gold < item.price
+		buy.disabled = Loc.gold < item.price or (free and Loc.tackle.quantity(id) >= Tackle.pack_size(id))
 		if buy.disabled: buy.modulate = Color("acaaaa")
 	elif inventory and item.slot == "keepnet":
 		_net_choice(row,id)
@@ -524,6 +569,8 @@ func _gear(parent: Node) -> void:
 		part.size_flags_horizontal = SIZE_EXPAND_FILL
 		part.color = MINT if Loc.tackle.equipped.has(slot) or (slot=="fork" and Loc.tackle.has_item("fork")) else Color("405465")
 		meter.add_child(part)
+	if _method == 0:
+		_starter_card(parent)
 	if ready and Loc.tackle.equipped not in Loc.tackle.rigs:
 		_button(summary, _t("Зберегти комплект", "Save rig"), _save_rig, true).name = "save_rig"
 	if _method == 2:
@@ -738,7 +785,7 @@ func _show_product(id: String, inspect: bool) -> void:
 	var detail := _label(body, _detail(id), 32, GOLD)
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stat(body, _t("Ціна", "Price"), Loc.gold_text(item.price))
+	_stat(body, _t("Ціна", "Price"), Loc.gold_text(item.price) if item.price else _t("Безкоштовно","Free"))
 	if inspect:
 		_button(body, _t("Закрити", "Close"), go_back).name = "cancel"
 		return
@@ -835,10 +882,13 @@ func _confirm_release(index: int) -> void:
 	_label(body,_fish_title(entry.species,entry.secret)+"  ·  "+_weight(entry.grams),34,GOLD)
 	var actions := _box(body,true,18)
 	_button(actions,_t("Скасувати","Cancel"),go_back)
-	_button(actions,_t("Відпустити","Release"),func():
-		Loc.release_fish(index)
+	var dialog := _dialog
+	_button(actions,_release_caption(entry),func():
+		if dialog != _dialog: return
 		go_back()
+		var bonus := Loc.release_fish(index)
 		_render(true)
+		_level_notice(bonus)
 	,true).name = "confirm_release"
 
 

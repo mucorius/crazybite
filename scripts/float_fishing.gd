@@ -207,6 +207,7 @@ func _depth_text(value: int) -> String:
 
 func _bait_name(id: String) -> String:
 	var label: Array = Gear.ITEMS[id].label
+	if id == Gear.BREAD: return _t(label[0],label[1]) + "  ∞"
 	return _t(label[0],label[1]) + " ×" + str(Loc.tackle.quantity(id))
 
 
@@ -361,7 +362,12 @@ func _shallow_hint() -> String:
 	return _t("Надто мілко. Змініть дальність", "Too shallow here. Change the cast distance")
 
 
+func _bread_hint() -> String:
+	return _t("На хліб ловіть на Світязі або Дніпрі", "Try bread on Lake Svitiaz or the Dnipro")
+
+
 func _float_hint() -> String:
+	if Loc.tackle.bait_id == Gear.BREAD and water == "tisza": return _bread_hint()
 	if Loc.tackle.equipped.hook in ["hook2","hook_half"]:
 		return _t("Для поплавця оберіть гачок №6–16", "Use a size 6–16 hook for float fishing")
 	if Loc.tackle.bait_id == "corn" and Loc.tackle.equipped.hook == "hook16":
@@ -373,6 +379,7 @@ func _float_hint() -> String:
 
 
 func _bottom_hint() -> String:
+	if Loc.tackle.bait_id == Gear.BREAD and water == "tisza": return _bread_hint()
 	if Loc.tackle.is_heavy() or Loc.tackle.bait_id==Gear.LIVE:
 		if water!="dnipro": return _t("Сом водиться на Дніпрі", "Try the Dnipro for wels")
 		return _t("Шукайте сома в глибоких ямах","Look for wels in deep pools")
@@ -464,7 +471,7 @@ func _result() -> void:
 				var full := _label(card,_t("Бракує місця. Для наступного закиду оберіть більший садок.", "Not enough space. Choose a larger keepnet before the next cast."),32,GOLD)
 				full.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			var actions := _box(card,true,18)
-			_button(actions,_t("Відпустити","Release"),close_popup,not room).name = "release_catch"
+			_button(actions,_release_caption(f),_release_catch.bind(_popup),not room).name = "release_catch"
 			if room:
 				var keep := _button(actions,_t("У садок","Keep"),_keep_catch,true)
 				keep.name = "keep_catch"
@@ -472,7 +479,7 @@ func _result() -> void:
 			return
 		f.State.BROKEN:
 			title = _t("Волосінь обірвалася", "Line snapped")
-			message = _t("Гачок втрачено. Купіть новий у магазині або оберіть інший у «Моїх снастях».", "Hook lost. Buy a new one in the shop or choose a spare in My tackle.")
+			message = _t("Гачок втрачено. Оберіть запасний або безкоштовний стартовий комплект у «Моїх снастях».", "Hook lost. Choose a spare or the free starter kit in My tackle.")
 			if Loc.tackle.is_feeder():
 				var n := Loc.tackle.quantity(Loc.tackle.equipped.get("leader",""))
 				message = _t("Повідець із гачком втрачено. Оберіть інший у «Моїх снастях».","Hooklength lost. Select another one in My tackle.")
@@ -497,6 +504,13 @@ func _result() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(body,_t("Далі","Continue"),close_popup,true).name = "continue_fishing"
+
+
+func _release_catch(card: ColorRect) -> void:
+	if card != _popup or not rig.fight or rig.fight.state != rig.fight.State.LANDED: return
+	var f := rig.fight
+	if close_popup():
+		_level_notice(Loc.release_catch(f.species, f.grams, f.secret))
 
 
 func _live_catch() -> void:
@@ -605,10 +619,17 @@ func _bait_menu() -> void:
 	if Loc.tackle.live_rig() and Loc.tackle.overloaded(Gear.LIVE):
 		var message := _t("З живцем вага перевищує тест. Оберіть легший монтаж або сомове вудилище.","A minnow would overload this rod. Use a lighter rig or the Wels rod.")
 		_label(body,message,31,GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if count > 1 and Loc.tackle.bait_mounted:
+	if count > 1 and Loc.tackle.bait_mounted and Loc.tackle.bait_id != Gear.BREAD:
 		var warning := _t("Знята з гачка наживка зникне.", "Changing bait discards the piece on the hook.")
 		_label(body,warning,31,GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if count < Loc.tackle.available_baits().size():
+	if Gear.BREAD in Loc.tackle.available_baits():
+		var tip := _t("Хліб безкоштовний. На нього ловляться дрібна плітка й верховодка.", "Bread is free. Use it for small roach and bleak.")
+		if Loc.tackle.is_feeder(): tip = _t("На хліб із фідером ловиться дрібна плітка.", "Try free bread for small roach with a feeder.")
+		if water == "tisza": tip = _bread_hint()
+		var label := _label(body, tip, 32, MINT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif count < Loc.tackle.available_baits().size():
 		var msg := _t("Купуйте наживки в магазині на карті.", "Buy bait in the shop on the map.")
 		_label(body,msg,32,GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 

@@ -126,9 +126,49 @@ func _run():
 		assert(item.btn.is_visible_in_tree() and item.btn.size.x>30)
 		assert(Rect2(Vector2.ZERO,atlas.size).has_point(item.btn.get_global_rect().get_center()))
 	await snapshot("pins")
+	await check_water_access()
 	atlas._zoom_out_to_europe()
 	await frames(52)
 	assert(atlas._zoomed_country.is_empty())
 	print("MAP PASS touch, cancel, edges, holds, pins, zoom, UA/EN dock, badge, reward")
 	await drain_audio()
 	quit()
+
+
+func check_water_access():
+	assert(loc.level == 1 and loc.can_fish_at("dnipro") and not loc.can_fish_at("bad_id"))
+	assert(atlas._spot_markers.dnipro.halo.visible)
+	for pair in [["svitiaz", 7], ["tisza", 14]]:
+		var sid = pair[0]
+		var required = pair[1]
+		var marker = atlas._spot_markers[sid]
+		assert(not loc.can_fish_at(sid) and not marker.halo.visible)
+		loc.xp = loc.Economy.threshold(required) - 1
+		assert(loc.keep_fish("bleak", 20))
+		assert(loc.level == required - 1 and not loc.can_fish_at(sid))
+		assert(marker.btn.texture_normal == atlas.TEX_ICON_LOCK)
+		marker.btn.pressed.emit()
+		await frames(24)
+		for lang in ["uk", "en"]:
+			loc.set_language(lang)
+			await frames(3)
+			assert(loc.tr_key("water_level") % required in marker.lbl.text)
+			var fish = atlas._sheet_body.get_node("fish_here")
+			assert(fish.disabled and fish.text == loc.tr_key("water_unlock") % required)
+			assert(not atlas._sheet_body.get_node("species").disabled)
+			fish.pressed.emit()
+			assert(not atlas._transitioning and atlas._sheet_visible)
+		await snapshot("locked-" + sid)
+		loc.release_fish(0)
+		await frames(4)
+		assert(loc.level == required and loc.can_fish_at(sid))
+		assert(marker.halo.visible and marker.btn.texture_normal == atlas.TEX_ICON_PIN)
+		assert(marker.lbl.text == loc.tr_key("spot_" + sid + "_name"))
+		var unlocked = atlas._sheet_body.get_node("fish_here")
+		assert(not unlocked.disabled and unlocked.text == loc.tr_key("btn_fish_here"))
+		atlas._close_sheet()
+		await frames(20)
+		loc.load_settings()
+		assert(loc.level == required and loc.can_fish_at(sid))
+		await snapshot("opened-" + sid)
+	print("WATER PASS  Dnipro 1, Svitiaz 7, Tisza 14, locked entry, releases, language and reload")

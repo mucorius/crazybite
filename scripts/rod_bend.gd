@@ -6,6 +6,7 @@ extends RefCounted
 const N := 48
 var _turns := PackedVector3Array()
 var _segments := PackedFloat32Array()
+var _mean_turn := Vector3.ZERO
 var spine := PackedVector4Array()
 var _length := 0.
 var _axis := Vector2.UP
@@ -26,6 +27,7 @@ func configure(length_m: float, grip: float, bottom: bool, heavy := false, whip 
 	spine.resize(N+1)
 	_turns.resize(N+1)
 	_segments.resize(N+1)
+	_mean_turn = Vector3.ZERO
 	for i in N+1:
 		var u := float(i)/N
 		var t := maxf(0.,(u-grip)/(1.-grip))
@@ -35,6 +37,8 @@ func configure(length_m: float, grip: float, bottom: bool, heavy := false, whip 
 		# The bottom rig has a foreshortened blank. Float artwork already
 		# encodes the perspective in the strip's section coordinates.
 		_segments[i] = (1.46-.92*(u-.5/N))/N if bottom else 1./N
+		if whip and i > 0:
+			_mean_turn += (_turns[i-1]+_turns[i])*(.5*_segments[i])
 
 
 func _load_plane(extent: Vector2, aim: Vector2, entry: Vector2, distance_m: float) -> float:
@@ -49,9 +53,10 @@ func _load_plane(extent: Vector2, aim: Vector2, entry: Vector2, distance_m: floa
 	var range_m := maxf(.5,distance_m)
 	var width := (range_m+1.4)*2.65
 	if _whip:
-		# A fixed line draws in towards the angler near shore. Compensate
-		# for the extra projected length on tall phones.
-		width = (range_m+1.15)*1.78*minf(1.,2.1*extent.x/extent.y)
+		# At short range part of the drop below the tip is depth in
+		# perspective. Keep the bend plane responsive to a side run.
+		offset = lerpf(offset, line.x/extent.x, .48)
+		width = (range_m+1.15)*6.85*minf(1.,2.1*extent.x/extent.y)
 	var water := Vector3(offset*width,-.95,range_m+.5)
 	var pull := water-axis3*_span_m
 	# The axial component cannot create a bending moment. Removing it
@@ -82,6 +87,12 @@ func solve(extent: Vector2, butt: Vector2, aim: Vector2, entry: Vector2, distanc
 	if peak>limit*.74:
 		peak = limit*(1.-.26*exp((.74-peak/limit)/.26))
 	weights *= peak/maxf(.00001,total)
+	if _whip:
+		# Brace the grip against part of the predicted sideways tip motion.
+		# Rotate the entire bend plane together, leaving one uninterrupted arc.
+		var brace := -.82*_mean_turn.dot(weights)*_axis.cross(_normal)
+		_axis = _axis.rotated(brace)
+		_normal = _normal.rotated(brace)
 	var center := butt
 	var prev := _axis
 	for i in N+1:

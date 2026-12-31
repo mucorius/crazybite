@@ -466,7 +466,8 @@ func _update_pose(delta := 0.) -> void:
 		var side := fight.follow_line((anchor.x-_tip.x)/w,delta)*w*flight
 		bend_entry.x -= fight.line_lag*w*engage
 		var grip_offset := .052 if _bolo else .115
-		_base = _base.lerp(Vector2(w*(bearing+grip_offset)+.14*side,h*(.874+.018*strain)),engage)
+		var track := .14 if _bolo else .36
+		_base = _base.lerp(Vector2(w*(bearing+grip_offset)+track*side,h*(.874+.018*strain)),engage)
 		var clearance := maxf(0.,anchor.y-_tip.y)
 		# With a flexible whip the upper blank follows more of the pull.
 		var follow := .74 - (.48 if _bolo else .65)*strain

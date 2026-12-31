@@ -22,11 +22,11 @@ func _drag_lesson(scene: String) -> Dictionary:
 func _lessons() -> Array:
 	return [
 		_lesson(_t("Перша риболовля", "Your first trip"),
-			_t("На карті оберіть Дніпро. У «Моїх снастях» уже є махова вудка, волосінь, поплавець і гачок №16. Котушка для цієї вудки не потрібна. Перевірте, чи вибрано садок на 5 кг.",
-			"Choose the Dnipro on the map. Open My tackle to check your pole, line, float and size 16 hook. This starter rod works without a reel. Make sure the 5 kg keepnet is selected."), "shore",0,[[248,232,146,127]]),
+			_t("Почніть на Дніпрі. У «Моїх снастях» є безкоштовний комплект із маховою вудкою та гачком №16. Його можна зібрати знову. На рівні %d відкриється Світязь, а на рівні %d — Тиса.",
+			"Start on the Dnipro. In My tackle you can equip the free starter kit with a whip pole and a size 16 hook as often as you need. Lake Svitiaz opens at level %d and the Tisza at level %d.") % [Loc.Economy.WATER_LEVELS.svitiaz, Loc.Economy.WATER_LEVELS.tisza], "shore",0,[[248,232,146,127]]),
 		_lesson(_t("Наживка на гачку", "Bait the hook"),
-			_t("Для першого закиду залиште опариша. Кнопка показує залишок і відкриває інші наживки. Якщо змінити наживку, стара пропаде. Для кукурудзи візьміть гачок №12, 10, 8 або 6.",
-			"Start with a maggot. Tap the bait button to check your supply or switch baits. Changing bait discards the one on the hook. For sweetcorn use a size 12, 10, 8 or 6 hook."), "shore",630,[[263,717,120,853]]),
+			_t("Почніть із хліба. Він уже на гачку й ніколи не закінчується. Натисніть кнопку наживки, щоб вибрати іншу. Для кукурудзи візьміть гачок №12, 10, 8 або 6.",
+			"Bread is already selected and never runs out. Tap the bait button to switch to another bait. For sweetcorn use a size 12, 10, 8 or 6 hook."), "shore",630,[[263,717,120,853]]),
 		_lesson(_t("Перед закидом", "Before casting"),
 			_t("Щоб налаштувати закид, натисніть дві відстані біля лінійки. Нижче є кнопка для замішування прикормки. Обидві кнопки доступні, поки снасть у руках.",
 			"Tap the two distances beside the ruler to set up your cast. The bucket below opens the groundbait menu. Both are available while your rig is in hand."), "shore",330,[[272,374,117,470],[303,615,186,561]]),
@@ -40,8 +40,8 @@ func _lessons() -> Array:
 			_t("Цей крок можна пропустити. У «Спорядженні» купіть відро в «Аксесуарах» і суміш у «Прикормці». Перед закидом натисніть «Прикормка», виберіть суміш і замісіть її. Зробіть пальцем три кола, додайте воду й зробіть ще п’ять. Вийде шість кульок.",
 			"Optional step. In Gear, buy a bucket under Accessories and a mix under Groundbait. Before casting, tap Groundbait, pick a mix and start mixing. Stir for three circles, tap Add water, then stir for five more. One bag makes six balls."), "mix",270,[[142,455,223,341]]),
 		_lesson(_t("Закидання", "Make a cast"),
-			_t("Натисніть «Закинути» й дайте поплавцю стати вертикально. Щоб просто витягти снасть, натисніть «Підсікти» без клювання. Опариш, черв’як і кукурудза залишаться, а хліб і тісто витрачаються з кожним закидом.",
-			"Tap Cast and wait for the float to settle upright. To retrieve without a bite, tap Strike. Maggots, worms and corn stay on the hook after an empty cast. Bread and dough are used on every cast."), "shore",630,[[252,734,393,851]]),
+			_t("Натисніть «Закинути» й дайте поплавцю стати вертикально. Щоб просто витягти снасть, натисніть «Підсікти» без клювання. Тісто витрачається за кожного закиду. Хліб безкоштовний і не закінчується. На нього ловляться дрібна плітка й верховодка.",
+			"Tap Cast and wait for the float to settle upright. To retrieve without a bite, tap Strike. Each cast uses one piece of dough. Bread is free and never runs out. Use it for small roach and bleak."), "shore",630,[[252,734,393,851]]),
 		_lesson(_t("Підгодуйте точку", "Feed the spot"),
 			_t("Коли поплавець у воді, натисніть «Кинути». Корм діє 90 секунд у межах 5 м від точки, найкраще в центрі. Закидайте знову в те саме місце. Суміш «Лящ» найкраще приваблює ляща, а окуня не приваблює.",
 			"With the float in the water, tap Throw. The spot lasts 90 seconds and works up to 5 m away, strongest in the centre. Recast nearby. Bream mix especially attracts bream. Perch get no bonus."), "water",393,[[278,451,187,555]]),
@@ -62,8 +62,8 @@ func _lessons() -> Array:
 			_t("Риба легша за 1 кг виходить на берег автоматично, якщо підтягнути її впритул. Для риби від 1 кг потрібен підсак. Підведіть її на 1,8 м або ближче й натисніть підсак, коли він засвітиться.",
 			"Pull fish under 1 kg close to shore to land them automatically. For fish of 1 kg or more, bring them within 1.8 m and tap the landing net when it lights up. A small net is enough for the current float catches."), "fight",630,[[223,738,98,854]]),
 		_lesson(_t("Залишити чи відпустити", "Keep or release"),
-			_t("Досвід і запис у щоденнику ви вже отримали. Щоб продати рибу на ринку, покладіть її в садок. Якщо бракує місця, відпустіть рибу. Місткість садків не додається. Електронні ваги покажуть точну вагу.",
-			"Your XP and journal entry are already yours. Keep the fish to sell it at the market. Release it if there is no space. Only one keepnet counts at a time. Digital scales show the exact weight."), "catch",437,[[228,571,323,658]])
+			_t("Залиште рибу в садку для продажу або відпустіть її за додатковий досвід. Відпустити можна й із садка. Щоденник збереже ваш рекорд, а зірка позначить трофей.",
+			"Keep the fish to sell at the market or release it for extra XP. You can also release a fish from your keepnet. The journal saves your best weight either way. A star marks a trophy."), "catch",490,[[81,796,147,728],[439,796,382,728]])
 	]
 
 
@@ -117,7 +117,7 @@ func _feeder_lessons() -> Array:
 			"Fish from 1 kg need a landing net. Use the large one from 10 kg up. Bring the fish within 1.8 m and tap the net when it lights up. Check that you have room in your keepnet."),"fd_scoop",630,[[229,686,110,807]]),
 		_lesson(_t("Де взяти живця","Get live bait"),
 			_t("Купіть живця в магазині або спіймайте на поплавок верховодку до 100 г включно. Виберіть «На живця» під час огляду улову або в садку. Вага цієї рибки враховується під час закиду.",
-			"Buy live bait, or catch a bleak weighing up to 100 g with a float. Tap Use as live bait on the catch screen or in your keepnet. Its weight counts towards the casting limit."),"fd_bleak",405,[[428,487,311,615]]),
+			"Buy live bait, or catch a bleak weighing up to 100 g with a float. Tap Use as live bait on the catch screen or in your keepnet. Its weight counts towards the casting limit."),"fd_bleak",433,[[488,542,416,626]]),
 		_lesson(_t("На сома","Target wels"),
 			_t("Уночі на Дніпрі спробуйте 54 м. На Aero поставте ковзне грузило 60 г і повідець №2 чи №2/0 з живцем. Для великого сома зберіть Wels 300, котушку 10000, шнур 0,40 мм, силовий №4/0 або №5/0 та грузило 150 г. Корм не потрібен.",
 			"Try 54 m on the Dnipro at night. Fit the Aero with a 60 g running lead, #2 or #2/0 hooklength and a minnow. For large wels use Wels 300, a 10000 reel, 0.40 mm braid, heavy #4/0 or #5/0 and a 150 g lead. No feed needed."),"fd_night",362,[[127,502,222,435],[125,565,224,603]])

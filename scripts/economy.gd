@@ -29,6 +29,7 @@ const SECRETS := {
 }
 const SECRET_CHANCE := .05
 const START_GOLD := 200
+const WATER_LEVELS := {"dnipro": 1, "svitiaz": 7, "tisza": 14}
 
 
 static func trophy(id: String, grams: int) -> bool:
@@ -48,6 +49,12 @@ static func catch_xp(id: String, grams: int, secret: bool, first: bool) -> int:
 	if trophy(id,grams): base *= 2
 	if secret: base *= 3
 	return base + (15 if first else 0)
+
+
+# Returning a fish pays the same on the bank or later from the keepnet.
+# The one-off discovery reward is independent of what happens to the fish.
+static func release_xp(id: String, grams: int, secret: bool) -> int:
+	return maxi(1, roundi(catch_xp(id, grams, secret, false) * 0.1))
 
 
 # Costs 60, 90, 120, ... XP. Use cumulative XP to keep overflow on multi-level catches.

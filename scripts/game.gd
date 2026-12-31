@@ -150,6 +150,7 @@ var _sheet_animating: bool = false
 var _sheet_tween: Tween
 var _current_sheet_kind: String = ""
 var _selected_spot_id: String = ""
+var _displayed_level := 0
 
 var _fade_overlay: ColorRect
 var _transitioning: bool = false
@@ -256,6 +257,7 @@ func _process(delta: float) -> void:
 			var sid: String = UKRAINE_SPOTS[i]["id"]
 			var entry: Dictionary = _spot_markers[sid]
 			var halo: TextureRect = entry["halo"]
+			if not halo.visible: continue
 			var p := 0.5 + 0.5 * sin(_time_acc * 2.8 + float(i) * 1.4)
 			halo.modulate.a = 0.34 + 0.28 * p
 			var hs := 0.94 + 0.14 * p
@@ -445,6 +447,8 @@ func _setup_map_layers() -> void:
 		root.add_child(btn)
 
 		var tag_pill := PanelContainer.new()
+		# A language or level change can resize the label after the map has settled.
+		tag_pill.resized.connect(_center_spot_label.bind(tag_pill))
 		tag_pill.mouse_filter = Control.MOUSE_FILTER_STOP
 		tag_pill.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tag_pill.gui_input.connect(func(event: InputEvent):
@@ -581,8 +585,13 @@ func _apply_camera_transform() -> void:
 		if lbl.get_theme_font_size("font_size") != px:
 			lbl.add_theme_font_size_override("font_size", px)
 		pill.reset_size()
-		var pw := pill.get_combined_minimum_size().x
-		pill.position = Vector2(clampf(-pw * 0.5, 14.0 - pos.x, size.x - pw - 14.0 - pos.x), pin_sz * 0.14)
+		pill.position.y = pin_sz * 0.14
+		_center_spot_label(pill)
+
+
+func _center_spot_label(pill: PanelContainer) -> void:
+	var x := pill.get_parent_control().position.x
+	pill.position.x = clampf(-pill.size.x * 0.5, 14.0 - x, size.x - pill.size.x - 14.0 - x)
 
 
 # Markers share pointer handling with the map so a swipe can start on an icon.
@@ -933,8 +942,13 @@ func _update_region_bar_text() -> void:
 	_back_europe_btn.text = Loc.tr_key("map_back_europe")
 	var cid := _zoomed_country if _back_europe_btn.visible else _hovered_country
 	var info: Dictionary = _countries[cid if not cid.is_empty() else "ukraine"]
-	var status := "map_spots_3" if info.unlocked else "map_locked_badge"
-	_region_lbl.text = "%s • %s" % [Loc.tr_key(info.name_key), Loc.tr_key(status)]
+	var status := Loc.tr_key("map_locked_badge")
+	if info.unlocked:
+		var count := 0
+		for spot in UKRAINE_SPOTS:
+			if Loc.can_fish_at(spot.id): count += 1
+		status = Loc.tr_key("map_spots_open") % [count, UKRAINE_SPOTS.size()]
+	_region_lbl.text = "%s • %s" % [Loc.tr_key(info.name_key), status]
 	_layout_floating_bars()
 
 
@@ -1068,9 +1082,11 @@ func _return_to_main_menu() -> void:
 	)
 
 
-func _enter_fishing_scene(scene_path: String) -> void:
-	if _transitioning:
+func _enter_fishing_scene(sid: String) -> void:
+	if _transitioning or not Loc.can_fish_at(sid):
 		return
+	var scene_path := "res://scenes/fishing_%s.tscn" % sid
+	_close_sheet()
 	_transitioning = true
 	_fade_overlay.visible = true
 	var tw := create_tween()
@@ -1296,7 +1312,17 @@ func _populate_sheet(kind: String) -> void:
 		_sheet_body.add_child(species_btn)
 
 		var fish_btn := Button.new()
-		fish_btn.text = Loc.tr_key("btn_fish_here")
+		fish_btn.name = "fish_here"
+		fish_btn.disabled = not Loc.can_fish_at(_selected_spot_id)
+		if fish_btn.disabled:
+			fish_btn.text = Loc.tr_key("water_unlock") % Loc.Economy.WATER_LEVELS[_selected_spot_id]
+			fish_btn.icon = TEX_ICON_LOCK
+			fish_btn.add_theme_constant_override("icon_max_width", int(48 * s))
+			fish_btn.add_theme_constant_override("h_separation", int(14 * s))
+			fish_btn.add_theme_stylebox_override("disabled", _make_hud_pill_style(int(26 * s), int(24 * s), int(16 * s), HUD_BG_STRONG, HUD_BORDER))
+			fish_btn.add_theme_color_override("font_disabled_color", HUD_TEXT_GOLD)
+		else:
+			fish_btn.text = Loc.tr_key("btn_fish_here")
 		fish_btn.custom_minimum_size = Vector2(0, int(104 * s))
 		fish_btn.add_theme_font_override("font", _bold_font)
 		fish_btn.add_theme_font_size_override("font_size", int(36 * s))
@@ -1309,17 +1335,7 @@ func _populate_sheet(kind: String) -> void:
 		fish_btn.add_theme_color_override("font_color", UITheme.COL_TEXT_DARK)
 		fish_btn.add_theme_color_override("font_hover_color", UITheme.COL_TEXT_DARK)
 		fish_btn.add_theme_color_override("font_pressed_color", UITheme.COL_TEXT_DARK)
-		fish_btn.pressed.connect(func():
-			_close_sheet()
-			if _selected_spot_id == "svitiaz":
-				_enter_fishing_scene("res://scenes/fishing_svitiaz.tscn")
-			elif _selected_spot_id == "tisza":
-				_enter_fishing_scene("res://scenes/fishing_tisza.tscn")
-			elif _selected_spot_id == "dnipro":
-				_enter_fishing_scene("res://scenes/fishing_dnipro.tscn")
-			else:
-				_show_toast(Loc.tr_key("spot_coming_soon"))
-		)
+		fish_btn.pressed.connect(_enter_fishing_scene.bind(_selected_spot_id))
 		_sheet_body.add_child(fish_btn)
 
 	elif kind == "options":
@@ -1680,10 +1696,23 @@ func _apply_localized_texts() -> void:
 	for item in _nav_items:
 		(item["lbl"] as Label).text = Loc.tr_key(item["key"])
 		(item["btn"] as Button).accessibility_name = Loc.tr_key(item["key"])
+	_refresh_spot_access()
+
+
+func _refresh_spot_access() -> void:
+	_displayed_level = Loc.level
+	_update_region_bar_text()
 	for spot in UKRAINE_SPOTS:
 		var sid: String = spot["id"]
-		(_spot_markers[sid]["lbl"] as Label).text = Loc.tr_key(spot["name_key"])
-	_update_region_bar_text()
+		var entry: Dictionary = _spot_markers[sid]
+		var unlocked := Loc.can_fish_at(sid)
+		var caption := Loc.tr_key(spot["name_key"])
+		if not unlocked:
+			caption += "\n" + Loc.tr_key("water_level") % Loc.Economy.WATER_LEVELS[sid]
+		entry.lbl.text = caption
+		entry.btn.accessibility_name = caption
+		entry.btn.texture_normal = TEX_ICON_PIN if unlocked else TEX_ICON_LOCK
+		entry.halo.visible = unlocked
 	_apply_camera_transform()
 
 
@@ -1695,6 +1724,11 @@ func _on_language_changed(_lang: String) -> void:
 
 
 func _apply_visual_settings() -> void:
+	# A release from the keepnet can unlock a spot without leaving the map.
+	if _displayed_level != Loc.level:
+		_refresh_spot_access()
+		if _sheet_visible and _current_sheet_kind == "spot":
+			_populate_sheet("spot")
 	var pending := Loc.achievements.ready(Loc).size()
 	_award_count.visible = pending > 0
 	_award_count.text = str(pending)

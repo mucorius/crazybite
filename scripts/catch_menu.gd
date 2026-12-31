@@ -40,13 +40,17 @@ func _fish_image(parent: Node, id: String, w: int, h: int, tint := Color.WHITE) 
 	fit.call()
 
 
+func _exact_weight(grams: int) -> String:
+	if grams < 1000: return str(grams) + _t(" г"," g")
+	return ("%.3f" % (grams / 1000.)).replace(".",_t(",",".")) + _t(" кг"," kg")
+
+
 func _weight(grams: int) -> String:
 	var g := _t(" г"," g")
 	var kg := _t(" кг"," kg")
 	if grams == 0: return "0" + kg
 	if "scale" in Loc.tackle.owned:
-		if grams < 1000: return str(grams) + g
-		return ("%.3f" % (grams / 1000.)).replace(".",_t(",",".")) + kg
+		return _exact_weight(grams)
 	# Both the individual and combined weight use the same coarse bands.
 	if grams < 25: return _t("до 25 г","under 25 g")
 	var step := 25 if grams < 100 else (100 if grams < 500 else 250)
@@ -54,6 +58,25 @@ func _weight(grams: int) -> String:
 	var low := floori(float(grams)/step)*step
 	if grams < 1000: return "%d–%d" % [low,low+step] + g
 	return (str(low * .001) + "–" + str((low+step)*.001)).replace(".",_t(",",".")) + kg
+
+
+func _release_caption(fish) -> String:
+	var gain := Loc.Economy.release_xp(fish.species, fish.grams, fish.secret)
+	return _t("Відпустити", "Release") + "  +%d XP" % gain
+
+
+func _level_notice(bonus: int) -> void:
+	if bonus <= 0: return
+	var text := _t("Рівень %d", "Level %d") % Loc.level + "   •   +" + Loc.gold_text(bonus)
+	var notice := _label(self, text, 40, GOLD, true)
+	notice.add_theme_constant_override("outline_size", 12)
+	notice.add_theme_color_override("font_outline_color", NAVY)
+	notice.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	notice.position.y = 230
+	var tween := notice.create_tween()
+	tween.tween_interval(2.0)
+	tween.tween_property(notice, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(notice.queue_free)
 
 
 func _capacity(parent: Node) -> void:
