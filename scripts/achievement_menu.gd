@@ -78,7 +78,6 @@ func _goal(key: String) -> void:
 	var spec: Array = _awards.GOALS[key]
 	var target: int = spec[0]
 	var value := mini(_awards.progress(Loc,key),target)
-	var n := 0 if Loc.language=="uk" else 1
 	var ready := _awards.available(Loc,key)
 	var done := key in _awards.claimed
 	var frame := _panel(_rows,Color("302416") if ready else NAVY, GOLD if ready else Color("51616a"),22,22)
@@ -96,12 +95,12 @@ func _goal(key: String) -> void:
 		_image(icon,ICONS.get(key,preload("res://assets/ui/icon_masters.png")),119,119)
 	var content := _box(row,false,10)
 	var line := _box(content,true,14)
-	var caption := _label(line,spec[2+n],36,CREAM,true)
+	var caption := _label(line,_t(spec[2],spec[3]),36,CREAM,true)
 	caption.size_flags_horizontal = SIZE_EXPAND_FILL
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_image(line,Pearl,44,44)
 	_label(line,"+%d" % spec[1],32,GOLD,true)
-	var detail: String = spec[4+n]
+	var detail: String = _t(spec[4],spec[5])
 	if key in _awards.TROPHY_SPECIES:
 		var kg := str(Loc.Economy.FISH[key][1]*.001).replace(".",_t(",","."))
 		detail = detail.trim_suffix(".") + _t(" від %s кг."," of at least %s kg.") % kg

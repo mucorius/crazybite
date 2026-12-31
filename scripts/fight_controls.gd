@@ -40,7 +40,6 @@ var _pull := ColorRect.new()
 var _dial := Control.new()
 var _dial_band: ArrayMesh
 var _feedback := Control.new()
-var _uk: bool
 var _net_center: Vector2
 var _net_icon: Texture2D
 var _pulse := 0.
@@ -102,7 +101,6 @@ func start(model: Fight) -> void:
 	if fight.needs_net():
 		var net := Loc.tackle.landing_net(fight.grams)
 		_net_icon = Art.accessory(net if net else fight.required_net())
-	_uk = Loc.language == "uk"
 	show()
 	_feedback.queue_redraw()
 	_layout()
@@ -257,17 +255,17 @@ func _draw() -> void:
 	draw_circle(pivot,13.,BRASS,true,-1.,true)
 	draw_circle(pivot,8.,GOLD,true,-1.,true)
 	var danger := fight.tension >= Fight.DANGER
-	var title := "НАТЯГ" if _uk else "TENSION"
-	if fight.paying_out: title = "РИВОК" if _uk else "RUN"
+	var title := Loc.localized("НАТЯГ", "TENSION")
+	if fight.paying_out: title = Loc.localized("РИВОК", "RUN")
 	var warning := fight.slack >= Fight.SLACK_WARNING
 	if warning and not danger:
-		title = "СЛАБКИЙ НАТЯГ" if _uk else "SLACK LINE"
+		title = Loc.localized("СЛАБКИЙ НАТЯГ", "SLACK LINE")
 		if fight.loose_drag:
-			title = "ЗАТЯГНІТЬ ФРИКЦІОН" if _uk else "TIGHTEN DRAG"
-	if danger: title = "ПОСЛАБТЕ!" if _uk else "EASE OFF!"
+			title = Loc.localized("ЗАТЯГНІТЬ ФРИКЦІОН", "TIGHTEN DRAG")
+	if danger: title = Loc.localized("ПОСЛАБТЕ!", "EASE OFF!")
 	_text(self,c-Vector2(0,245),title,35 if warning else 38,Color("ffad79") if danger or warning else GOLD)
 	if Loc.debug_enabled:
-		_text(self,c-Vector2(0,183),("%.1f" % fight.distance)+(" м" if _uk else " m"),36,Color.WHITE)
+		_text(self,c-Vector2(0,183),("%.1f" % fight.distance).replace(".", Loc.localized(",", ".")) + Loc.localized(" м", " m"),36,Color.WHITE)
 	if fight.needs_net(): _draw_net()
 	_draw_rail()
 
@@ -315,13 +313,13 @@ func _cap_text() -> void:
 	_text(_cap_label,center,str(fight.drag),42,Color("fff1d2"),false)
 	_text(_cap_label,center+_fine_mark(-1),"−",32,Color("97edb8"),false)
 	_text(_cap_label,center+_fine_mark(1),"+",32,Color("ffa374"),false)
-	_text(_cap_label,center+Vector2(0.,143.),"Фрикціон" if _uk else "Drag",32,GOLD)
+	_text(_cap_label,center+Vector2(0.,143.),Loc.localized("Фрикціон", "Drag"),32,GOLD)
 
 
 func _captions() -> void:
 	if not fight: return
 	var p := _pull.size*.5
-	_text(_feedback,p,("МОТАТИ" if _uk else "REEL") if fight.reel else ("ТЯГТИ" if _uk else "PULL"),43,Color("512707"),false)
+	_text(_feedback,p,(Loc.localized("МОТАТИ", "REEL")) if fight.reel else (Loc.localized("ТЯГТИ", "PULL")),43,Color("512707"),false)
 
 
 func _capsule(a: Vector2, b: Vector2, radius: float, color: Color) -> void:
@@ -339,6 +337,6 @@ func _draw_net() -> void:
 	draw_circle(c,111.,GOLD if ready_now else BRASS,true,-1.,true)
 	draw_circle(c,104.,Color("794018") if ready_now else INK,true,-1.,true)
 	draw_texture_rect(_net_icon,Rect2(c-Vector2(70,87),Vector2(140,140)),false,Color.WHITE if ready_now else Color("ffffff88"))
-	_text(self,c+Vector2(0,68),"ПІДСАК" if _uk else "NET",32,GOLD if ready_now else BRASS)
+	_text(self,c+Vector2(0,68),Loc.localized("ПІДСАК", "NET"),32,GOLD if ready_now else BRASS)
 	if ready_now:
-		_text(self,c+Vector2(94.*_inward,-161),"Беріть підсак!" if _uk else "Use the net!",35,GOLD)
+		_text(self,c+Vector2(94.*_inward,-161),Loc.localized("Беріть підсак!", "Use the net!"),35,GOLD)

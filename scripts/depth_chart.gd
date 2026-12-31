@@ -183,7 +183,7 @@ func _draw() -> void:
 	for i in 6:
 		var y := corner.y + area.size.y*i/5.
 		draw_line(Vector2(corner.x,y),Vector2(end.x,y),GRID,2.)
-		var label := ("%.1f" % (_scale*i/50.)).replace(".","," if Loc.language=="uk" else ".")
+		var label := ("%.1f" % (_scale*i/50.)).replace(".",Loc.localized(",", "."))
 		draw_string(_font,Vector2(0,y+9),label,HORIZONTAL_ALIGNMENT_RIGHT,72,25,INK)
 	for m in range(ceili(_left),floori(_left+SPAN)+1):
 		var x := _point(m,area).x
@@ -198,7 +198,7 @@ func _draw() -> void:
 	draw_circle(p,14.,Color("183439"),true,-1.,true)
 	draw_circle(p,10.,GOLD,true,-1.,true)
 	var x := clampf(p.x,60.,size.x-60.)
-	draw_string(_font, Vector2(x-60,36),str(distance)+(" м" if Loc.language=="uk" else " m"),HORIZONTAL_ALIGNMENT_CENTER,120,31,GOLD)
+	draw_string(_font, Vector2(x-60,36),str(distance)+(Loc.localized(" м", " m")),HORIZONTAL_ALIGNMENT_CENTER,120,31,GOLD)
 	_draw_overview()
 
 

@@ -13,7 +13,7 @@ func _run():
 	var Book = load("res://scripts/journal_menu.gd")
 	loc.language = "uk"
 	assert(loc.gold_text(21)=="21 монета" and loc.gold_text(32)=="32 монети" and loc.gold_text(112)=="112 монет")
-	for language in ["uk","en"]:
+	for language in loc.SUPPORTED_LANGS:
 		loc.language = language
 		for place in ["","dnipro","tisza","svitiaz"]:
 			loc.journal.discoveries.clear()

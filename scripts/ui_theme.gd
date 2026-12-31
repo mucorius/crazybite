@@ -67,7 +67,7 @@ static func privacy_section(scale_factor: float) -> VBoxContainer:
 
 static func cast_credit() -> Label:
 	var credit := Label.new()
-	var title := "Звук закидання · адаптовано" if Loc.language == "uk" else "Cast sound · adapted"
+	var title := Loc.localized("Звук закидання · адаптовано", "Cast sound · adapted")
 	credit.text = title + " · Lake fishing.wav · juskiddink · CC BY 4.0"
 	credit.text += "\nfreesound.org/s/102828/  ·  creativecommons.org/licenses/by/4.0/"
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

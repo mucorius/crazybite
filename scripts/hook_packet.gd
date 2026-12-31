@@ -106,7 +106,7 @@ func _draw() -> void:
 	var series := "WELS" if heavy else "FEEDER"
 	if not leader: series = "CARP" if str(_item.size)=="6" else "MATCH"
 	_type(series,6,198,226,49,INK)
-	_type("QTY",254,192,42,19,SILVER)
+	_type(Loc.localized("ШТ.", "QTY"),254,192,42,19,SILVER)
 	_type(str(_item.pack),295,196,61,49,PAPER)
 	var w := 109 if leader else 178
 	draw_rect(Rect2(0,214,w,63),INK)
@@ -119,13 +119,13 @@ func _draw() -> void:
 		draw_line(Vector2(246,215),Vector2(238,276),INK,3,true)
 		_type("%d cm"%_item.cm,250,261,102,40,INK)
 	else:
-		_type("HOOKS",182,260,173,42,INK)
+		_type(Loc.localized("ГАЧКИ", "HOOKS"),182,260,173,42,INK)
 	draw_rect(Rect2(0,274,360,4),INK)
 	draw_rect(Rect2(12,285,154,124),STEEL)
 	draw_rect(Rect2(17,290,144,114),Color.WHITE)
 	_hook(heavy)
 	draw_rect(Rect2(0,416,360,12),stripe)
-	_type("LOOP" if leader else "SINGLE",12,464,134,32,PAPER)
+	_type(Loc.localized("ПЕТЛЯ", "LOOP") if leader else Loc.localized("ОДИНАРНИЙ", "SINGLE"),12,464,134,32,PAPER)
 	draw_line(Vector2(151,453),Vector2(272,453),STEEL,3,true)
 	if leader:
 		var loop := PackedVector2Array()

@@ -154,7 +154,7 @@ func _show(tab: int) -> void:
 	_label(heading,lesson.title,45,INK,true).size_flags_horizontal = SIZE_EXPAND_FILL
 	_label(heading,"%02d / %02d" % [_step+1,steps.size()],33,BRONZE,true)
 	var shot := AtlasTexture.new()
-	shot.atlas = load("res://assets/guide/%s_%s.webp" % [_t("uk","en"),lesson.scene])
+	shot.atlas = load("res://assets/guide/%s_%s.webp" % [Loc.language,lesson.scene])
 	shot.region = Rect2(0,lesson.top,540,330)
 	shot.filter_clip = true
 	var picture := _image(_panel(_panel_root,NAVY,EDGE,6,6),shot,0,550)

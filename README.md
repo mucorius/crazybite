@@ -24,7 +24,9 @@
 
 At dawn on the Dnipro you save a tiny bleak for live bait. Fourteen hours later you’re still on the same bank, the bite alarm is ringing and the reel is screaming. So much for “just five minutes.”
 
-Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English** or **Ukrainian**.
+Crazy Bite! is a mobile fishing sim set on three Ukrainian waters. Fish a float, work a feeder or rig a heavy rod for catfish. Play in portrait mode in **English**, **Ukrainian** or **German**.
+
+**Auf Deutsch spielen** · Wähle auf dem Startbildschirm oder auf der Karte unter [Einstellungen → Sprache](docs/screenshots/settings-de.png) **Deutsch** aus. Öffne im Fangbuch den [Angelguide](docs/screenshots/guide-de.png). In 33 bebilderten Lektionen lernst du, wie du mit Pose oder Futterkorb angelst.
 
 ## On the water
 

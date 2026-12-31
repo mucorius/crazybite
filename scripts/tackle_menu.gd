@@ -121,7 +121,7 @@ func _title(id: String) -> String:
 		"reel": return _slot_name("reel") + " " + str(item.size)
 		"hook":
 			if id == "hook6": return _t("Короповий №6", "Carp hook #6")
-			return _slot_name("hook") + " №" + str(item.size)
+			return _t("Гачок №", "Hook #") + str(item.size)
 		"line":
 			var kind := _t("Шнур", "Braid") if item.type == "braid" else _slot_name("line")
 			return kind + "  " + _diameter(item.diameter) + _t(" мм", " mm")

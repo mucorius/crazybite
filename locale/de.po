@@ -1,0 +1,2335 @@
+# German translation of Crazy Bite!
+# The English source text is the key used by Loc.localized().
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: scripts/loc.gd
+msgid "Debug mode"
+msgstr "Debug-Modus"
+
+#: scripts/loc.gd
+msgid "Balances, time and weather"
+msgstr "Guthaben, Uhrzeit und Wetter"
+
+#: scripts/loc.gd
+msgid "Weather"
+msgstr "Wetter"
+
+#: scripts/loc.gd
+msgid "Auto"
+msgstr "Automatisch"
+
+#: scripts/loc.gd
+msgid "Clear"
+msgstr "Klar"
+
+#: scripts/loc.gd
+msgid "Rain"
+msgstr "Regen"
+
+#: scripts/loc.gd
+msgid "Gold"
+msgstr "Gold"
+
+#: scripts/loc.gd
+msgid "Pearls"
+msgstr "Perlen"
+
+#: scripts/loc.gd
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: scripts/loc.gd
+msgid "Apply"
+msgstr "Übernehmen"
+
+#: scripts/loc.gd
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: scripts/loc.gd
+msgid "Check the entered values"
+msgstr "Bitte prüfe deine Eingaben"
+
+#: scripts/loc.gd
+msgid "START GAME"
+msgstr "SPIEL STARTEN"
+
+#: scripts/loc.gd
+msgid "Achievements"
+msgstr "Erfolge"
+
+#: scripts/loc.gd
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: scripts/loc.gd
+msgid "Game Settings"
+msgstr "Spieleinstellungen"
+
+#: scripts/loc.gd
+msgid "Language"
+msgstr "Sprache"
+
+#: scripts/loc.gd
+msgid "Music"
+msgstr "Musik"
+
+#: scripts/loc.gd
+msgid "Nature Sounds"
+msgstr "Naturgeräusche"
+
+#: scripts/loc.gd
+msgid "Sound Effects"
+msgstr "Soundeffekte"
+
+#: scripts/loc.gd
+msgid "Left-handed mode"
+msgstr "Linkshändermodus"
+
+#: scripts/loc.gd
+msgid "Cast, strike and reel on the left"
+msgstr "Auswerfen, Anschlagen und Einholen links"
+
+#: scripts/loc.gd
+msgid "Show FPS"
+msgstr "FPS anzeigen"
+
+#: scripts/loc.gd
+msgid "Show frames per second in the upper left corner"
+msgstr "Bilder pro Sekunde oben links einblenden"
+
+#: scripts/loc.gd
+msgid "Float Magnifier"
+msgstr "Posenlupe"
+
+#: scripts/loc.gd
+msgid "Show a close-up of the float after casting"
+msgstr "Zeigt die Pose nach dem Auswerfen vergrößert"
+
+#: scripts/loc.gd
+msgid "Privacy policy"
+msgstr "Datenschutz"
+
+#: scripts/loc.gd
+msgid "Crazy Bite! runs offline. The game does not require an account, collect or transmit personal data, or share your information with other parties. It has no ads or analytics services.\n\nThe game reads your device language to choose the initial language. It stores settings, tackle names, catches and progress in the app’s private storage so you can resume playing. These records stay on your device until you clear the app’s storage in Android settings or uninstall it. Clearing storage permanently erases your progress.\n\nFor privacy questions, email hello@fireflyteam.org. You can also reach @mucorius at github.com/mucorius/crazybite/issues. GitHub posts are public. Please leave out personal details. Google Play and GitHub handle your use of their services under their own privacy policies."
+msgstr "Crazy Bite! funktioniert offline. Du brauchst kein Konto. Das Spiel erhebt oder überträgt keine personenbezogenen Daten und gibt keine Informationen über dich an Dritte weiter. Es enthält weder Werbung noch Analysedienste.\n\nBeim ersten Start richtet sich die Sprache des Spiels nach der Gerätesprache. Einstellungen, Namen deiner Montagen, Fänge und Spielfortschritt werden im privaten Speicher der App abgelegt. So kannst du später weiterspielen. Die Daten bleiben auf deinem Gerät, bis du in den Android-Einstellungen die App-Daten löschst oder das Spiel deinstallierst. Dein Spielfortschritt lässt sich danach nicht wiederherstellen.\n\nBei Fragen zum Datenschutz erreichst du uns unter hello@fireflyteam.org oder @mucorius unter github.com/mucorius/crazybite/issues. Beiträge auf GitHub sind öffentlich. Gib dort keine persönlichen Daten an. Für Google Play und GitHub gelten die Datenschutzbestimmungen der jeweiligen Anbieter."
+
+#: scripts/loc.gd
+msgid "Visual Effects"
+msgstr "Grafikeffekte"
+
+#: scripts/loc.gd
+msgid "Water, fire, particles & ambience"
+msgstr "Wellen, Feuer, Partikel und Atmosphäre"
+
+#: scripts/loc.gd
+msgid "ON"
+msgstr "AN"
+
+#: scripts/loc.gd
+msgid "OFF"
+msgstr "AUS"
+
+#: scripts/loc.gd
+msgid "Gameplay Starts Here"
+msgstr "Hier beginnt das Spiel"
+
+#: scripts/loc.gd
+msgid "First fishing location"
+msgstr "Erster Angelplatz"
+
+#: scripts/loc.gd
+msgid "← Back to Menu"
+msgstr "← Zurück zum Menü"
+
+#: scripts/loc.gd
+msgid "Ukraine"
+msgstr "Ukraine"
+
+#: scripts/loc.gd
+msgid "Germany"
+msgstr "Deutschland"
+
+#: scripts/loc.gd
+msgid "Czechia"
+msgstr "Tschechien"
+
+#: scripts/loc.gd
+msgid "Great Britain"
+msgstr "Großbritannien"
+
+#: scripts/loc.gd
+msgid "Europe Map"
+msgstr "Europakarte"
+
+#: scripts/loc.gd
+msgid "← Europe"
+msgstr "← Europa"
+
+#: scripts/loc.gd
+msgid "%d of %d open"
+msgstr "%d von %d offen"
+
+#: scripts/loc.gd
+msgid "Locked"
+msgstr "Gesperrt"
+
+#: scripts/loc.gd
+msgid "Region is locked — coming soon!"
+msgstr "Diese Region ist bald verfügbar!"
+
+#: scripts/loc.gd
+msgid "Tap to explore fishing spots"
+msgstr "Tippe hier, um die Gewässer zu erkunden"
+
+#: scripts/loc.gd
+msgid "Lake Svitiaz"
+msgstr "Switjas-See"
+
+#: scripts/loc.gd
+msgid "Volyn • Shatsk Lakes"
+msgstr "Wolhynien • Schazker Seen"
+
+#: scripts/loc.gd
+msgid "Crystal-clear waters and deep drop-offs."
+msgstr "Kristallklares Wasser und steile Abbruchkanten."
+
+#: scripts/loc.gd
+msgid "Tisza River"
+msgstr "Theiß"
+
+#: scripts/loc.gd
+msgid "Zakarpattia • Mountain River"
+msgstr "Transkarpatien • Gebirgsfluss"
+
+#: scripts/loc.gd
+msgid "Swift Carpathian currents through Zakarpattia valleys."
+msgstr "Ein reißender Fluss in den Tälern der Karpaten."
+
+#: scripts/loc.gd
+msgid "Dnipro River"
+msgstr "Dnipro"
+
+#: scripts/loc.gd
+msgid "Central Ukraine • Main channel"
+msgstr "Zentralukraine • Hauptstrom"
+
+#: scripts/loc.gd
+msgid "Wide channels, bays, and deep ledges."
+msgstr "Breites Flussbett mit Buchten und tiefen Kanten."
+
+#: scripts/loc.gd
+msgid "FISH HERE"
+msgstr "HIER ANGELN"
+
+#: scripts/loc.gd scripts/catch_menu.gd scripts/float_fishing.gd scripts/achievement_menu.gd
+msgid "Level %d"
+msgstr "Stufe %d"
+
+#: scripts/loc.gd
+msgid "Unlocks at level %d"
+msgstr "Ab Stufe %d verfügbar"
+
+#: scripts/loc.gd
+msgid "Fish species"
+msgstr "Fischarten"
+
+#: scripts/loc.gd
+msgid "My tackle"
+msgstr "Mein Gerät"
+
+#: scripts/loc.gd
+msgid "Fishing gameplay for this spot is coming next!"
+msgstr "Hier kannst du bald angeln!"
+
+#: scripts/loc.gd
+msgid "This section is coming soon"
+msgstr "Dieser Bereich ist bald verfügbar"
+
+#: scripts/loc.gd
+msgid "← Back to Title Screen"
+msgstr "← Zum Startbildschirm"
+
+#: scripts/loc.gd
+msgid "Market"
+msgstr "Markt"
+
+#: scripts/loc.gd
+msgid "Shop"
+msgstr "Laden"
+
+#: scripts/loc.gd
+msgid "Tackle"
+msgstr "Gerät"
+
+#: scripts/loc.gd
+msgid "Journal"
+msgstr "Fangbuch"
+
+#: scripts/loc.gd
+msgid "%d gold"
+msgstr "%d Gold"
+
+#: scripts/game.gd
+msgid "Lv."
+msgstr "St."
+
+#: scripts/ui_theme.gd
+msgid "Cast sound · adapted"
+msgstr "Wurfgeräusch · bearbeitet"
+
+#: scripts/fishing_location.gd
+msgid "← Map"
+msgstr "← Karte"
+
+#: scripts/fight_controls.gd
+msgid "TENSION"
+msgstr "SPANNUNG"
+
+#: scripts/fight_controls.gd
+msgid "RUN"
+msgstr "FLUCHT"
+
+#: scripts/fight_controls.gd
+msgid "SLACK LINE"
+msgstr "SCHNUR LOCKER"
+
+#: scripts/fight_controls.gd
+msgid "TIGHTEN DRAG"
+msgstr "BREMSE ANZIEHEN"
+
+#: scripts/fight_controls.gd
+msgid "EASE OFF!"
+msgstr "NACHGEBEN!"
+
+#: scripts/fight_controls.gd scripts/tackle_menu.gd scripts/float_fishing.gd scripts/journal_menu.gd scripts/depth_chart.gd
+msgid " m"
+msgstr " m"
+
+#: scripts/fight_controls.gd
+msgid "Drag"
+msgstr "Bremse"
+
+#: scripts/fight_controls.gd scripts/float_fishing.gd
+msgid "REEL"
+msgstr "KURBELN"
+
+#: scripts/fight_controls.gd
+msgid "PULL"
+msgstr "ZIEHEN"
+
+#: scripts/fight_controls.gd
+msgid "NET"
+msgstr "KESCHER"
+
+#: scripts/fight_controls.gd
+msgid "Use the net!"
+msgstr "Jetzt keschern!"
+
+#: scripts/tackle.gd
+msgid "Aero 100 feeder"
+msgstr "Feederrute Aero 100"
+
+#: scripts/tackle.gd
+msgid "Wels 300 catfish"
+msgstr "Welsrute Wels 300"
+
+#: scripts/tackle.gd
+msgid "Aero XR 5000"
+msgstr "Aero XR 5000"
+
+#: scripts/tackle.gd
+msgid "N’Zon 6000"
+msgstr "N’Zon 6000"
+
+#: scripts/tackle.gd
+msgid "Wels Power 10000"
+msgstr "Wels Power 10000"
+
+#: scripts/tackle.gd
+msgid "Roach, crucian"
+msgstr "Rotauge, Karausche"
+
+#: scripts/tackle.gd
+msgid "Bream, perch"
+msgstr "Brasse, Barsch"
+
+#: scripts/tackle.gd
+msgid "Bream, tench, chub"
+msgstr "Brasse, Schleie, Döbel"
+
+#: scripts/tackle.gd
+msgid "Carp, barbel"
+msgstr "Karpfen, Barbe"
+
+#: scripts/tackle.gd
+msgid "Carp, eel"
+msgstr "Karpfen, Aal"
+
+#: scripts/tackle.gd
+msgid "Large carp, wels"
+msgstr "Großkarpfen, Wels"
+
+#: scripts/tackle.gd
+msgid "Wels · live bait"
+msgstr "Wels · Köderfisch"
+
+#: scripts/tackle.gd
+msgid "Catfish · Wels 300"
+msgstr "Wels · Wels 300"
+
+#: scripts/tackle.gd
+msgid "Heavy #4/0"
+msgstr "Starkes Vorfach Gr. 4/0"
+
+#: scripts/tackle.gd
+msgid "Trophy wels · Wels 300"
+msgstr "Kapitaler Wels · Wels 300"
+
+#: scripts/tackle.gd
+msgid "Heavy #5/0"
+msgstr "Starkes Vorfach Gr. 5/0"
+
+#: scripts/tackle.gd
+msgid "Oval cage · 30 g"
+msgstr "Ovaler Futterkorb · 30 g"
+
+#: scripts/tackle.gd
+msgid "Box cage · 50 g"
+msgstr "Eckiger Futterkorb · 50 g"
+
+#: scripts/tackle.gd
+msgid "Gripper cage · 75 g"
+msgstr "Krallenkorb · 75 g"
+
+#: scripts/tackle.gd
+msgid "Running lead · 60 g"
+msgstr "Laufblei · 60 g"
+
+#: scripts/tackle.gd
+msgid "Wels lead · 150 g"
+msgstr "Welsblei · 150 g"
+
+#: scripts/tackle.gd scripts/tackle_menu.gd
+msgid "Bankstick"
+msgstr "Rutenhalter"
+
+#: scripts/tackle.gd
+msgid "Clip-on bells"
+msgstr "Rutenglöckchen"
+
+#: scripts/tackle.gd
+msgid "Live bait"
+msgstr "Köderfisch"
+
+#: scripts/tackle.gd
+msgid "Bucket"
+msgstr "Eimer"
+
+#: scripts/tackle.gd
+msgid "Bream"
+msgstr "Brasse"
+
+#: scripts/tackle.gd
+msgid "Universal"
+msgstr "Universal"
+
+#: scripts/tackle.gd
+msgid "Carp"
+msgstr "Karpfen"
+
+#: scripts/tackle.gd
+msgid "Worm"
+msgstr "Wurm"
+
+#: scripts/tackle.gd
+msgid "Maggot"
+msgstr "Made"
+
+#: scripts/tackle.gd
+msgid "Bread"
+msgstr "Brot"
+
+#: scripts/tackle.gd
+msgid "Dough"
+msgstr "Teig"
+
+#: scripts/tackle.gd
+msgid "Sweetcorn"
+msgstr "Mais"
+
+#: scripts/tackle_menu.gd
+msgid "Hooklengths"
+msgstr "Vorfächer"
+
+#: scripts/tackle_menu.gd
+msgid "Feeders & leads"
+msgstr "Körbe & Bleie"
+
+#: scripts/tackle_menu.gd
+msgid "Accessories"
+msgstr "Zubehör"
+
+#: scripts/tackle_menu.gd scripts/float_fishing.gd
+msgid "Groundbait"
+msgstr "Futter"
+
+#: scripts/tackle_menu.gd scripts/journal_menu.gd
+msgid "Depth charts"
+msgstr "Tiefenkarten"
+
+#: scripts/tackle_menu.gd
+msgid "Rod"
+msgstr "Rute"
+
+#: scripts/tackle_menu.gd
+msgid "Reel"
+msgstr "Rolle"
+
+#: scripts/tackle_menu.gd
+msgid "Line"
+msgstr "Schnur"
+
+#: scripts/tackle_menu.gd scripts/journal_menu.gd scripts/float_guide.gd
+msgid "Float"
+msgstr "Pose"
+
+#: scripts/tackle_menu.gd
+msgid "Hook"
+msgstr "Haken"
+
+#: scripts/tackle_menu.gd scripts/float_fishing.gd
+msgid "Bait"
+msgstr "Köder"
+
+#: scripts/tackle_menu.gd
+msgid "Keepnets"
+msgstr "Setzkescher"
+
+#: scripts/tackle_menu.gd
+msgid "Scales"
+msgstr "Waagen"
+
+#: scripts/tackle_menu.gd
+msgid "Landing nets"
+msgstr "Kescher"
+
+#: scripts/tackle_menu.gd
+msgid "Braid"
+msgstr "Geflecht"
+
+#: scripts/tackle_menu.gd
+msgid "Hooks"
+msgstr "Haken"
+
+#: scripts/tackle_menu.gd
+msgid "Hooklength"
+msgstr "Vorfach"
+
+#: scripts/tackle_menu.gd scripts/catch_menu.gd scripts/float_fishing.gd scripts/achievement_menu.gd scripts/journal_menu.gd scripts/depth_chart.gd
+msgid "."
+msgstr ","
+
+#: scripts/tackle_menu.gd
+msgid "0."
+msgstr "0,"
+
+#: scripts/tackle_menu.gd
+msgid "FG Groundbait"
+msgstr "FG Lockfutter"
+
+#: scripts/tackle_menu.gd
+msgid "Hooklength #"
+msgstr "Vorfach Gr. "
+
+#: scripts/tackle_menu.gd
+msgid "Whip pole"
+msgstr "Stipprute"
+
+#: scripts/tackle_menu.gd
+msgid "Bolognese rod"
+msgstr "Bologneserute"
+
+#: scripts/tackle_menu.gd
+msgid "Stick float"
+msgstr "Stabpose"
+
+#: scripts/tackle_menu.gd
+msgid "Pear float"
+msgstr "Birnenpose"
+
+#: scripts/tackle_menu.gd
+msgid "Keepnet  "
+msgstr "Setzkescher  "
+
+#: scripts/tackle_menu.gd scripts/catch_menu.gd
+msgid " kg"
+msgstr " kg"
+
+#: scripts/tackle_menu.gd
+msgid "Small landing net"
+msgstr "Kleiner Kescher"
+
+#: scripts/tackle_menu.gd
+msgid "Large landing net"
+msgstr "Großer Kescher"
+
+#: scripts/tackle_menu.gd
+msgid "Digital scales"
+msgstr "Digitalwaage"
+
+#: scripts/tackle_menu.gd
+msgid "Carp hook #6"
+msgstr "Karpfenhaken Gr. 6"
+
+#: scripts/tackle_menu.gd
+msgid " mm"
+msgstr " mm"
+
+#: scripts/tackle_menu.gd
+msgid "Fibreglass • reinforced guides • rubber grip"
+msgstr "Glasfaser • verstärkte Ringe • Gummigriff"
+
+#: scripts/tackle_menu.gd
+msgid "Carbon • cork & EVA • three tips"
+msgstr "Carbon • Kork und EVA • drei Spitzen"
+
+#: scripts/tackle_menu.gd
+msgid "%s cm/turn • %s m/s"
+msgstr "%s cm/Umdr. • %s m/s"
+
+#: scripts/tackle_menu.gd
+msgid "%s∶1  •  %d g  •  drag %d kg"
+msgstr "%s∶1  •  %d g  •  Bremskraft %d kg"
+
+#: scripts/tackle_menu.gd
+msgid "Ø%s mm · %d cm · %s kg"
+msgstr "Ø%s mm · %d cm · %s kg"
+
+#: scripts/tackle_menu.gd
+msgid "Pack of %d  •  Stock %d"
+msgstr "%d Stück  •  Vorrat %d"
+
+#: scripts/tackle_menu.gd
+msgid "Wels 300 • no groundbait"
+msgstr "Wels 300 • ohne Futter"
+
+#: scripts/tackle_menu.gd
+msgid "No feed • line runs freely"
+msgstr "Ohne Futter • freier Schnurlauf"
+
+#: scripts/tackle_menu.gd
+msgid "Still water"
+msgstr "Stillwasser"
+
+#: scripts/tackle_menu.gd
+msgid "Gentle current"
+msgstr "Schwache Strömung"
+
+#: scripts/tackle_menu.gd
+msgid "Strong current"
+msgstr "Starke Strömung"
+
+#: scripts/tackle_menu.gd
+msgid "+%d g mix • %d g loaded"
+msgstr "+%d g Futter • gefüllt %d g"
+
+#: scripts/tackle_menu.gd
+msgid "Required for feeder and wels rods. Buy once for both."
+msgstr "Für Feeder- und Welsruten. Ein Halter reicht für beide."
+
+#: scripts/tackle_menu.gd
+msgid "Clip on after casting. Rings on a bite."
+msgstr "Nach dem Wurf anklemmen. Klingelt beim Biss."
+
+#: scripts/tackle_menu.gd
+msgid "Wels • #2, 2/0, 4/0, 5/0\n5 × 25 g • Stock %d"
+msgstr "Wels • Gr. 2, 2/0, 4/0, 5/0\n5 × 25 g • Vorrat %d"
+
+#: scripts/tackle_menu.gd
+msgid "For mixing groundbait"
+msgstr "Zum Anmischen von Futter"
+
+#: scripts/tackle_menu.gd
+msgid "coarse fish"
+msgstr "Friedfische"
+
+#: scripts/tackle_menu.gd
+msgid "heavy bottom mix"
+msgstr "schweres Grundfutter"
+
+#: scripts/tackle_menu.gd
+msgid "also attracts roach"
+msgstr "lockt auch Rotaugen an"
+
+#: scripts/tackle_menu.gd
+msgid " • 1 kg • %d × %d g\nStock %d"
+msgstr " • 1 kg • %d × %d g\nVorrat %d"
+
+#: scripts/tackle_menu.gd
+msgid "1 kg  •  %d balls  •  Stock %d"
+msgstr "1 kg  •  %d Ballen  •  Vorrat %d"
+
+#: scripts/tackle_menu.gd
+msgid "Depth chart in your journal"
+msgstr "Tiefenkarte im Fangbuch"
+
+#: scripts/tackle_menu.gd
+msgid "Starter keepnet"
+msgstr "Erster Setzkescher"
+
+#: scripts/tackle_menu.gd
+msgid "One active keepnet"
+msgstr "Nur ein Setzkescher gleichzeitig"
+
+#: scripts/tackle_menu.gd
+msgid "For fish under 10 kg"
+msgstr "Für Fische unter 10 kg"
+
+#: scripts/tackle_menu.gd
+msgid "For fish of any weight"
+msgstr "Für alle Gewichtsklassen"
+
+#: scripts/tackle_menu.gd
+msgid "Weigh every fish to the gram"
+msgstr "Wiegt jeden Fang aufs Gramm genau"
+
+#: scripts/tackle_menu.gd
+msgid "Small roach and bleak\nLake Svitiaz and the Dnipro"
+msgstr "Kleine Rotaugen und Ukeleien\nSwitjas-See und Dnipro"
+
+#: scripts/tackle_menu.gd
+msgid "Bottom tackle only"
+msgstr "Nur für Grundmontagen"
+
+#: scripts/tackle_menu.gd
+msgid "Stock %d"
+msgstr "Vorrat %d"
+
+#: scripts/tackle_menu.gd
+msgid "Pack of %d"
+msgstr "%d Stück pro Packung"
+
+#: scripts/tackle_menu.gd
+msgid "Telescopic  •  "
+msgstr "Teleskoprute  •  "
+
+#: scripts/tackle_menu.gd
+msgid "Braided"
+msgstr "Geflochten"
+
+#: scripts/tackle_menu.gd
+msgid "Monofilament"
+msgstr "Monofil"
+
+#: scripts/tackle_menu.gd
+msgid " cm/turn"
+msgstr " cm/Umdr."
+
+#: scripts/tackle_menu.gd
+msgid " m/s"
+msgstr " m/s"
+
+#: scripts/tackle_menu.gd
+msgid "Capacity  "
+msgstr "Fassungsvermögen  "
+
+#: scripts/tackle_menu.gd scripts/catch_menu.gd
+msgid " g"
+msgstr " g"
+
+#: scripts/tackle_menu.gd scripts/float_guide.gd
+msgid "Spinning"
+msgstr "Spinnfischen"
+
+#: scripts/tackle_menu.gd scripts/journal_menu.gd scripts/float_guide.gd
+msgid "Feeder"
+msgstr "Feeder"
+
+#: scripts/tackle_menu.gd
+msgid "Gear"
+msgstr "Ausrüstung"
+
+#: scripts/tackle_menu.gd scripts/journal_menu.gd
+msgid "Map"
+msgstr "Karte"
+
+#: scripts/tackle_menu.gd
+msgid "Back to water"
+msgstr "Zum Wasser"
+
+#: scripts/tackle_menu.gd scripts/catch_menu.gd
+msgid "Keepnet"
+msgstr "Setzkescher"
+
+#: scripts/tackle_menu.gd
+msgid "Saved rigs"
+msgstr "Montagen"
+
+#: scripts/tackle_menu.gd scripts/market_menu.gd
+msgid "My catch"
+msgstr "Mein Fang"
+
+#: scripts/tackle_menu.gd
+msgid "All gear"
+msgstr "Inventar"
+
+#: scripts/tackle_menu.gd
+msgid "Build rig"
+msgstr "Montieren"
+
+#: scripts/tackle_menu.gd
+msgid "Starter kit"
+msgstr "Startset"
+
+#: scripts/tackle_menu.gd
+msgid "Whip pole, line, float, #16 hooks and unlimited bread"
+msgstr "Stipprute, Schnur, Pose, Haken Gr. 16 und unbegrenzt Brot"
+
+#: scripts/tackle_menu.gd
+msgid "Equipped"
+msgstr "Angelegt"
+
+#: scripts/tackle_menu.gd
+msgid "Free"
+msgstr "Gratis"
+
+#: scripts/tackle_menu.gd
+msgid "A 5 m whip pole, 0.14 mm line, a stick float and #16 hooks. You can equip this kit again for free."
+msgstr "5 m Stipprute, 0,14 mm Schnur, Stabpose und Haken der Größe 16. Du kannst dieses Set jederzeit kostenlos neu anlegen."
+
+#: scripts/tackle_menu.gd
+msgid "Bread never runs out. Use it for small roach and bleak on the Dnipro and Lake Svitiaz."
+msgstr "Brot geht nie aus. Am Dnipro und am Switjas-See fängst du damit kleine Rotaugen und Ukeleien."
+
+#: scripts/tackle_menu.gd scripts/float_fishing.gd scripts/float_guide.gd
+msgid "Done"
+msgstr "Fertig"
+
+#: scripts/tackle_menu.gd scripts/market_menu.gd
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: scripts/tackle_menu.gd
+msgid "Equip kit"
+msgstr "Set anlegen"
+
+#: scripts/tackle_menu.gd
+msgid "Fish of 1 kg or more need a landing net. Tap the glowing net when the fish is near shore."
+msgstr "Ab 1 kg brauchst du einen Kescher. Tippe auf das leuchtende Netz, sobald der Fisch nah am Ufer ist."
+
+#: scripts/tackle_menu.gd
+msgid "Choose one net in the Keepnet menu."
+msgstr "Wähle im Menü „Setzkescher“ einen aus."
+
+#: scripts/tackle_menu.gd
+msgid "No purchases in this category yet."
+msgstr "In dieser Kategorie hast du noch nichts gekauft."
+
+#: scripts/tackle_menu.gd
+msgid "No compatible gear yet. Open the shop on the map and go to %s → %s."
+msgstr "Dir fehlt passendes Zubehör. Öffne den Laden auf der Karte und wähle %s → %s."
+
+#: scripts/tackle_menu.gd
+msgid "Extended length"
+msgstr "Länge"
+
+#: scripts/tackle_menu.gd
+msgid "Owned"
+msgstr "Vorhanden"
+
+#: scripts/tackle_menu.gd
+msgid "Required separately"
+msgstr "Separat kaufen"
+
+#: scripts/tackle_menu.gd
+msgid "Casting weight"
+msgstr "Wurfgewicht"
+
+#: scripts/tackle_menu.gd
+msgid "Maximum reach"
+msgstr "Max. Wurfweite"
+
+#: scripts/tackle_menu.gd
+msgid "Braid & hooklength"
+msgstr "Geflecht & Vorfach"
+
+#: scripts/tackle_menu.gd
+msgid "0.40 mm • heavy #4/0 or #5/0"
+msgstr "0,40 mm • starkes Vorfach Gr. 4/0 oder 5/0"
+
+#: scripts/tackle_menu.gd
+msgid "Rig"
+msgstr "Montage"
+
+#: scripts/tackle_menu.gd
+msgid "150 g lead • live bait"
+msgstr "150 g Blei • Köderfisch"
+
+#: scripts/tackle_menu.gd
+msgid "Test including mix"
+msgstr "Inkl. Futter"
+
+#: scripts/tackle_menu.gd
+msgid "0.12–0.20 mm"
+msgstr "0,12–0,20 mm"
+
+#: scripts/tackle_menu.gd
+msgid "Quivertips"
+msgstr "Feederspitzen"
+
+#: scripts/tackle_menu.gd
+msgid "1.5 / 2 / 3 oz"
+msgstr "1,5 / 2 / 3 oz"
+
+#: scripts/tackle_menu.gd
+msgid "Casting range"
+msgstr "Wurfweite"
+
+#: scripts/tackle_menu.gd
+msgid "Cast at %s m depth"
+msgstr "Wurf bei %s m Tiefe"
+
+#: scripts/tackle_menu.gd
+msgid "Line / max drop"
+msgstr "Schnur / max. Tiefe"
+
+#: scripts/tackle_menu.gd
+msgid "Power"
+msgstr "Rutenstärke"
+
+#: scripts/tackle_menu.gd
+msgid "Medium"
+msgstr "Mittel"
+
+#: scripts/tackle_menu.gd
+msgid "Light"
+msgstr "Leicht"
+
+#: scripts/tackle_menu.gd
+msgid "Action"
+msgstr "Aktion"
+
+#: scripts/tackle_menu.gd
+msgid "Moderate-fast"
+msgstr "Mittelschnell"
+
+#: scripts/tackle_menu.gd
+msgid "Moderate"
+msgstr "Mittel"
+
+#: scripts/tackle_menu.gd
+msgid "Material"
+msgstr "Material"
+
+#: scripts/tackle_menu.gd
+msgid "Fibreglass composite"
+msgstr "Glasfaserverbund"
+
+#: scripts/tackle_menu.gd
+msgid "Max load"
+msgstr "Max. Last"
+
+#: scripts/tackle_menu.gd
+msgid "Mono"
+msgstr "Mono"
+
+#: scripts/tackle_menu.gd
+msgid "Free  ∞"
+msgstr "Gratis  ∞"
+
+#: scripts/tackle_menu.gd
+msgid "Choose"
+msgstr "Wählen"
+
+#: scripts/tackle_menu.gd
+msgid "Selected"
+msgstr "Gewählt"
+
+#: scripts/tackle_menu.gd
+msgid "Ready to fish"
+msgstr "Angelbereit"
+
+#: scripts/tackle_menu.gd
+msgid "Float setup"
+msgstr "Posenmontage"
+
+#: scripts/tackle_menu.gd
+msgid "Feeder setup"
+msgstr "Feedermontage"
+
+#: scripts/tackle_menu.gd
+msgid "Wels setup"
+msgstr "Welsmontage"
+
+#: scripts/tackle_menu.gd
+msgid "Save rig"
+msgstr "Montage speichern"
+
+#: scripts/tackle_menu.gd
+msgid "Both bottom rods require a bankstick. One works for both."
+msgstr "Beide Grundruten brauchen einen Rutenhalter. Einer reicht für beide."
+
+#: scripts/tackle_menu.gd
+msgid "Buy "
+msgstr "Kaufen "
+
+#: scripts/tackle_menu.gd
+msgid "Choose a rod, reel, braid, hooklength and feeder or lead. The hook comes tied."
+msgstr "Wähle Rute, Rolle, Geflecht, Vorfach und einen Korb oder ein Blei. Der Haken ist schon am Vorfach."
+
+#: scripts/tackle_menu.gd
+msgid "Fit a 10000 reel, 0.40 mm braid, a heavy #4/0 or #5/0 hooklength and a 150 g running lead."
+msgstr "Nimm eine 10000er-Rolle, 0,40 mm Geflecht, ein starkes Vorfach Gr. 4/0 oder 5/0 und ein 150-g-Laufblei."
+
+#: scripts/tackle_menu.gd
+msgid "Live bait too heavy • change rig or bait"
+msgstr "Köderfisch zu schwer • Montage oder Köder wechseln"
+
+#: scripts/tackle_menu.gd
+msgid "Cast weight / test"
+msgstr "Gewicht / Wurfgewicht"
+
+#: scripts/tackle_menu.gd
+msgid "Start with a rod. The Bolognese rod also needs a reel."
+msgstr "Wähle zuerst eine Rute. Für die Bologneserute brauchst du auch eine Rolle."
+
+#: scripts/tackle_menu.gd
+msgid "Assemble from my gear"
+msgstr "Aus Inventar montieren"
+
+#: scripts/tackle_menu.gd
+msgid "Empty"
+msgstr "Leer"
+
+#: scripts/tackle_menu.gd
+msgid "Change"
+msgstr "Ändern"
+
+#: scripts/tackle_menu.gd
+msgid "Complete a setup and tap Save rig."
+msgstr "Stelle die Montage zusammen und tippe auf „Montage speichern“."
+
+#: scripts/tackle_menu.gd
+msgid "Out of hooklengths. Replace or restock."
+msgstr "Keine Vorfächer mehr. Wähle ein anderes oder kaufe nach."
+
+#: scripts/tackle_menu.gd
+msgid "Hook missing. Choose another or buy a replacement."
+msgstr "Haken fehlt. Wähle einen anderen oder besorge Ersatz."
+
+#: scripts/tackle_menu.gd
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: scripts/tackle_menu.gd
+msgid "Rig %d"
+msgstr "Montage %d"
+
+#: scripts/tackle_menu.gd
+msgid "Rig name"
+msgstr "Name der Montage"
+
+#: scripts/tackle_menu.gd
+msgid "Save"
+msgstr "Speichern"
+
+#: scripts/tackle_menu.gd
+msgid "Bearings"
+msgstr "Kugellager"
+
+#: scripts/tackle_menu.gd
+msgid "Capacity, mm / m"
+msgstr "Fassung, mm / m"
+
+#: scripts/tackle_menu.gd
+msgid "Price"
+msgstr "Preis"
+
+#: scripts/tackle_menu.gd
+msgid "Close"
+msgstr "Schließen"
+
+#: scripts/tackle_menu.gd
+msgid "Balance after purchase"
+msgstr "Guthaben nach dem Kauf"
+
+#: scripts/tackle_menu.gd
+msgid "Buy"
+msgstr "Kaufen"
+
+#: scripts/tackle_menu.gd scripts/float_fishing.gd
+msgid "Not enough gold"
+msgstr "Zu wenig Gold"
+
+#: scripts/tackle_menu.gd
+msgid "Too small"
+msgstr "Zu klein"
+
+#: scripts/tackle_menu.gd
+msgid "Estimated weight. Scales are sold in the shop."
+msgstr "Geschätztes Gewicht. Waagen gibt es im Laden."
+
+#: scripts/tackle_menu.gd scripts/market_menu.gd
+msgid "Your keepnet is empty"
+msgstr "Dein Setzkescher ist leer"
+
+#: scripts/tackle_menu.gd
+msgid "Use as bait"
+msgstr "Als Köder"
+
+#: scripts/tackle_menu.gd scripts/catch_menu.gd scripts/float_fishing.gd
+msgid "Release"
+msgstr "Freilassen"
+
+#: scripts/tackle_menu.gd
+msgid "Release this fish?"
+msgstr "Diesen Fisch freilassen?"
+
+#: scripts/tackle_menu.gd
+msgid "Use this bleak as live bait?"
+msgstr "Diesen Ukelei als Köder verwenden?"
+
+#: scripts/tackle_menu.gd
+msgid "Removes one fish from your keepnet. Live bait +1."
+msgstr "Ein Fisch verlässt den Setzkescher. Köderfisch +1."
+
+#: scripts/catch_menu.gd
+msgid "under 25 g"
+msgstr "unter 25 g"
+
+#: scripts/catch_menu.gd
+msgid "Full"
+msgstr "Voll"
+
+#: scripts/float_fishing.gd
+msgid "%d g"
+msgstr "%d g"
+
+#: scripts/float_fishing.gd
+msgid "Lift rod"
+msgstr "Anheben"
+
+#: scripts/float_fishing.gd
+msgid "Rest rod"
+msgstr "Ablegen"
+
+#: scripts/float_fishing.gd
+msgid "Unclip bell"
+msgstr "Glocke ab"
+
+#: scripts/float_fishing.gd
+msgid "Clip bell"
+msgstr "Glocke an"
+
+#: scripts/float_fishing.gd
+msgid "Packed"
+msgstr "Gefüllt"
+
+#: scripts/float_fishing.gd
+msgid "Pack"
+msgstr "Füllen"
+
+#: scripts/float_fishing.gd
+msgid " %d g"
+msgstr " %d g"
+
+#: scripts/float_fishing.gd
+msgid "RETRIEVE"
+msgstr "EINHOLEN"
+
+#: scripts/float_fishing.gd
+msgid "Throw"
+msgstr "Füttern"
+
+#: scripts/float_fishing.gd
+msgid "Ready"
+msgstr "Bereit"
+
+#: scripts/float_fishing.gd
+msgid "+ Bait"
+msgstr "+ Köder"
+
+#: scripts/float_fishing.gd
+msgid "STRIKE!"
+msgstr "ANHIEB!"
+
+#: scripts/float_fishing.gd
+msgid "CAST"
+msgstr "AUSWERFEN"
+
+#: scripts/float_fishing.gd
+msgid "REELING"
+msgstr "EINHOLEN"
+
+#: scripts/float_fishing.gd
+msgid "Bare hook"
+msgstr "Ohne Köder"
+
+#: scripts/float_fishing.gd
+msgid "Bait eaten!"
+msgstr "Köder weg!"
+
+#: scripts/float_fishing.gd
+msgid "LIFT"
+msgstr "ANHEBEN"
+
+#: scripts/float_fishing.gd
+msgid "School feeding"
+msgstr "Schwarm frisst"
+
+#: scripts/float_fishing.gd
+msgid "Top up soon"
+msgstr "Bald nachfüttern"
+
+#: scripts/float_fishing.gd
+msgid "Overfed"
+msgstr "Überfüttert"
+
+#: scripts/float_fishing.gd
+msgid "School scattered"
+msgstr "Schwarm verstreut"
+
+#: scripts/float_fishing.gd
+msgid "Fish gathering"
+msgstr "Fische sammeln sich"
+
+#: scripts/float_fishing.gd
+msgid " s"
+msgstr " s"
+
+#: scripts/float_fishing.gd
+msgid "Bite! Strike now!"
+msgstr "Biss! Jetzt anschlagen!"
+
+#: scripts/float_fishing.gd
+msgid "Too shallow here. Change the cast distance"
+msgstr "Zu flach. Ändere die Wurfweite"
+
+#: scripts/float_fishing.gd
+msgid "Try bread on Lake Svitiaz or the Dnipro"
+msgstr "Versuch es mit Brot am Switjas-See oder am Dnipro"
+
+#: scripts/float_fishing.gd
+msgid "Use a size 6–16 hook for float fishing"
+msgstr "Zum Posenangeln brauchst du Haken der Größe 6–16"
+
+#: scripts/float_fishing.gd
+msgid "Use hook 6, 8, 10 or 12 for sweetcorn"
+msgstr "Für Mais passen Hakengrößen 6, 8, 10 und 12"
+
+#: scripts/float_fishing.gd
+msgid "Float lying flat. Shorten the drop"
+msgstr "Die Pose liegt flach. Stelle die Tiefe geringer ein"
+
+#: scripts/float_fishing.gd
+msgid "Try another hook, bait or drop"
+msgstr "Wechsle Haken, Köder oder Angeltiefe"
+
+#: scripts/float_fishing.gd
+msgid "Try the Dnipro for wels"
+msgstr "Versuch es am Dnipro auf Wels"
+
+#: scripts/float_fishing.gd
+msgid "Look for wels in deep pools"
+msgstr "Suche Welse in tiefen Löchern"
+
+#: scripts/float_fishing.gd
+msgid "Try a different spot, hooklength or bait"
+msgstr "Wechsle Angelplatz, Vorfach oder Köder"
+
+#: scripts/float_fishing.gd
+msgid "FAST"
+msgstr "SCHNELL"
+
+#: scripts/float_fishing.gd
+msgid "Rig sinking…"
+msgstr "Montage sinkt …"
+
+#: scripts/float_fishing.gd
+msgid "Drop-back! Strike!"
+msgstr "Fallbiss! Anschlagen!"
+
+#: scripts/float_fishing.gd
+msgid "Drifted to"
+msgstr "Abgetrieben auf"
+
+#: scripts/float_fishing.gd
+msgid "On the bed"
+msgstr "Am Grund"
+
+#: scripts/float_fishing.gd
+msgid "Secret fish"
+msgstr "Geheimfisch"
+
+#: scripts/float_fishing.gd scripts/journal_menu.gd
+msgid "Trophy"
+msgstr "Trophäe"
+
+#: scripts/float_fishing.gd
+msgid "Weight"
+msgstr "Gewicht"
+
+#: scripts/float_fishing.gd
+msgid "Estimated"
+msgstr "Geschätzt"
+
+#: scripts/float_fishing.gd
+msgid "New journal entry!"
+msgstr "Neuer Eintrag im Fangbuch!"
+
+#: scripts/float_fishing.gd
+msgid "Get scales in the shop for an exact weight."
+msgstr "Für das genaue Gewicht gibt es im Laden eine Waage."
+
+#: scripts/float_fishing.gd
+msgid "Achievement unlocked! Claim pearls in the main menu."
+msgstr "Erfolg freigeschaltet! Hol dir deine Perlen im Hauptmenü."
+
+#: scripts/float_fishing.gd
+msgid "You also hooked a trophy hat! Claim your pearls in Achievements."
+msgstr "Auch ein Trophäenhut hat angebissen! Hol dir die Perlen unter „Erfolge“."
+
+#: scripts/float_fishing.gd
+msgid "Use as live bait  +1"
+msgstr "Als Köderfisch  +1"
+
+#: scripts/float_fishing.gd
+msgid "Not enough space. Choose a larger keepnet before the next cast."
+msgstr "Zu wenig Platz. Wähle vor dem nächsten Wurf einen größeren Setzkescher."
+
+#: scripts/float_fishing.gd
+msgid "Keep"
+msgstr "Behalten"
+
+#: scripts/float_fishing.gd
+msgid "Line snapped"
+msgstr "Schnur gerissen"
+
+#: scripts/float_fishing.gd
+msgid "Hook lost. Choose a spare or the free starter kit in My tackle."
+msgstr "Haken verloren. Wähle unter „Mein Gerät“ einen Ersatzhaken oder das kostenlose Startset."
+
+#: scripts/float_fishing.gd
+msgid "Hooklength lost. Select another one in My tackle."
+msgstr "Vorfach verloren. Wähle unter „Mein Gerät“ ein neues."
+
+#: scripts/float_fishing.gd
+msgid "New hooklength fitted. %d left."
+msgstr "Neues Vorfach montiert. Noch %d übrig."
+
+#: scripts/float_fishing.gd
+msgid "Spare hook fitted. %d left."
+msgstr "Ersatzhaken montiert. Noch %d übrig."
+
+#: scripts/float_fishing.gd
+msgid "Fish escaped"
+msgstr "Fisch entkommen"
+
+#: scripts/float_fishing.gd
+msgid "Pull between runs."
+msgstr "Zieh in den Fluchtpausen."
+
+#: scripts/float_fishing.gd
+msgid "Too much slack in the line"
+msgstr "Die Schnur war zu locker"
+
+#: scripts/float_fishing.gd
+msgid "Tighten the drag a little and reel between runs."
+msgstr "Zieh die Bremse etwas an und kurble in den Fluchtpausen."
+
+#: scripts/float_fishing.gd
+msgid "Reel in as soon as the fish stops pulling."
+msgstr "Kurble, sobald der Fisch nicht mehr zieht."
+
+#: scripts/float_fishing.gd
+msgid "Keep a gentle pull between runs."
+msgstr "Halte die Schnur zwischen den Fluchten leicht gespannt."
+
+#: scripts/float_fishing.gd
+msgid "Continue"
+msgstr "Weiter"
+
+#: scripts/float_fishing.gd
+msgid " • #2 or 2/0"
+msgstr " • Gr. 2 oder 2/0"
+
+#: scripts/float_fishing.gd
+msgid " • over test"
+msgstr " • zu schwer"
+
+#: scripts/float_fishing.gd
+msgid " • %d g"
+msgstr " • %d g"
+
+#: scripts/float_fishing.gd
+msgid "A minnow would overload this rod. Use a lighter rig or the Wels rod."
+msgstr "Mit Köderfisch ist die Rute überlastet. Wähle eine leichtere Montage oder die Welsrute."
+
+#: scripts/float_fishing.gd
+msgid "Changing bait discards the piece on the hook."
+msgstr "Beim Wechsel geht der Köder am Haken verloren."
+
+#: scripts/float_fishing.gd
+msgid "Bread is free. Use it for small roach and bleak."
+msgstr "Brot ist kostenlos. Damit fängst du kleine Rotaugen und Ukeleien."
+
+#: scripts/float_fishing.gd
+msgid "Try free bread for small roach with a feeder."
+msgstr "Mit Brot fängst du auch an der Feederrute kleine Rotaugen."
+
+#: scripts/float_fishing.gd
+msgid "Buy bait in the shop on the map."
+msgstr "Köder gibt es im Laden auf der Karte."
+
+#: scripts/float_fishing.gd
+msgid "Cast setup"
+msgstr "Wurf einstellen"
+
+#: scripts/float_fishing.gd
+msgid "Casting distance"
+msgstr "Wurfweite"
+
+#: scripts/float_fishing.gd
+msgid "Hook drop"
+msgstr "Angeltiefe"
+
+#: scripts/float_fishing.gd
+msgid "5 m whip  •  drop ≤ 2.5 m  •  cast up to "
+msgstr "5 m Stipprute • Tiefe ≤ 2,5 m • Wurf bis "
+
+#: scripts/float_fishing.gd
+msgid "Bolognese • up to "
+msgstr "Bologneserute • bis "
+
+#: scripts/float_fishing.gd
+msgid "Landing net needed"
+msgstr "Kescher nötig"
+
+#: scripts/float_fishing.gd
+msgid "Small net for fish under 10 kg"
+msgstr "Kleiner Kescher für Fische unter 10 kg"
+
+#: scripts/float_fishing.gd
+msgid "This fish needs a large landing net."
+msgstr "Für diesen Fisch brauchst du einen großen Kescher."
+
+#: scripts/float_fishing.gd
+msgid "Buy and land"
+msgstr "Kaufen und keschern"
+
+#: scripts/float_fishing.gd
+msgid "Cast your rig, then tap Throw."
+msgstr "Wirf die Montage aus und tippe auf „Füttern“."
+
+#: scripts/float_fishing.gd
+msgid "Small fish arrive first. Give the school time and top up a little at a time. Too much feed slows the bite."
+msgstr "Erst kommen die kleinen Fische. Gib dem Schwarm Zeit und füttere in kleinen Portionen nach. Zu viel Futter dämpft die Beißlust."
+
+#: scripts/float_fishing.gd
+msgid "Mix"
+msgstr "Anmischen"
+
+#: scripts/float_fishing.gd
+msgid "Shop → Gear"
+msgstr "Laden → Ausrüstung"
+
+#: scripts/float_fishing.gd
+msgid "\nFind the bucket under Accessories."
+msgstr "\nDen Eimer findest du unter „Zubehör“."
+
+#: scripts/float_fishing.gd
+msgid "\nFind mixes under Groundbait."
+msgstr "\nMischungen findest du unter „Futter“."
+
+#: scripts/float_fishing.gd
+msgid "%d g per cast • %d full casts"
+msgstr "%d g pro Wurf • %d volle Körbe"
+
+#: scripts/float_fishing.gd
+msgid "One bag makes %d balls."
+msgstr "Ein Beutel ergibt %d Ballen."
+
+#: scripts/float_fishing.gd
+msgid "Mixing"
+msgstr "Futter anmischen"
+
+#: scripts/float_fishing.gd
+msgid "Stir in circles with your finger"
+msgstr "Rühre mit dem Finger im Kreis"
+
+#: scripts/float_fishing.gd
+msgid "Add water"
+msgstr "Wasser zugeben"
+
+#: scripts/float_fishing.gd
+msgid "Time to wet the mix"
+msgstr "Gib jetzt Wasser dazu"
+
+#: scripts/float_fishing.gd
+msgid "Keep stirring in circles"
+msgstr "Rühre weiter im Kreis"
+
+#: scripts/float_fishing.gd
+msgid "Groundbait ready!  •  %d balls"
+msgstr "Futter fertig!  •  %d Ballen"
+
+#: scripts/float_fishing.gd
+msgid "Ready • 1,000 g"
+msgstr "Fertig • 1.000 g"
+
+#: scripts/float_fishing.gd
+msgid "Fill the feeder"
+msgstr "Futterkorb füllen"
+
+#: scripts/float_fishing.gd
+msgid "Catfish rig • Wels 300"
+msgstr "Welsmontage • Wels 300"
+
+#: scripts/float_fishing.gd
+msgid "Use a minnow or worm. Try the deep holes of the Dnipro after dusk. Bring a large landing net for big wels."
+msgstr "Nimm einen Köderfisch oder Wurm. Versuche es ab der Dämmerung in tiefen Löchern des Dnipro. Für große Welse brauchst du einen großen Kescher."
+
+#: scripts/float_fishing.gd
+msgid "Quivertip"
+msgstr "Feederspitze"
+
+#: scripts/float_fishing.gd
+msgid "Soft for calm water. Shows the lightest taps."
+msgstr "Weich für ruhiges Wasser. Zeigt feinste Zupfer."
+
+#: scripts/float_fishing.gd
+msgid "Medium for lakes and gentle current."
+msgstr "Mittel für Seen und leichte Strömung."
+
+#: scripts/float_fishing.gd
+msgid "Stiff for fast rivers. Less flutter in the current."
+msgstr "Hart für schnelle Flüsse. Flattert weniger in der Strömung."
+
+#: scripts/float_fishing.gd
+msgid "Cast %d / %d g  •  up to "
+msgstr "Wurfgewicht %d / %d g  •  bis "
+
+#: scripts/float_fishing.gd
+msgid "The rig should stay in place"
+msgstr "Die Montage sollte liegen bleiben"
+
+#: scripts/float_fishing.gd
+msgid "Current may move the rig to "
+msgstr "Die Montage kann abtreiben bis "
+
+#: scripts/float_fishing.gd
+msgid "Still water • no drift"
+msgstr "Stillwasser • keine Drift"
+
+#: scripts/float_fishing.gd
+msgid "\nDepth at fishing spot  "
+msgstr "\nTiefe am Angelplatz  "
+
+#: scripts/float_fishing.gd
+msgid "Bucket  %d g"
+msgstr "Im Eimer  %d g"
+
+#: scripts/float_fishing.gd
+msgid "Full portions left  %d"
+msgstr "Volle Portionen übrig  %d"
+
+#: scripts/float_fishing.gd
+msgid "Cage %d g + feed %d g = %d g"
+msgstr "Korb %d g + Futter %d g = %d g"
+
+#: scripts/float_fishing.gd
+msgid "Not enough mix. Use the rest as a small ball on a float rig."
+msgstr "Zu wenig Futter. Nutze den Rest beim Posenangeln als kleinen Ballen."
+
+#: scripts/float_fishing.gd
+msgid "Discard remaining %d g"
+msgstr "Rest entsorgen (%d g)"
+
+#: scripts/float_fishing.gd
+msgid "Packed • back to rod"
+msgstr "Gefüllt • zurück zur Rute"
+
+#: scripts/float_fishing.gd
+msgid "Pack %d g"
+msgstr "%d g einfüllen"
+
+#: scripts/market_menu.gd
+msgid "‹  Map"
+msgstr "‹  Karte"
+
+#: scripts/market_menu.gd
+msgid "Price list"
+msgstr "Preisliste"
+
+#: scripts/market_menu.gd
+msgid "Price per kilogram"
+msgstr "Preis pro Kilogramm"
+
+#: scripts/market_menu.gd
+msgid "Trophy ×1.5   •   Secret fish ×3   •   Minimum 2"
+msgstr "Trophäe ×1,5  •  Geheimfisch ×3  •  Mindestens 2"
+
+#: scripts/market_menu.gd
+msgid "Sold   +"
+msgstr "Verkauft   +"
+
+#: scripts/market_menu.gd
+msgid "Trophy from %d g"
+msgstr "Trophäe ab %d g"
+
+#: scripts/market_menu.gd
+msgid "Choose Keep after landing a fish. Come back here to sell your catch."
+msgstr "Tippe nach dem Fang auf „Behalten“. Hier kannst du deinen Fang später verkaufen."
+
+#: scripts/market_menu.gd
+msgid "  •  Trophy"
+msgstr "  •  Trophäe"
+
+#: scripts/market_menu.gd
+msgid "Sell all   +"
+msgstr "Alles verkaufen   +"
+
+#: scripts/market_menu.gd
+msgid "Sell the entire catch?"
+msgstr "Den gesamten Fang verkaufen?"
+
+#: scripts/market_menu.gd
+msgid "Wallet limit reached"
+msgstr "Goldlimit erreicht"
+
+#: scripts/market_menu.gd scripts/float_guide.gd
+msgid "Back"
+msgstr "Zurück"
+
+#: scripts/market_menu.gd
+msgid "New balance   "
+msgstr "Neues Guthaben   "
+
+#: scripts/market_menu.gd
+msgid "Sell  +"
+msgstr "Verkaufen  +"
+
+#: scripts/achievement_menu.gd
+msgid "Next level  +"
+msgstr "Nächste Stufe  +"
+
+#: scripts/achievement_menu.gd
+msgid "Rewards claimed   %d / %d"
+msgstr "Belohnungen abgeholt   %d / %d"
+
+#: scripts/achievement_menu.gd
+msgid " of at least %s kg."
+msgstr " mit mindestens %s kg."
+
+#: scripts/achievement_menu.gd
+msgid "Claim reward"
+msgstr "Abholen"
+
+#: scripts/achievement_menu.gd
+msgid "Claimed"
+msgstr "Abgeholt"
+
+#: scripts/achievement_menu.gd
+msgid "Couldn’t save. Retry"
+msgstr "Speichern fehlgeschlagen. Erneut versuchen"
+
+#: scripts/achievements.gd
+msgid "First catch"
+msgstr "Erster Fang"
+
+#: scripts/achievements.gd
+msgid "Land your first fish."
+msgstr "Lande deinen ersten Fisch."
+
+#: scripts/achievements.gd
+msgid "Trophy hat"
+msgstr "Trophäenhut"
+
+#: scripts/achievements.gd
+msgid "Land 3 fish within 8 m of shore at Lake Svitiaz."
+msgstr "Fange am Switjas-See 3 Fische in höchstens 8 m Entfernung vom Ufer."
+
+#: scripts/achievements.gd
+msgid "Fish spotter"
+msgstr "Fischkenner"
+
+#: scripts/achievements.gd
+msgid "Discover 5 different fish species."
+msgstr "Entdecke 5 verschiedene Fischarten."
+
+#: scripts/achievements.gd
+msgid "Three waters"
+msgstr "Drei Gewässer"
+
+#: scripts/achievements.gd
+msgid "Catch a fish on Svitiaz, the Tisza and the Dnipro."
+msgstr "Fange je einen Fisch im Switjas-See, in der Theiß und im Dnipro."
+
+#: scripts/achievements.gd
+msgid "Night angler"
+msgstr "Nachtangler"
+
+#: scripts/achievements.gd
+msgid "Catch 10 fish between 20:00 and 06:00."
+msgstr "Fange zwischen 20 und 6 Uhr 10 Fische."
+
+#: scripts/achievements.gd
+msgid "First trophy"
+msgstr "Erste Trophäe"
+
+#: scripts/achievements.gd
+msgid "Land a trophy of any species."
+msgstr "Lande einen Trophäenfisch einer beliebigen Art."
+
+#: scripts/achievements.gd
+msgid "Fast water"
+msgstr "Schnelles Wasser"
+
+#: scripts/achievements.gd
+msgid "Land a trophy brown trout."
+msgstr "Fange eine Bachforelle."
+
+#: scripts/achievements.gd
+msgid "Carp specialist"
+msgstr "Karpfenprofi"
+
+#: scripts/achievements.gd
+msgid "Land a trophy carp."
+msgstr "Fange einen Karpfen."
+
+#: scripts/achievements.gd
+msgid "Dnipro giant"
+msgstr "Riese im Dnipro"
+
+#: scripts/achievements.gd
+msgid "Land a trophy wels catfish."
+msgstr "Fange einen Wels."
+
+#: scripts/achievements.gd
+msgid "Trophy cabinet"
+msgstr "Trophäenschrank"
+
+#: scripts/achievements.gd
+msgid "Land 10 trophy fish."
+msgstr "Lande 10 Trophäenfische."
+
+#: scripts/achievements.gd
+msgid "One hundred"
+msgstr "Die Hundert"
+
+#: scripts/achievements.gd
+msgid "Land 100 fish."
+msgstr "Lande 100 Fische."
+
+#: scripts/achievements.gd
+msgid "Secrets of the deep"
+msgstr "Geheimnisse der Tiefe"
+
+#: scripts/achievements.gd
+msgid "Discover the secret fish in each water."
+msgstr "Entdecke in jedem Gewässer den Geheimfisch."
+
+#: scripts/economy.gd
+msgid "Golden roach"
+msgstr "Goldenes Rotauge"
+
+#: scripts/economy.gd
+msgid "Blue trout"
+msgstr "Blaue Forelle"
+
+#: scripts/economy.gd
+msgid "Amber bullhead"
+msgstr "Bernstein-Zwergwels"
+
+#: scripts/journal_menu.gd
+msgid "Location"
+msgstr "Gewässer"
+
+#: scripts/journal_menu.gd
+msgid "All waters"
+msgstr "Alle Gewässer"
+
+#: scripts/journal_menu.gd
+msgid "Preview"
+msgstr "Vorschau"
+
+#: scripts/journal_menu.gd
+msgid "Fishing guide"
+msgstr "Angelguide"
+
+#: scripts/journal_menu.gd
+msgid "Species discovered"
+msgstr "Entdeckte Arten"
+
+#: scripts/journal_menu.gd
+msgid "Preview only"
+msgstr "Nur Vorschau"
+
+#: scripts/journal_menu.gd
+msgid "Previous"
+msgstr "Zurück"
+
+#: scripts/journal_menu.gd scripts/float_guide.gd
+msgid "Next"
+msgstr "Weiter"
+
+#: scripts/journal_menu.gd
+msgid "Unknown fish"
+msgstr "Unbekannter Fisch"
+
+#: scripts/journal_menu.gd
+msgid "Fishing tips"
+msgstr "Angeltipps"
+
+#: scripts/journal_menu.gd
+msgid "Not catchable yet"
+msgstr "Noch nicht fangbar"
+
+#: scripts/journal_menu.gd
+msgid "Personal best"
+msgstr "Persönlicher Rekord"
+
+#: scripts/journal_menu.gd
+msgid "Mystery fish"
+msgstr "Geheimnisvoller Fisch"
+
+#: scripts/journal_menu.gd
+msgid "Catch this fish to reveal its name"
+msgstr "Fange diesen Fisch, um seinen Namen zu erfahren"
+
+#: scripts/journal_menu.gd
+msgid "Distinctive features"
+msgstr "Erkennungsmerkmale"
+
+#: scripts/journal_menu.gd
+msgid "Dnipro"
+msgstr "Dnipro"
+
+#: scripts/journal_menu.gd
+msgid "Tisza"
+msgstr "Theiß"
+
+#: scripts/journal_menu.gd
+msgid "Svitiaz"
+msgstr "Switjas"
+
+#: scripts/journal_menu.gd
+msgid "Find this chart in the Depth charts section of the shop."
+msgstr "Diese Karte findest du im Laden unter „Tiefenkarten“."
+
+#: scripts/journal_menu.gd
+msgid "↓  Depth, m"
+msgstr "↓  Tiefe in m"
+
+#: scripts/journal_menu.gd
+msgid "Casting distance, m  →"
+msgstr "Wurfweite in m  →"
+
+#: scripts/journal_menu.gd
+msgid "Cast "
+msgstr "Wurfweite "
+
+#: scripts/journal_menu.gd
+msgid "   •   Depth "
+msgstr "   •   Tiefe "
+
+#: scripts/journal_menu.gd
+msgid "Swipe sideways to scroll. Tap a point to check its depth."
+msgstr "Wische seitwärts. Tippe auf einen Punkt, um die Tiefe zu sehen."
+
+#: scripts/journal_menu.gd
+msgid " Casts run 45° downstream."
+msgstr " Du wirfst im 45°-Winkel stromabwärts."
+
+#: scripts/fish_catalog.gd
+msgid "Look for dark bars on greenish sides and bright orange lower fins."
+msgstr "Dunkle Querstreifen auf grünlichen Flanken und leuchtend orange Bauch- und Afterflossen."
+
+#: scripts/fish_catalog.gd
+msgid "Patrols drop-offs by day. Fish a worm below mid-depth. Groundbait won’t attract it."
+msgstr "Zieht tagsüber an Kanten entlang. Biete einen Wurm in der unteren Wasserhälfte an. Anfüttern hilft hier nicht."
+
+#: scripts/fish_catalog.gd
+msgid "Large golden scales, a long dorsal fin and short barbels at the mouth."
+msgstr "Große, goldene Schuppen, eine lange Rückenflosse und kurze Barteln am Maul."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds on the shelf beyond a deep pool. On the Dnipro, try 24 m with a Bolognese rod or 26 m with a feeder and Carp mix."
+msgstr "Frisst hinter tiefen Löchern auf dem Absatz. Probiere am Dnipro mit der Bologneserute 24 m oder mit der Feederrute und Karpfenfutter 26 m."
+
+#: scripts/fish_catalog.gd
+msgid "A deep, flat body, small head and dark forked tail."
+msgstr "Hochrückiger, flacher Körper, kleiner Kopf und dunkle, gegabelte Schwanzflosse."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds at the foot of a slope day and night. Try Bream mix. Strike if the line suddenly goes slack."
+msgstr "Frisst Tag und Nacht am Fuß der Kante. Nimm Brassenfutter. Schlag an, wenn die Schnur plötzlich erschlafft."
+
+#: scripts/fish_catalog.gd
+msgid "An elongated body, a pointed snout and two dark-spotted dorsal fins."
+msgstr "Lang gestreckter Körper, spitze Schnauze und zwei dunkel gefleckte Rückenflossen."
+
+#: scripts/fish_catalog.gd
+msgid "Holds near rocky ledges along the channel. This fish can’t be caught in this version yet."
+msgstr "Steht an felsigen Kanten im Flussbett. In dieser Version kannst du ihn noch nicht fangen."
+
+#: scripts/fish_catalog.gd
+msgid "A broad flat head, long whiskers and mottled skin without scales."
+msgstr "Breiter, flacher Kopf, lange Barteln und marmorierte, schuppenlose Haut."
+
+#: scripts/fish_catalog.gd
+msgid "Hunts in deep pools at night. Try live bait on a running lead 54 m out on the Dnipro. On Wels 300, try #4/0 or #5/0 for larger live bait."
+msgstr "Jagt nachts in tiefen Löchern. Versuche es am Dnipro bei 54 m mit Köderfisch am Laufblei. Nutze an der Wels 300 für größere Köderfische Haken der Größe 4/0 oder 5/0."
+
+#: scripts/fish_catalog.gd
+msgid "Look for red and black spots with pale halos on golden flanks."
+msgstr "Rote und schwarze Punkte mit hellem Saum auf goldenen Flanken."
+
+#: scripts/fish_catalog.gd
+msgid "Hunts where fast and slow currents meet. Drift a worm at mid-depth in daylight."
+msgstr "Jagt an Strömungskanten. Lass tagsüber einen Wurm im Mittelwasser treiben."
+
+#: scripts/fish_catalog.gd
+msgid "The tall sail-like dorsal fin carries rows of colourful spots."
+msgstr "Die hohe, segelförmige Rückenflosse ist mit bunten Punktreihen geschmückt."
+
+#: scripts/fish_catalog.gd
+msgid "Takes food carried by the current below a riffle. Drift a maggot at mid-depth by day, well clear of the bed."
+msgstr "Schnappt unterhalb von Stromschnellen nach Nahrung. Lass tagsüber eine Made im Mittelwasser treiben, mit reichlich Abstand zum Grund."
+
+#: scripts/fish_catalog.gd
+msgid "A broad head, a large mouth and silver scales with dark edges."
+msgstr "Breiter Kopf, großes Maul und silberne Schuppen mit dunklen Rändern."
+
+#: scripts/fish_catalog.gd
+msgid "Waits on the edge of the current. By day, drift a maggot at mid-depth or fish a worm on the bed."
+msgstr "Lauert an der Strömungskante. Lass tagsüber eine Made im Mittelwasser treiben oder biete am Grund einen Wurm an."
+
+#: scripts/fish_catalog.gd
+msgid "A streamlined body with two pairs of barbels around a downward-facing mouth."
+msgstr "Stromlinienförmiger Körper und zwei Bartelpaare am unterständigen Maul."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds on the bottom in deep, fast runs. If your feeder rolls on the Tisza, try the 75 g cage."
+msgstr "Sucht in tiefer, schneller Strömung am Grund nach Nahrung. Rollt dein Korb in der Theiß weg, probiere den 75-g-Korb."
+
+#: scripts/fish_catalog.gd
+msgid "A rounded nose projects over a straight mouth. The flanks are silver and the lower fins orange."
+msgstr "Die runde Schnauze ragt über das gerade Maul hinaus. Silberne Flanken und orange Bauchflossen."
+
+#: scripts/fish_catalog.gd
+msgid "Favours shallow, stony riffles. Let a maggot drift just above the stones."
+msgstr "Bevorzugt flache, steinige Stromschnellen. Lass eine Made knapp über den Steinen treiben."
+
+#: scripts/fish_catalog.gd
+msgid "A long flat snout, pale spots on green flanks and a dorsal fin close to the tail."
+msgstr "Lange, flache Schnauze, helle Flecken auf grünen Flanken und eine weit hinten sitzende Rückenflosse."
+
+#: scripts/fish_catalog.gd
+msgid "Ambushes prey along the weed line. This fish can’t be caught in this version yet."
+msgstr "Lauert am Krautrand auf Beute. In dieser Version kannst du ihn noch nicht fangen."
+
+#: scripts/fish_catalog.gd
+msgid "Olive flanks with a bronze sheen, tiny scales and rounded fins."
+msgstr "Olivgrüne Flanken mit Bronzeglanz, winzige Schuppen und abgerundete Flossen."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds in quiet water close to shore. On Svitiaz, try a worm or sweetcorn on the bed 12 m out."
+msgstr "Frisst im ruhigen Uferwasser. Probiere am Switjas-See bei 12 m einen Wurm oder Mais am Grund."
+
+#: scripts/fish_catalog.gd
+msgid "Four pairs of barbels, mottled sides and a nearly square tail."
+msgstr "Vier Bartelpaare, gesprenkelte Flanken und eine fast gerade Schwanzflosse."
+
+#: scripts/fish_catalog.gd
+msgid "Most active at night. On Svitiaz, fish a worm close to the bed on the shelf before the first drop."
+msgstr "Wird nachts aktiv. Biete am Switjas-See vor der ersten Kante einen Wurm knapp über Grund an."
+
+#: scripts/fish_catalog.gd
+msgid "A long, snake-like body with a continuous fin running around the tail."
+msgstr "Langer, schlangenförmiger Körper und ein durchgehender Flossensaum um das Schwanzende."
+
+#: scripts/fish_catalog.gd
+msgid "Rarely bites by day. At night, fish a worm on the bottom beyond the first drop. Worms are the only bait it takes."
+msgstr "Beißt nur auf Wurm und tagsüber eher selten. Biete den Wurm nachts hinter der ersten Kante am Grund an."
+
+#: scripts/fish_catalog.gd
+msgid "Silvery sides, reddish eyes and orange-red lower fins."
+msgstr "Silberne Flanken, rötliche Augen und orangerote Bauch- und Afterflossen."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds over shallow shelves. By day, try a maggot below mid-depth or a worm near the bottom."
+msgstr "Frisst auf flachen Absätzen. Versuche es tagsüber mit einer Made in der unteren Wasserhälfte oder mit einem Wurm knapp über Grund."
+
+#: scripts/fish_catalog.gd
+msgid "A slender body with bright silver scales and a small upturned mouth."
+msgstr "Schlanker Körper, silbern glänzende Schuppen und ein kleines, nach oben gerichtetes Maul."
+
+#: scripts/fish_catalog.gd
+msgid "Feeds near the surface by day. Set the hook 0.4 m below the float. Fish up to 100 g can be kept as live bait."
+msgstr "Frisst tagsüber nahe der Oberfläche. Stelle die Angeltiefe auf 0,4 m. Fische bis 100 g eignen sich als Köderfische."
+
+#: scripts/fish_catalog.gd
+msgid "Deep, rounded body, bronze scales, a convex dorsal fin and no barbels."
+msgstr "Rundlicher, hochrückiger Körper, bronzefarbene Schuppen und eine gewölbte Rückenflosse. Keine Barteln."
+
+#: scripts/fish_catalog.gd
+msgid "Favours still, shallow water near shore. Fish dough on a flat patch of bottom or 10 cm above it."
+msgstr "Mag flaches, ruhiges Uferwasser. Biete Teig auf ebenem Grund oder 10 cm darüber an."
+
+#: scripts/fish_catalog.gd
+msgid "European perch"
+msgstr "Flussbarsch"
+
+#: scripts/fish_catalog.gd
+msgid "Common carp"
+msgstr "Karpfen"
+
+#: scripts/fish_catalog.gd
+msgid "Common bream"
+msgstr "Brasse"
+
+#: scripts/fish_catalog.gd
+msgid "Zander"
+msgstr "Zander"
+
+#: scripts/fish_catalog.gd
+msgid "Wels catfish"
+msgstr "Wels"
+
+#: scripts/fish_catalog.gd
+msgid "Brown trout"
+msgstr "Bachforelle"
+
+#: scripts/fish_catalog.gd
+msgid "European grayling"
+msgstr "Äsche"
+
+#: scripts/fish_catalog.gd
+msgid "European chub"
+msgstr "Döbel"
+
+#: scripts/fish_catalog.gd
+msgid "Common barbel"
+msgstr "Barbe"
+
+#: scripts/fish_catalog.gd
+msgid "Common nase"
+msgstr "Nase"
+
+#: scripts/fish_catalog.gd
+msgid "Northern pike"
+msgstr "Hecht"
+
+#: scripts/fish_catalog.gd
+msgid "Tench"
+msgstr "Schleie"
+
+#: scripts/fish_catalog.gd
+msgid "Brown bullhead"
+msgstr "Brauner Zwergwels"
+
+#: scripts/fish_catalog.gd
+msgid "European eel"
+msgstr "Aal"
+
+#: scripts/fish_catalog.gd
+msgid "Common roach"
+msgstr "Rotauge"
+
+#: scripts/fish_catalog.gd
+msgid "Common bleak"
+msgstr "Ukelei"
+
+#: scripts/fish_catalog.gd
+msgid "Crucian carp"
+msgstr "Karausche"
+
+#: scripts/float_guide.gd
+msgid "Set the reel drag"
+msgstr "Rollenbremse einstellen"
+
+#: scripts/float_guide.gd
+msgid "Turn the dial clockwise to tighten the drag, anticlockwise to loosen it. Green is level 1 and red is level 10. Tap + or − for a single step. You can reel with your other thumb as you turn."
+msgstr "Drehe den Regler im Uhrzeigersinn, um die Bremse anzuziehen, und andersherum, um sie zu lösen. Grün ist Stufe 1, Rot Stufe 10. Mit + und − änderst du jeweils eine Stufe. Mit dem anderen Daumen kannst du weiterkurbeln."
+
+#: scripts/float_guide.gd
+msgid "Your first trip"
+msgstr "Dein erster Angelausflug"
+
+#: scripts/float_guide.gd
+msgid "Start on the Dnipro. In My tackle you can equip the free starter kit with a whip pole and a size 16 hook as often as you need. Lake Svitiaz opens at level %d and the Tisza at level %d."
+msgstr "Beginne am Dnipro. Unter „Mein Gerät“ kannst du das kostenlose Startset mit Stipprute und Haken der Größe 16 beliebig oft anlegen. Der Switjas-See öffnet ab Stufe %d, die Theiß ab Stufe %d."
+
+#: scripts/float_guide.gd
+msgid "Bait the hook"
+msgstr "Köder wählen"
+
+#: scripts/float_guide.gd
+msgid "Bread is already selected and never runs out. Tap the bait button to switch to another bait. For sweetcorn use a size 12, 10, 8 or 6 hook."
+msgstr "Brot ist schon ausgewählt und geht nie aus. Tippe auf den Köder, um ihn zu wechseln. Für Mais eignen sich Haken der Größe 12, 10, 8 oder 6."
+
+#: scripts/float_guide.gd
+msgid "Before casting"
+msgstr "Vor dem Auswerfen"
+
+#: scripts/float_guide.gd
+msgid "Tap the two distances beside the ruler to set up your cast. The bucket below opens the groundbait menu. Both are available while your rig is in hand."
+msgstr "Tippe auf die beiden Meterangaben neben dem Lineal, um den Wurf einzustellen. Der Eimer darunter öffnet das Futtermenü. Beides geht, solange du die Montage in der Hand hältst."
+
+#: scripts/float_guide.gd
+msgid "Range and drop"
+msgstr "Wurfweite und Angeltiefe"
+
+#: scripts/float_guide.gd
+msgid "Tap the button with two distances. Set the top slider to 7 m and the lower one to 0.4 m from float to hook. This works well for bleak by day. Changes apply instantly. Close with the × button."
+msgstr "Tippe auf die beiden Meterangaben. Stelle oben 7 m Wurfweite ein und unten 0,4 m zwischen Pose und Haken. So fängst du tagsüber gut Ukeleien. Die Werte gelten sofort. Schließe das Fenster mit ×."
+
+#: scripts/float_guide.gd
+msgid "Find the bottom"
+msgstr "Den Grund finden"
+
+#: scripts/float_guide.gd
+msgid "Buy the depth chart for this water and open it in the journal. Swipe sideways and tap a point. On the Dnipro the water is 2.3 m deep at 7 m. Try a drop close to 2.3 m for bottom feeders."
+msgstr "Kaufe die Tiefenkarte des Gewässers und öffne sie im Fangbuch. Wische seitwärts und tippe auf einen Punkt. Am Dnipro ist es bei 7 m Wurfweite 2,3 m tief. Für Grundfische wählst du knapp 2,3 m Angeltiefe."
+
+#: scripts/float_guide.gd
+msgid "Mix groundbait"
+msgstr "Futter anmischen"
+
+#: scripts/float_guide.gd
+msgid "Optional step. In Gear, buy a bucket under Accessories and a mix under Groundbait. Before casting, tap Groundbait, pick a mix and start mixing. Stir for three circles, tap Add water, then stir for five more. One bag makes six balls."
+msgstr "Kaufe bei „Ausrüstung“ unter „Zubehör“ einen Eimer und unter „Futter“ eine Mischung. Öffne vor dem Wurf „Futter“ und tippe bei der Mischung auf „Anmischen“. Rühre drei Kreise, tippe auf „Wasser zugeben“ und rühre fünf weitere. Ein Beutel ergibt sechs Ballen."
+
+#: scripts/float_guide.gd
+msgid "Make a cast"
+msgstr "Auswerfen"
+
+#: scripts/float_guide.gd
+msgid "Tap Cast and wait for the float to settle upright. To retrieve without a bite, tap Strike. Each cast uses one piece of dough. Bread is free and never runs out. Use it for small roach and bleak."
+msgstr "Tippe auf „Auswerfen“ und warte, bis die Pose aufrecht steht. Mit „Anhieb“ holst du die Montage auch ohne Biss ein. Teig kostet ein Stück pro Wurf. Brot ist gratis und reicht für beliebig viele kleine Rotaugen und Ukeleien."
+
+#: scripts/float_guide.gd
+msgid "Feed the spot"
+msgstr "Anfüttern"
+
+#: scripts/float_guide.gd
+msgid "With the float in the water, tap Throw. The spot lasts 90 seconds and works up to 5 m away, strongest in the centre. Recast nearby. Bream mix especially attracts bream. Perch get no bonus."
+msgstr "Wenn die Pose im Wasser ist, tippe auf „Füttern“. Das Futter wirkt 90 Sekunden lang in einem Umkreis von 5 m, am stärksten in der Mitte. Wirf wieder in die Nähe. Brassenfutter lockt vor allem Brassen an. Barsche reagieren nicht darauf."
+
+#: scripts/float_guide.gd
+msgid "Float lying flat"
+msgstr "Die Pose liegt flach"
+
+#: scripts/float_guide.gd
+msgid "If the float stays on its side after casting, the drop is too long. Retrieve and shorten the drop a few steps at a time until the float stands up. An excess of 30 cm or more stops all bites."
+msgstr "Bleibt die Pose nach dem Wurf liegen, ist die Angeltiefe zu groß. Hole die Montage ein und verringere die Tiefe schrittweise, bis die Pose steht. Stellst du die Tiefe mindestens 30 cm zu groß ein, beißt nichts."
+
+#: scripts/float_guide.gd
+msgid "Time to strike"
+msgstr "Der richtige Anhieb"
+
+#: scripts/float_guide.gd
+msgid "Watch the magnified float. When it dips and the Bite! prompt appears, tap Strike immediately. If you miss the strike, the fish may take your bait. Retrieve the bare hook and cast again."
+msgstr "Beobachte die Posenlupe. Taucht die Pose ab und erscheint „Biss!“, tippe sofort auf „Anhieb“. Verpasst du den Biss, kann der Köder weg sein. Hole den leeren Haken ein und wirf erneut aus."
+
+#: scripts/float_guide.gd
+msgid "Pull between runs"
+msgstr "In den Pausen ziehen"
+
+#: scripts/float_guide.gd
+msgid "Hold the round button and slide it up for a stronger pull. A pole pulls directly, while a Bolognese rod uses the reel shown here. Ease off when the fish runs and pull again as it slows."
+msgstr "Halte die runde Taste gedrückt und schiebe sie für mehr Zug hoch. Mit der Stipprute ziehst du direkt, mit der Bologneserute kurbelst du wie im Bild. Gib bei einer Flucht nach. Zieh wieder, sobald der Fisch langsamer wird."
+
+#: scripts/float_guide.gd
+msgid "Protect your line"
+msgstr "Die Schnur schonen"
+
+#: scripts/float_guide.gd
+msgid "If the needle enters red, ease off or the line can snap and cost you a hook. If you have a reel, turn its drag dial anticlockwise. Drag set too low or a long pause with a slack line can let the fish escape."
+msgstr "Gib nach, wenn der Zeiger im roten Bereich ist. Sonst kann die Schnur reißen und du verlierst den Haken. Drehe die Bremse gegen den Uhrzeigersinn. Ist sie zu locker oder bleibt die Schnur lange schlaff, kann der Fisch entkommen."
+
+#: scripts/float_guide.gd
+msgid "Land the fish"
+msgstr "Den Fisch landen"
+
+#: scripts/float_guide.gd
+msgid "Pull fish under 1 kg close to shore to land them automatically. For fish of 1 kg or more, bring them within 1.8 m and tap the landing net when it lights up. A small net is enough for the current float catches."
+msgstr "Fische unter 1 kg landest du automatisch, wenn du sie ans Ufer ziehst. Ab 1 kg ziehst du sie bis auf 1,8 m heran und tippst auf den leuchtenden Kescher. Für die bisherigen Fänge mit Pose genügt der kleine Kescher."
+
+#: scripts/float_guide.gd
+msgid "Keep or release"
+msgstr "Behalten oder freilassen"
+
+#: scripts/float_guide.gd
+msgid "Keep the fish to sell at the market or release it for extra XP. You can also release a fish from your keepnet. The journal saves your best weight either way. A star marks a trophy."
+msgstr "Behalte den Fisch für den Verkauf auf dem Markt oder lass ihn für etwas mehr Erfahrung frei. Auch aus dem Setzkescher kannst du ihn freilassen. Dein Rekord bleibt in beiden Fällen im Fangbuch. Ein Stern kennzeichnet eine Trophäe."
+
+#: scripts/float_guide.gd
+msgid "Your first feeder"
+msgstr "Deine erste Feederrute"
+
+#: scripts/float_guide.gd
+msgid "Open Feeder in the shop. For bream try the Aero 100, a 5000 or 6000 reel, 0.12 mm braid and a 50 g cage. Under Gear, pick up a #10 hooklength, a bankstick and bucket from Accessories, Bream mix, worms and a landing net."
+msgstr "Öffne im Laden „Feeder“. Für Brassen nimm die Aero 100, eine 5000er- oder 6000er-Rolle, 0,12 mm Geflecht und einen 50-g-Korb. Kaufe unter „Ausrüstung“ ein Vorfach Gr. 10, Brassenfutter, Würmer, einen Kescher sowie unter „Zubehör“ einen Rutenhalter und einen Eimer."
+
+#: scripts/float_guide.gd
+msgid "Ready-tied hooks"
+msgstr "Gebundene Haken"
+
+#: scripts/float_guide.gd
+msgid "Open Gear → Hooklengths. Check the hook size and line diameter on the packet. The card lists length, strength and target fish. A snap costs one hooklength. A spare is fitted automatically until you run out."
+msgstr "Öffne „Ausrüstung“ → „Vorfächer“. Auf der Packung stehen Hakengröße und Schnurdurchmesser, auf der Karte Länge, Tragkraft und Zielfische. Reißt die Schnur, verlierst du ein Vorfach. Ein Ersatz wird automatisch montiert, solange du Vorrat hast."
+
+#: scripts/float_guide.gd
+msgid "Buy a bankstick"
+msgstr "Rutenhalter kaufen"
+
+#: scripts/float_guide.gd
+msgid "One bankstick fits both rods. Buy it once for 32 coins in the shop under Gear → Accessories or here in My tackle. You need it to cast with either bottom rod."
+msgstr "Ein Halter reicht für beide Grundruten. Kaufe ihn einmal für 32 Münzen im Laden unter „Ausrüstung“ → „Zubehör“ oder hier unter „Mein Gerät“. Zum Auswerfen brauchst du ihn bei beiden Ruten."
+
+#: scripts/float_guide.gd
+msgid "Set up on the bank"
+msgstr "Am Ufer montieren"
+
+#: scripts/float_guide.gd
+msgid "Open Tackle on the map or My tackle on the bank. Choose Feeder. Tap Assemble from my gear or pick a rod and fit its four matching parts yourself. Save the rig when the counter reaches 6 / 6."
+msgstr "Öffne auf der Karte „Gerät“ oder am Ufer „Mein Gerät“. Wähle „Feeder“. Tippe auf „Aus Inventar montieren“ oder wähle eine Rute und die vier passenden Teile selbst. Speichere die Montage, sobald der Zähler 6 / 6 zeigt."
+
+#: scripts/float_guide.gd
+msgid "Range and current"
+msgstr "Wurfweite und Strömung"
+
+#: scripts/float_guide.gd
+msgid "Tap the distance on the bank. Try 22 m on the Dnipro. The rig sinks to the bed on its own. A depth chart reveals the depth at your spot. If the current moves the cage, try the 75 g gripper."
+msgstr "Tippe am Ufer auf die Meterangabe. Probiere am Dnipro 22 m. Die Montage sinkt von selbst zum Grund. Mit einer Tiefenkarte siehst du die Tiefe am Angelplatz. Treibt der Korb ab, nimm den 75-g-Krallenkorb."
+
+#: scripts/float_guide.gd
+msgid "Read the tip"
+msgstr "Die passende Spitze"
+
+#: scripts/float_guide.gd
+msgid "Choose green 1.5 oz for still water, orange 2 oz for gentle current or red 3 oz for fast water. The ounce rating describes tip stiffness. Your rod’s casting limit stays at 100 g."
+msgstr "Wähle Grün mit 1,5 oz für Stillwasser, Orange mit 2 oz für leichte Strömung oder Rot mit 3 oz für schnelle Flüsse. Die Unzen geben die Härte der Spitze an. Das Wurfgewicht der Rute bleibt auf 100 g begrenzt."
+
+#: scripts/float_guide.gd
+msgid "Mix a bag"
+msgstr "Einen Beutel anmischen"
+
+#: scripts/float_guide.gd
+msgid "Put a worm on the hook. Open Groundbait, tap Mix and make three circles with your finger. Add water and stir for five more circles. A bag gives you a kilogram of prepared mix."
+msgstr "Setze einen Wurm auf den Haken. Öffne „Futter“, tippe auf „Anmischen“ und ziehe mit dem Finger drei Kreise. Tippe auf „Wasser zugeben“ und rühre fünf weitere Kreise. Ein Beutel ergibt ein Kilogramm fertiges Futter."
+
+#: scripts/float_guide.gd
+msgid "Fill the cage"
+msgstr "Den Korb füllen"
+
+#: scripts/float_guide.gd
+msgid "Tap Fill the feeder, then Pack. The 30, 50 and 75 g cages take 15, 20 and 25 g of mix. Here 50 + 20 = 70 g. The portion is used when you cast. A full kilogram gives 50 casts with this cage."
+msgstr "Tippe auf „Futterkorb füllen“ und dann auf „20 g einfüllen“. In die Körbe mit 30, 50 und 75 g passen 15, 20 und 25 g Futter. Hier sind es 50 + 20 = 70 g. Die Portion wird beim Wurf verbraucht. Ein Kilo reicht mit diesem Korb für 50 Würfe."
+
+#: scripts/float_guide.gd
+msgid "Rest the rod"
+msgstr "Die Rute ablegen"
+
+#: scripts/float_guide.gd
+msgid "Tap Cast. The rod settles onto the bankstick and the handle comes to rest on the ground. Use Lift rod and Rest rod to move it. Bells are optional. If you bought them, tap Clip bell after casting."
+msgstr "Tippe auf „Auswerfen“. Die Rute liegt danach auf dem Halter, der Griff auf dem Boden. Mit „Anheben“ und „Ablegen“ bewegst du sie. Hast du Rutenglöckchen gekauft, kannst du sie nach dem Wurf mit „Glocke an“ befestigen."
+
+#: scripts/float_guide.gd
+msgid "On the bottom"
+msgstr "Am Grund"
+
+#: scripts/float_guide.gd
+msgid "Wait for the rig to settle and check the distance shown at the bottom of the screen. The feed starts working now. Current can move the cage toward the bank. Pack it again before the next cast."
+msgstr "Warte, bis die Montage liegt. Prüfe unten auf dem Bildschirm die Entfernung. Jetzt wirkt das Futter. Die Strömung kann den Korb zum Ufer treiben. Fülle ihn vor dem nächsten Wurf erneut."
+
+#: scripts/float_guide.gd
+msgid "Build a feeding spot"
+msgstr "Futterplatz aufbauen"
+
+#: scripts/float_guide.gd
+msgid "Feed lasts up to 90 seconds within 5 m of the landing spot. Recast to the same mark to build the spot up. Pick a mix for your target fish. No mix increases perch or wels bite chances."
+msgstr "Das Futter wirkt bis zu 90 Sekunden lang im Umkreis von 5 m. Wirf immer wieder an dieselbe Stelle, um den Futterplatz aufzubauen. Wähle eine Mischung für deinen Zielfisch. Bei Barsch und Wels hilft Anfüttern nicht."
+
+#: scripts/float_guide.gd
+msgid "Spot the bite"
+msgstr "Einen Biss erkennen"
+
+#: scripts/float_guide.gd
+msgid "Wait through the first taps. A fish pulling away bends the tip down toward the water. If it comes towards you, the tip springs back and the braid goes slack. Strike when the prompt appears for either signal."
+msgstr "Warte die ersten Zupfer ab. Schwimmt der Fisch weg, zieht er die Spitze zum Wasser. Schwimmt er auf dich zu, schnellt die Spitze zurück und die Schnur wird locker. Schlag in beiden Fällen an, sobald der Hinweis erscheint."
+
+#: scripts/float_guide.gd
+msgid "Strike or retrieve"
+msgstr "Anschlagen oder einholen"
+
+#: scripts/float_guide.gd
+msgid "Strike within a few seconds. The rod automatically lifts off the rest. If the fish takes your bait, tap Retrieve to bring the bare hook back. Tap again for Fast mode. Tap once more to return to normal speed."
+msgstr "Du hast nur wenige Sekunden für den Anhieb. Die Rute hebt sich von selbst. Ist der Köder weg, tippe auf „Einholen“. Ein weiterer Tipp schaltet auf „Schnell“, der nächste zurück zum normalen Tempo."
+
+#: scripts/float_guide.gd
+msgid "Reel and drag"
+msgstr "Kurbeln und bremsen"
+
+#: scripts/float_guide.gd
+msgid "Hold Reel and slide the button up. Ease the drag during runs and wind between them. Keep the needle out of red. The 5000 picks up 80 cm per turn, the 6000 picks up 86 cm."
+msgstr "Halte „Kurbeln“ gedrückt und schiebe die Taste hoch. Löse die Bremse bei Fluchten etwas und kurble in den Pausen. Halte den Zeiger aus dem roten Bereich. Pro Umdrehung holt die 5000er 80 cm Schnur ein, die 6000er 86 cm."
+
+#: scripts/float_guide.gd
+msgid "Use the landing net"
+msgstr "Richtig keschern"
+
+#: scripts/float_guide.gd
+msgid "Fish from 1 kg need a landing net. Use the large one from 10 kg up. Bring the fish within 1.8 m and tap the net when it lights up. Check that you have room in your keepnet."
+msgstr "Ab 1 kg brauchst du einen Kescher, ab 10 kg den großen. Zieh den Fisch bis auf 1,8 m heran und tippe auf den Kescher, wenn er aufleuchtet. Achte auf genügend Platz im Setzkescher."
+
+#: scripts/float_guide.gd
+msgid "Get live bait"
+msgstr "Köderfische besorgen"
+
+#: scripts/float_guide.gd
+msgid "Buy live bait, or catch a bleak weighing up to 100 g with a float. Tap Use as live bait on the catch screen or in your keepnet. Its weight counts towards the casting limit."
+msgstr "Kaufe einen Köderfisch oder fange mit der Pose einen Ukelei bis 100 g. Tippe beim Fang auf „Als Köderfisch“ oder im Setzkescher auf „Als Köder“. Sein Gewicht zählt zum Wurfgewicht."
+
+#: scripts/float_guide.gd
+msgid "Target wels"
+msgstr "Gezielt auf Wels"
+
+#: scripts/float_guide.gd
+msgid "Try 54 m on the Dnipro at night. Fit the Aero with a 60 g running lead, #2 or #2/0 hooklength and a minnow. For large wels use Wels 300, a 10000 reel, 0.40 mm braid, heavy #4/0 or #5/0 and a 150 g lead. No feed needed."
+msgstr "Versuche es nachts am Dnipro bei 54 m. Nimm die Aero mit 60-g-Laufblei, Vorfach Gr. 2 oder 2/0 und Köderfisch. Für große Welse nimm die Wels 300 mit 10000er-Rolle, 0,40 mm Geflecht, starkem Vorfach Gr. 4/0 oder 5/0 und 150-g-Blei. Du brauchst kein Futter."
+
+#: scripts/float_guide.gd
+msgid "Coming soon"
+msgstr "Demnächst"
+
+#: scripts/hook_packet.gd
+msgid "HOOKS"
+msgstr "HAKEN"
+
+#: scripts/hook_packet.gd
+msgid "QTY"
+msgstr "STK."
+
+#: scripts/hook_packet.gd
+msgid "LOOP"
+msgstr "SCHLAUFE"
+
+#: scripts/hook_packet.gd
+msgid "SINGLE"
+msgstr "EINZEL"
+
+#: scripts/tackle_menu.gd
+msgid "Hook #"
+msgstr "Haken Gr. "
+
+#: scripts/journal_menu.gd
+msgid "#"
+msgstr "#"

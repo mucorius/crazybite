@@ -368,7 +368,7 @@ func _place_tackle_button() -> void:
 
 
 func _apply_texts() -> void:
-	_back_btn.text = "← Карта" if Loc.language == "uk" else "← Map"
+	_back_btn.text = Loc.localized("← Карта", "← Map")
 	_title_lbl.text = Loc.tr_key(_title_key)
 	_tackle_btn.text = Loc.tr_key("my_tackle")
 

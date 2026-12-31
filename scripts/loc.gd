@@ -35,7 +35,8 @@ var exact_minutes := 0.0
 var night_factor := 0.0
 
 const SETTINGS_PATH := "user://settings.cfg"
-const SUPPORTED_LANGS := ["uk", "en"]
+const SUPPORTED_LANGS := {"uk": "Українська", "en": "English", "de": "Deutsch"}
+const GERMAN: Translation = preload("res://locale/de.po")
 
 var language: String = "en"
 var music_volume: float = 80.0
@@ -358,11 +359,22 @@ func apply_debug_values(coins: int, gems: int, new_time := -1, weather_mode: int
 
 func _detect_default_language() -> String:
 	var sys_lang := OS.get_locale_language().to_lower()
-	return "uk" if sys_lang == "uk" else "en"
+	return sys_lang if sys_lang in SUPPORTED_LANGS else "en"
+
+
+# Keep explicit UK/EN pairs for existing data tables and use the EN source as the PO key.
+func localized(uk: String, en: String) -> String:
+	if language == "uk":
+		return uk
+	if language == "de":
+		var translated := GERMAN.get_message(en)
+		if not translated.is_empty():
+			return String(translated)
+	return en
 
 
 func gold_text(amount: int) -> String:
-	if language != "uk": return "%d gold" % amount
+	if language != "uk": return localized("", "%d gold") % amount
 	if amount % 100 not in [11,12,13,14]:
 		match amount % 10:
 			1: return "%d монета" % amount
@@ -371,10 +383,8 @@ func gold_text(amount: int) -> String:
 
 
 func tr_key(key: String) -> String:
-	var table: Dictionary = STRINGS.get(language, STRINGS["uk"])
-	if table.has(key):
-		return str(table[key])
-	return str(STRINGS["en"].get(key, key))
+	var en := str(STRINGS["en"].get(key, key))
+	return localized(STRINGS["uk"].get(key, en), en)
 
 
 func set_language(lang: String) -> void:

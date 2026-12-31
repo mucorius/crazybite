@@ -17,3 +17,13 @@ For privacy questions, contact the developer @mucorius at [github.com/mucorius/c
 **Добровільний бета-тест на Android.** Якщо ви подаєте заявку через Google Форми, FireFly Team використовує вашу електронну адресу Google Play для ведення списку учасників і зв’язку з вами щодо доступу. Відповіді не публікуються. Щоб відкликати заявку або попросити видалити дані, напишіть на [hello@fireflyteam.org](mailto:hello@fireflyteam.org).
 
 З питань конфіденційності звертайтеся до розробника @mucorius через [github.com/mucorius/crazybite/issues](https://github.com/mucorius/crazybite/issues). Звернення публічні. Не зазначайте особистих даних. На використання Google Play і GitHub поширюються політики конфіденційності цих сервісів.
+
+## Datenschutzerklärung
+
+Crazy Bite! funktioniert offline. Du brauchst kein Konto. Das Spiel erhebt oder überträgt keine personenbezogenen Daten und gibt keine Informationen über dich an Dritte weiter. Es enthält weder Werbung noch Analysedienste.
+
+Beim ersten Start richtet sich die Sprache des Spiels nach der Gerätesprache. Einstellungen, Namen deiner Montagen, Fänge und Spielfortschritt werden im privaten Speicher der App abgelegt. So kannst du später weiterspielen. Die Daten bleiben auf deinem Gerät, bis du in den Android-Einstellungen die App-Daten löschst oder das Spiel deinstallierst. Dein Spielfortschritt lässt sich danach nicht wiederherstellen.
+
+**Freiwilliger Betatest für Android.** Wenn du über Google Forms Zugang zum Betatest beantragst, verwendet FireFly Team die E-Mail-Adresse deines Google-Play-Kontos, um die Teilnehmerliste zu verwalten und dich über den Zugang zu informieren. Deine Antworten sind nicht öffentlich. Wenn du deine Anmeldung zurückziehen oder deine Daten löschen lassen möchtest, schreibe an [hello@fireflyteam.org](mailto:hello@fireflyteam.org).
+
+Bei Fragen zum Datenschutz erreichst du den Entwickler @mucorius unter [github.com/mucorius/crazybite/issues](https://github.com/mucorius/crazybite/issues). Beiträge auf GitHub sind öffentlich. Gib dort keine persönlichen Daten an. Für Google Play und GitHub gelten die Datenschutzbestimmungen der jeweiligen Anbieter.

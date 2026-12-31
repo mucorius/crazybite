@@ -23,7 +23,7 @@ func _run():
 	await frames(18)
 	ui = current_scene._fishing
 	rig = ui.rig
-	for lang in ["uk","en"]:
+	for lang in loc.SUPPORTED_LANGS:
 		loc.language = lang
 		loc.achievements.shore_catches = 2
 		loc.catches = 2
@@ -35,7 +35,7 @@ func _run():
 		await frames(12)
 		var notice = ui._popup.find_child("award_notice",true,false)
 		assert(notice.size.x>400 and notice.get_line_count()<=4)
-		assert(("капелюх" if lang=="uk" else "hat") in notice.text)
+		assert({"uk":"капелюх", "en":"hat", "de":"Trophäenhut"}[lang] in notice.text)
 		for id in ["release_catch","live_catch","keep_catch"]:
 			var btn = ui._popup.find_child(id,true,false)
 			assert(btn and ui._popup.get_global_rect().encloses(btn.get_global_rect()))

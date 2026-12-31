@@ -13,6 +13,7 @@ config_version=5
 config/name="Crazy Bite!"
 config/quit_on_go_back=false
 config/name_localized={
+"de": "Crazy Bite!",
 "uk": "Дурію від прикормки!"
 }
 run/main_scene="res://scenes/main.tscn"

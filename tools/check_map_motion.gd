@@ -93,7 +93,7 @@ func _run():
 	touch(midpoint,false)
 	atlas._camera_focus_uv = Vector2(.52,.5)
 	atlas._apply_camera_transform()
-	for lang in ["uk","en"]:
+	for lang in loc.SUPPORTED_LANGS:
 		loc.set_language(lang)
 		await frames(6)
 		for item in atlas._nav_items:
@@ -109,7 +109,7 @@ func _run():
 		assert(atlas._sheet_visible and atlas._sheet_body.has_node("Achievements"))
 		assert(atlas._sheet_body.size.x<=atlas._sheet_scroll.size.x+1)
 		await snapshot("awards-"+lang)
-		if lang == "en":
+		if lang == loc.SUPPORTED_LANGS.keys().back():
 			var before = loc.pearls
 			await press(atlas,"claim_first")
 			assert(not atlas._award_count.visible and loc.pearls>before)
@@ -130,7 +130,7 @@ func _run():
 	atlas._zoom_out_to_europe()
 	await frames(52)
 	assert(atlas._zoomed_country.is_empty())
-	print("MAP PASS touch, cancel, edges, holds, pins, zoom, UA/EN dock, badge, reward")
+	print("MAP PASS touch, cancel, edges, holds, pins, zoom, UA/EN/DE dock, badge, reward")
 	await drain_audio()
 	quit()
 
@@ -149,7 +149,7 @@ func check_water_access():
 		assert(marker.btn.texture_normal == atlas.TEX_ICON_LOCK)
 		marker.btn.pressed.emit()
 		await frames(24)
-		for lang in ["uk", "en"]:
+		for lang in loc.SUPPORTED_LANGS:
 			loc.set_language(lang)
 			await frames(3)
 			assert(loc.tr_key("water_level") % required in marker.lbl.text)

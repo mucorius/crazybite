@@ -18,7 +18,7 @@ func go_back() -> void:
 
 
 func _t(uk: String, en: String) -> String:
-	return uk if Loc.language == "uk" else en
+	return Loc.localized(uk, en)
 
 
 func _image(parent: Node, tex: Texture2D, w: int, h: int) -> TextureRect:

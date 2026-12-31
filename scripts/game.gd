@@ -1409,13 +1409,11 @@ func _add_language_selector_row() -> void:
 	row.add_theme_constant_override("separation", int(14 * s))
 	col.add_child(row)
 
-	var btn_uk := _make_lang_button("Українська", Loc.language == "uk")
-	btn_uk.pressed.connect(func(): Loc.set_language("uk"))
-	row.add_child(btn_uk)
-
-	var btn_en := _make_lang_button("English", Loc.language == "en")
-	btn_en.pressed.connect(func(): Loc.set_language("en"))
-	row.add_child(btn_en)
+	for code in Loc.SUPPORTED_LANGS:
+		var button := _make_lang_button(Loc.SUPPORTED_LANGS[code], Loc.language == code)
+		button.name = "lang_" + code
+		button.pressed.connect(Loc.set_language.bind(code))
+		row.add_child(button)
 
 
 func _make_lang_button(title: String, active: bool) -> Button:
@@ -1685,7 +1683,7 @@ func _layout_floating_bars() -> void:
 func _level_text() -> String:
 	var start := Loc.Economy.threshold(Loc.level)
 	var next := Loc.Economy.threshold(Loc.level+1)
-	var prefix := "Рів." if Loc.language=="uk" else "Lv."
+	var prefix := Loc.localized("Рів.", "Lv.")
 	return "%s %d   %d/%d XP" % [prefix,Loc.level,Loc.xp-start,next-start]
 
 
