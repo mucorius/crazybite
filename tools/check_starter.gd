@@ -11,7 +11,7 @@ func _run():
 	loc.minutes = loc.DAY_START
 	g = loc.tackle
 	assert(g.ready_to_fish() and g.starter_ready() and g.bait_id == "bread")
-	assert(g.quantity("maggot") == 0 and loc.can_fish_at("dnipro"))
+	assert(g.quantity("bread") == 10 and g.quantity("maggot") == 0 and loc.can_fish_at("dnipro"))
 	assert(not loc.can_fish_at("svitiaz") and not loc.can_fish_at("tisza"))
 	assert(g.owned.count("stick") == 1 and g.quantity("hook16") == 14)
 	assert(g.save_rig())
@@ -20,7 +20,7 @@ func _run():
 	g.stock.clear()
 	loc.save_settings()
 	loc.load_settings()
-	assert(not g.ready_to_fish() and g.owned.count("stick") == 1)
+	assert(not g.ready_to_fish() and g.owned.count("stick") == 1 and g.quantity("bread") == 10)
 	for lang in ["uk", "de", "en"]:
 		loc.set_language(lang)
 		var shop = TackleMenu.new()
@@ -40,12 +40,19 @@ func _run():
 		assert(shop.find_child("hook16", true, false).disabled)
 		assert(g.quantity("hook16") == 14 and not g.equipped.has("hook"))
 		await press(shop, "bait")
-		assert(shop.find_child("price_bread", true, false).text == "0")
-		assert(not loc.buy_tackle("hook16") and not loc.buy_tackle("bread"))
+		var bread = shop.find_child("bread", true, false)
+		assert(bread.text == "0" and bread.icon == shop.COIN)
+		for id in ["livebait", "worm", "maggot", "dough", "corn"]:
+			assert(bread.global_position.y < shop.find_child(id, true, false).global_position.y)
+		assert(not loc.buy_tackle("hook16"))
+		var before = g.quantity("bread")
+		await press(shop, "bread")
+		assert(g.quantity("bread") == before + 10)
+		await press(shop, "bread")
 		shop.queue_free()
 		await frames(2)
 		loc.load_settings()
-		assert(g.quantity("hook16") == 14 and g.quantity("bread") == 1 and loc.gold == 0)
+		assert(g.quantity("hook16") == 14 and g.quantity("bread") == before + 20 and loc.gold == 0)
 		for mode in [TackleMenu.Mode.INVENTORY, TackleMenu.Mode.SHORE]:
 			var menu = TackleMenu.new()
 			menu.mode = mode
@@ -60,6 +67,15 @@ func _run():
 			menu.queue_free()
 			await frames(2)
 		assert(g.equip("hook16"))
+		assert(g.quantity("bread") == before + 18)
+		for i in g.quantity("bread"): assert(g.begin_cast())
+		assert(not g.begin_cast())
+		for i in 2:
+			loc.save_settings()
+			loc.load_settings()
+			assert(g.quantity("bread") == 0)
+		assert(loc.buy_tackle("bread") and g.quantity("bread") == 10 and loc.gold == 0)
+		assert(g.select_bait("bread"))
 		for i in 14: g.lose_hook()
 	print("SHOP PASS  no kit card, owned rod and float, free hooks and bread, three languages")
 	g.equip_starter()
@@ -89,12 +105,15 @@ func _run():
 func check_bread(bottom: bool):
 	var bites = load("res://scripts/float_bites.gd").new()
 	bites.rng.seed = 198
+	if not g.quantity("bread"): g.add_item("bread")
 	assert(g.select_bait("bread"))
 	assert(bites.chances("tisza", g, 7, false).is_empty())
 	for water in ["svitiaz", "dnipro"]:
 		var caught := {}
 		for i in 1200:
-			assert(g.begin_cast())
+			if not g.quantity("bread"): g.add_item("bread")
+			var left = g.quantity("bread")
+			assert(g.begin_cast() and g.quantity("bread") == left - 1)
 			bites.reset()
 			bites.remaining = 0.
 			bites.update(.05, water, 7)
@@ -104,7 +123,6 @@ func check_bread(bottom: bool):
 			assert(grams > 0 and grams <= (45 if bites.species == "bleak" else 220))
 			caught[bites.species] = true
 		assert(caught.size() == (1 if bottom else 2))
-		assert(g.quantity("bread") == 1 and "bread" not in g.stock)
 
 
 func check_records():
@@ -182,6 +200,6 @@ func check_old_profile():
 	assert(loc.can_fish_at("svitiaz") and not loc.can_fish_at("tisza"))
 	assert("carp" in loc.achievements.species and "bleak" in loc.achievements.species)
 	g.equip_starter()
-	assert(g.quantity("hook16") == 25 and g.quantity("bread") == 1 and not g.stock.has("bread"))
+	assert(g.quantity("hook16") == 25 and g.quantity("bread") == 30)
 	assert(g.quantity("maggot") == 7)
 	print("LEGACY PASS  kept and live fish, previous trophy, no fabricated weights, old hooks preserved")

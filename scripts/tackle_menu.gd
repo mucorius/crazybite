@@ -168,8 +168,6 @@ func _detail(id: String) -> String:
 		"landing": return _t("Для риби легшої за 10 кг","For fish under 10 kg") if id=="landing_small" else _t("Для риби будь-якої ваги","For fish of any weight")
 		"scale": return _t("Точна вага кожної риби","Weigh every fish to the gram")
 		"bait", "hook":
-			if id == Tackle.BREAD:
-				return _t("Дрібна плітка й верховодка\nСвітязь і Дніпро", "Small roach and bleak\nLake Svitiaz and the Dnipro")
 			if id in ["hook2", "hook_half"]:
 				return _t("Лише для донки", "Bottom tackle only") + "  ×" + str(Loc.tackle.quantity(id))
 			var stock := _t("У запасі %d", "Stock %d") % Loc.tackle.quantity(id)
@@ -309,7 +307,11 @@ func _catalog(list: Node) -> void:
 		_capacity(summary)
 		_label(summary,_t("Оберіть один садок у меню «Садок».","Choose one net in the Keepnet menu."),30,MUTED)
 	var count := 0
-	for id in Tackle.ITEMS:
+	var items := Tackle.ITEMS.keys()
+	if mode == Mode.SHOP and _slot == "bait":
+		items.erase(Tackle.BREAD)
+		items.push_front(Tackle.BREAD)
+	for id in items:
 		if Tackle.ITEMS[id].slot != _slot:
 			continue
 		if not _choosing and _slot in ["rod","reel","line"] and Tackle.ITEMS[id].get("bottom",false) != (_method == 2): continue
@@ -456,23 +458,13 @@ func _product(parent: Node, id: String) -> void:
 	if item.slot != "rod":
 		_item_image(row, id, 184, 240 if item.slot in ["hook","leader"] else 196)
 	var info := _box(row, false, 4)
-	var title := _title(id)
-	if id == Tackle.BREAD: title += "  ∞"
-	_label(info, title, 42 if item.slot == "rod" else 36, CREAM, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(info, _title(id), 42 if item.slot == "rod" else 36, CREAM, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(info, _detail(id), 30, GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if id == Tackle.BREAD and mode == Mode.SHOP:
-		# Bread is unlimited and already available. Show the price without a purchase action.
-		var cost := _box(row, true, 13)
-		cost.size_flags_horizontal = SIZE_SHRINK_CENTER
-		cost.custom_minimum_size.x = 204
-		_image(cost, COIN, 56, 56)
-		_label(cost, str(item.price), 38, GOLD, true).name = "price_bread"
-	elif not _building() and _can_restock(id):
-		var free: bool = item.price == 0
+	if not _building() and _can_restock(id):
 		var buy := _button(row, str(item.price), _buy_pack.bind(id), true, COIN, 38)
 		buy.custom_minimum_size.x = 204
 		buy.name = id
-		buy.disabled = Loc.gold < item.price or (free and Loc.tackle.quantity(id) >= Tackle.pack_size(id))
+		buy.disabled = Loc.gold < item.price or (id == "hook16" and Loc.tackle.quantity(id) >= Tackle.pack_size(id))
 		if buy.disabled: buy.modulate = Color("acaaaa")
 	elif inventory and item.slot == "keepnet":
 		_net_choice(row,id)

@@ -86,7 +86,7 @@ func bite(lose: bool):
 
 func miss(id: String, last := false):
 	if last: g.stock[id] = 1
-	var expected = g.quantity(id) - (0 if id == g.BREAD else 1)
+	var expected = g.quantity(id) - 1
 	cast(id)
 	bite(true)
 	rig._process(.04)

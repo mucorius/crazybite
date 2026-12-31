@@ -73,6 +73,8 @@ func _run():
 				if lang == "de":
 					assert(steps[i].title in loc.GERMAN.get_translated_message_list())
 					if tab == 0 and i == 0:
+						assert("0,14 mm" in steps[i].text and "10 Stück Brot" in steps[i].text)
+					if tab == 0 and i == 1:
 						assert("Stufe 7" in steps[i].text and "Stufe 14" in steps[i].text)
 				count += 1
 				if i + 1 < steps.size():

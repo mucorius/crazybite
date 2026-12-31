@@ -699,10 +699,6 @@ msgid "Weigh every fish to the gram"
 msgstr "Wiegt jeden Fang aufs Gramm genau"
 
 #: scripts/tackle_menu.gd
-msgid "Small roach and bleak\nLake Svitiaz and the Dnipro"
-msgstr "Kleine Rotaugen und Ukeleien\nSwitjas-See und Dnipro"
-
-#: scripts/tackle_menu.gd
 msgid "Bottom tackle only"
 msgstr "Nur für Grundmontagen"
 
@@ -1345,14 +1341,6 @@ msgstr "Mit Köderfisch ist die Rute überlastet. Wähle eine leichtere Montage 
 #: scripts/float_fishing.gd
 msgid "Changing bait discards the piece on the hook."
 msgstr "Beim Wechsel geht der Köder am Haken verloren."
-
-#: scripts/float_fishing.gd
-msgid "Bread is free. Use it for small roach and bleak."
-msgstr "Brot ist kostenlos. Damit fängst du kleine Rotaugen und Ukeleien."
-
-#: scripts/float_fishing.gd
-msgid "Try free bread for small roach with a feeder."
-msgstr "Mit Brot fängst du auch an der Feederrute kleine Rotaugen."
 
 #: scripts/float_fishing.gd
 msgid "Buy bait in the shop on the map."
@@ -2031,20 +2019,28 @@ msgid "Turn the dial clockwise to tighten the drag, anticlockwise to loosen it. 
 msgstr "Drehe den Regler im Uhrzeigersinn, um die Bremse anzuziehen, und andersherum, um sie zu lösen. Grün ist Stufe 1, Rot Stufe 10. Mit + und − änderst du jeweils eine Stufe. Mit dem anderen Daumen kannst du weiterkurbeln."
 
 #: scripts/float_guide.gd
+msgid "Your first rig"
+msgstr "Deine erste Montage"
+
+#: scripts/float_guide.gd
+msgid "Build your first rig in the shop. Under Float, pick the whip pole, white stick float and 0.14 mm line. Under Gear, buy size 16 hooks and 10 pieces of bread. Each item costs 0 gold. Skip anything marked Purchased."
+msgstr "Stell im Laden deine erste Montage zusammen. Wähle unter „Pose“ die Stipprute, die weiße Stabpose und 0,14 mm Schnur. Kaufe unter „Ausrüstung“ Haken der Größe 16 und 10 Stück Brot. Alles kostet 0 Gold. „Gekauft“ heißt, du hast es schon."
+
+#: scripts/float_guide.gd
 msgid "Your first trip"
 msgstr "Dein erster Angelausflug"
 
 #: scripts/float_guide.gd
-msgid "Start on the Dnipro. You already own a whip pole and a white float. Size 16 hooks and bread cost 0 gold in the shop. Lake Svitiaz opens at level %d and the Tisza at level %d."
-msgstr "Beginne am Dnipro. Du hast bereits eine Stipprute und eine weiße Pose. Haken der Größe 16 und Brot kosten im Laden 0 Gold. Ab Stufe %d kannst du am Switjas-See angeln, ab Stufe %d an der Theiß."
+msgid "Open Tackle and check the rod, line, float and hook. Fill any empty slots from your inventory. Start on the Dnipro. Lake Svitiaz opens at level %d and the Tisza at level %d."
+msgstr "Prüfe unter „Gerät“ Rute, Schnur, Pose und Haken. Ergänze fehlende Teile aus deinem Bestand. Beginne am Dnipro. Ab Stufe %d kannst du am Switjas-See angeln, ab Stufe %d an der Theiß."
 
 #: scripts/float_guide.gd
 msgid "Bait the hook"
 msgstr "Köder wählen"
 
 #: scripts/float_guide.gd
-msgid "Bread is already selected and never runs out. Tap the bait button to switch to another bait. For sweetcorn use a size 12, 10, 8 or 6 hook."
-msgstr "Brot ist schon ausgewählt und geht nie aus. Tippe auf den Köder, um ihn zu wechseln. Für Mais eignen sich Haken der Größe 12, 10, 8 oder 6."
+msgid "Tap the bait button and choose bread for small roach and bleak. The number beside the name shows how many pieces you have left. When you run out, buy another 10 for 0 gold in the shop."
+msgstr "Tippe auf die Ködertaste und wähle Brot für kleine Rotaugen und Ukeleien. Die Zahl neben dem Namen zeigt deinen Vorrat an. Ist das Brot aufgebraucht, bekommst du im Laden wieder 10 Stück für 0 Gold."
 
 #: scripts/float_guide.gd
 msgid "Before casting"
@@ -2083,8 +2079,8 @@ msgid "Make a cast"
 msgstr "Auswerfen"
 
 #: scripts/float_guide.gd
-msgid "Tap Cast and wait for the float to settle upright. To retrieve without a bite, tap Strike. Each cast uses one piece of dough. Bread is free and never runs out. Use it for small roach and bleak."
-msgstr "Tippe auf „Auswerfen“ und warte, bis die Pose aufrecht steht. Mit „Anhieb“ holst du die Montage auch ohne Biss ein. Teig kostet ein Stück pro Wurf. Brot ist gratis und reicht für beliebig viele kleine Rotaugen und Ukeleien."
+msgid "Tap Cast and wait for the float to settle upright. To retrieve without a bite, tap Strike. Each cast with bread or dough uses one piece."
+msgstr "Tippe auf „Auswerfen“ und warte, bis die Pose aufrecht steht. Mit „Anhieb“ holst du die Montage auch ohne Biss ein. Bei jedem Wurf mit Brot oder Teig verbrauchst du ein Stück."
 
 #: scripts/float_guide.gd
 msgid "Feed the spot"

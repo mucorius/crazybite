@@ -247,13 +247,10 @@ func take_ball() -> String:
 
 
 static func pack_size(id: String) -> int:
-	if id == BREAD: return 0
 	return BAIT_PACK if id in BAITS else ITEMS[id].get("pack", 0)
 
 
 func quantity(id: String) -> int:
-	# Bread always has one portion ready, without a finite stock to save.
-	if id == BREAD: return 1
 	return stock.get(id, 0)
 
 
@@ -262,7 +259,6 @@ func has_item(id: String) -> bool:
 
 
 func add_item(id: String) -> void:
-	if id == BREAD: return
 	var pack := pack_size(id)
 	if id == "hook16":
 		# Refill one free pack. Keep any larger stock bought in older versions.
@@ -290,7 +286,7 @@ func discard_mounted_bait() -> void:
 		if bleak_weights.has(grams):
 			bleak_weights[grams] -= 1
 			if bleak_weights[grams] <= 0: bleak_weights.erase(grams)
-	if bait_id != BREAD: stock[bait_id] -= 1
+	stock[bait_id] -= 1
 	# Keep the bait type for the current cast, even on the last piece.
 	bait_mounted = false
 
@@ -324,6 +320,7 @@ func equip_starter() -> void:
 		equip(id)
 	# Put the previous bait away with the old rig, without charging a cast.
 	bait_mounted = false
+	if quantity(BREAD) == 0: add_item(BREAD)
 	select_bait(BREAD)
 	depth_dm = STARTER_DEPTH_DM
 	distance_m = STARTER_RANGE_M
@@ -527,6 +524,9 @@ func restore(cfg: ConfigFile) -> void:
 			var id := _current_id(entry)
 			if ITEMS.has(id) and not has_item(id) and (legacy or pack_size(id) == 0):
 				add_item(id)
+	# Unlimited bread had no stock entry. Keep an empty pack empty on subsequent loads.
+	if not stock.has(BREAD):
+		stock[BREAD] = 0 if amounts is Dictionary and amounts.has(BREAD) else BAIT_PACK
 	active_net = "net5"
 	var selected = cfg.get_value("tackle","active_net","")
 	for id in owned:

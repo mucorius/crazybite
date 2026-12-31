@@ -526,7 +526,7 @@ func choose_keepnet(id: String) -> bool:
 
 
 func buy_tackle(id: String) -> bool:
-	if not Tackle.ITEMS.has(id) or id in tackle.owned or id == Tackle.BREAD:
+	if not Tackle.ITEMS.has(id) or id in tackle.owned:
 		return false
 	if id == "hook16" and tackle.quantity(id) >= Tackle.pack_size(id):
 		return false

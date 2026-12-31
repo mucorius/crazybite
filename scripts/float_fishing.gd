@@ -207,7 +207,6 @@ func _depth_text(value: int) -> String:
 
 func _bait_name(id: String) -> String:
 	var label: Array = Gear.ITEMS[id].label
-	if id == Gear.BREAD: return _t(label[0],label[1]) + "  ∞"
 	return _t(label[0],label[1]) + " ×" + str(Loc.tackle.quantity(id))
 
 
@@ -619,17 +618,10 @@ func _bait_menu() -> void:
 	if Loc.tackle.live_rig() and Loc.tackle.overloaded(Gear.LIVE):
 		var message := _t("З живцем вага перевищує тест. Оберіть легший монтаж або сомове вудилище.","A minnow would overload this rod. Use a lighter rig or the Wels rod.")
 		_label(body,message,31,GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if count > 1 and Loc.tackle.bait_mounted and Loc.tackle.bait_id != Gear.BREAD:
+	if count > 1 and Loc.tackle.bait_mounted:
 		var warning := _t("Знята з гачка наживка зникне.", "Changing bait discards the piece on the hook.")
 		_label(body,warning,31,GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if Gear.BREAD in Loc.tackle.available_baits():
-		var tip := _t("Хліб безкоштовний. На нього ловляться дрібна плітка й верховодка.", "Bread is free. Use it for small roach and bleak.")
-		if Loc.tackle.is_feeder(): tip = _t("На хліб із фідером ловиться дрібна плітка.", "Try free bread for small roach with a feeder.")
-		if water == "tisza": tip = _bread_hint()
-		var label := _label(body, tip, 32, MINT)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	elif count < Loc.tackle.available_baits().size():
+	if count < Loc.tackle.available_baits().size():
 		var msg := _t("Купуйте наживки в магазині на карті.", "Buy bait in the shop on the map.")
 		_label(body,msg,32,GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
